@@ -1,6 +1,6 @@
 /* Aaron el Travieso: jugar sin internet */
-var CACHE = "aaron-travieso-v6";
-var ARCHIVOS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png", "./img-0.js", "./img-1.js", "./img-2.js", "./img-3.js", "./img-4.js", "./img-5.js", "./img-6.js", "./img-7.js", "./img-8.js", "./img-9.js", "./img-10.js"];
+var CACHE = "aaron-travieso-v7";
+var ARCHIVOS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png", "./img-0.js", "./img-1.js", "./img-2.js", "./img-3.js", "./img-4.js", "./img-5.js", "./img-6.js", "./img-7.js", "./img-8.js", "./img-9.js", "./img-10.js", "./img-11.js", "./img-12.js", "./img-13.js", "./img-14.js", "./img-15.js", "./img-16.js"];
 self.addEventListener("install", function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){
       return Promise.all(ARCHIVOS.map(function(a){ return c.add(a).catch(function(){}); }));

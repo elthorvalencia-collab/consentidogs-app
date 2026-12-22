@@ -701,6 +701,12 @@ button:focus-visible,.btn:focus-visible{outline:4px solid #fde68a;outline-offset
 <script src="img-8.js"></script>
 <script src="img-9.js"></script>
 <script src="img-10.js"></script>
+<script src="img-11.js"></script>
+<script src="img-12.js"></script>
+<script src="img-13.js"></script>
+<script src="img-14.js"></script>
+<script src="img-15.js"></script>
+<script src="img-16.js"></script>
 <script>
 "use strict";
 /* ============================================================
@@ -1143,14 +1149,14 @@ function nuevoNivel(i){
     var garantizado = !guardado.canoVisto && guardado.completadas.length>=2;
     if(garantizado || Math.random()<0.35){
       nivel.canoPresente = true;
-      nivel.familia.push({id:"cano",nombre:"🧳 Tío Cano",x:(i===1?2120:420),extra:"🧳🎁",pitch:.85,fase:1.3,saludado:false});
+      nivel.familia.push({id:"cano",nombre:"🧳 Tío Cano",x:(i===1?4876:966),extra:"🧳🎁",pitch:.85,fase:1.3,saludado:false});
       guardado.canoVisitas = (guardado.canoVisitas||0)+1; guardar();
       if(!guardado.canoVisto) nivel.canoBienvenidaPendiente = true;
-    }else nivel.cartelCano = (i===1?2120:420);
+    }else nivel.cartelCano = (i===1?4876:966);
   }
   if(i===0 && guardado.perritoNuevo && !nivel.perros.some(function(p){return p.nuevo;}))
-    nivel.perros.push({x:2050,hogar:2050,e:"🐩",meta:false,nuevo:true,salto:0,espera:0,fase:2,personalidad:"jugueton",estadoPerro:"jugar",estadoT:6,dir:1});
-  nivel.objetos.push({e:"🎁",x:1500+((i*373)%700),y:120,tipo:"cofre",tomado:false,fase:1.3});
+    nivel.perros.push({x:4715,hogar:4715,e:"🐩",meta:false,nuevo:true,salto:0,espera:0,fase:2,personalidad:"jugueton",estadoPerro:"jugar",estadoT:6,dir:1});
+  nivel.objetos.push({e:"🎁",x:3200+((i*733)%1600),y:120,tipo:"cofre",tomado:false,fase:1.3});
   if(typeof sembrarEvento==="function") sembrarEvento(i);
   if(i===4) nivel.boss = {animo:0,hectorX:1980,dir:-1,lanzaT:3.4,proyectiles:[],lleva:null,derrotado:false,entradaT:2.8,entradaSalto:1.15,fraseT:3.1,fraseIdx:0,fraseCada:9,reaccion:0,giroT:4,giro:0,pasoFase:0,cicloCamina:0,cuadroCamina:0,caminaFade:1,cuadroAnterior:0,
     items:[{e:"💧",x:520,tomado:false},{e:"🌮",x:1050,tomado:false}]};
@@ -1158,9 +1164,9 @@ function nuevoNivel(i){
   nivel.metaJuguetes = 6 + (d.extra>0?2:0) + (guardado.dificultad==="travieso"?2:0);
   nivel.metaZapatos = 5 + (d.extra>0?1:0) + (guardado.dificultad==="travieso"?2:0);
   if(i===1) for(var ej=0;ej<nivel.metaJuguetes-6;ej++)
-    nivel.objetos.push({e:["🧸","⚽","🚗","🪀"][ej%4],x:520+ej*430,y:ej%2?150:0,tipo:"normal",tomado:false,fase:ej});
+    nivel.objetos.push({e:["🧸","⚽","🚗","🪀"][ej%4],x:900+ej*850,y:ej%2?150:0,tipo:"normal",tomado:false,fase:ej});
   if(i===3) for(var ez=0;ez<nivel.metaZapatos-5;ez++)
-    nivel.objetos.push({e:"👟",x:980+ez*520,y:ez%2?0:150,tipo:"normal",tomado:false,fase:ez});
+    nivel.objetos.push({e:"👟",x:1600+ez*900,y:ez%2?0:150,tipo:"normal",tomado:false,fase:ez});
   if(i===5){
     nivel.alberca = {patitos:0, metaPatitos:8+(guardado.dificultad==="normal"?2:guardado.dificultad==="travieso"?4:0),
       rescatados:0, clavados:0, enAgua:false, salpicaT:0, salpicaCd:0, modo:null, modoT:0, desdeX:0, desdeY:0, aroX:1500};
@@ -1169,9 +1175,9 @@ function nuevoNivel(i){
     nivel.perros.forEach(function(pp,pi){ pp.enAgua=true; pp.rescatado=false; pp.siguiendo=false; pp.y=28; pp.hogar=pp.x; });
   }
   for(var ee=0;ee<(i===4?0:d.extra);ee++)
-    nivel.objetos.push({e:"⭐",x:340+ee*560,y:ee%2?170:0,tipo:"estrella",tomado:false,fase:ee*1.7});
+    nivel.objetos.push({e:"⭐",x:600+ee*900,y:ee%2?170:0,tipo:"estrella",tomado:false,fase:ee*1.7});
   for(var ep=0;ep<((i===4||i===5)?0:d.peligrosExtra);ep++)
-    nivel.peligros.push({x:720+ep*780,nube:(i===2&&ep===0),fase:ep*2});
+    nivel.peligros.push({x:1300+ep*1200,nube:(i===2&&ep===0),fase:ep*2});
   nivel.estrellasTotal = nivel.objetos.filter(function(o){return o.tipo==="estrella";}).length;
   nivel.estrellasTomadas = 0;
   jugador.x = i===5 ? 330 : 140; jugador.y = 0; jugador.vy = 0; jugador.vx = 0; jugador.dir = 1; jugador.escondido = false; jugador.invulnerable = 0;
@@ -1531,7 +1537,7 @@ function viajarA(i, sinTransicion){
     corazones = zonasEstado[i].corazones; tiempo = zonasEstado[i].tiempo;
     jugador.y = 0; jugador.vy = 0; jugador.escondido = false;
     if(i===0 && guardado.perritoNuevo && !nivel.perros.some(function(p){return p.nuevo;}))
-      nivel.perros.push({x:2050,hogar:2050,e:"🐩",meta:false,nuevo:true,salto:0,espera:0,fase:2,personalidad:"jugueton",estadoPerro:"jugar",estadoT:6,dir:1});
+      nivel.perros.push({x:4715,hogar:4715,e:"🐩",meta:false,nuevo:true,salto:0,espera:0,fase:2,personalidad:"jugueton",estadoPerro:"jugar",estadoT:6,dir:1});
     document.getElementById("mision").textContent = "🎯 " + nivel.def.mision;
   }else{
     nuevoNivel(i); puntos = puntosAntes; /* explorar no borra tus puntos */
@@ -2148,7 +2154,7 @@ function actualizar(dt){
     }
     if((b.caminaFade||0)<1) b.caminaFade = Math.min(1,(b.caminaFade||0)+dt*11);
     if(b.hectorX<1520){ b.hectorX = 1520; b.dir = 1; }
-    if(b.hectorX>2420){ b.hectorX = 2420; b.dir = -1; }
+    if(b.hectorX>3350){ b.hectorX = 3350; b.dir = -1; }
     if(b.entradaT<=0) b.lanzaT -= dt;
     if(b.entradaT<=0 && b.lanzaT<=0){
       b.lanzaT = (difB==="travieso" ? 1.35 : difB==="normal" ? 1.9 : 2.6) * (faseBoss===3?.72:1);
@@ -3204,7 +3210,7 @@ function dibujar(t){
   if(nivelIdx===5) dibujarAguaFrente(gy,s,t);
   /* flecha guía a la meta */
   var objetivo = null;
-  if(nivelIdx===0) objetivo = nivel.tieneToalla ? nivel.def.metaX : 1150;
+  if(nivelIdx===0) objetivo = nivel.tieneToalla ? nivel.def.metaX : 2645;
   if(nivelIdx===3) objetivo = (nivel.tieneHueso && nivel.zapatos>=nivel.metaZapatos) ? nivel.def.metaX : null;
   if(objetivo && Math.abs(objetivo-jugador.x)>260 && estado==="jugando")
     emoji(objetivo>jugador.x ? "➡️" : "⬅️", W/2, H*.2+Math.sin(t*5)*6, 46);
@@ -4535,6 +4541,472 @@ function bucle(ts){
   dibujar(ts/1000);
   requestAnimationFrame(bucle);
 }
+
+/* ================= EXPANSIÓN v1.9: mapas grandes, estrategia, habilidades, duelo y voces reales ================= */
+(function(){
+"use strict";
+/* ---- guardado nuevo ---- */
+guardado.habilidades = guardado.habilidades || {};
+guardado.bancoEstrellas = guardado.bancoEstrellas || 0;
+guardado.monedasZonas = guardado.monedasZonas || {};
+guardado.medallas = guardado.medallas || {};
+guardado.duelo = guardado.duelo || null;
+function hab(id){ return guardado.habilidades[id]||0; }
+
+/* ---- dificultad LEYENDA ---- */
+DIFICULTADES.leyenda = {nombre:"LEYENDA 👑",vel:545,extra:6,peligrosExtra:4,nubeVel:150,bonoTiempo:150,
+  desc:"Modo Leyenda: guardianes rápidos, patrones completos y bono enorme. Solo para campeones."};
+var difBase = dif;
+dif = function(){ var d = Object.assign({}, difBase());
+  d.vel = Math.round(d.vel*(1+hab("velocidad")*.07)); return d; };
+document.querySelectorAll(".dif-btn[data-dif='travieso']").forEach(function(b){
+  var nb = document.createElement("button"); nb.className="dif-btn"; nb.setAttribute("data-dif","leyenda");
+  nb.textContent="👑 LEYENDA"; nb.onclick=function(){ elegirDificultad("leyenda"); };
+  b.parentNode.insertBefore(nb, b.nextSibling);
+});
+var ordenDifBase = alternarDificultad;
+alternarDificultad = function(){ var o=["facil","normal","travieso","leyenda"];
+  elegirDificultad(o[(o.indexOf(guardado.dificultad)+1)%4]); };
+
+/* ---- MAPAS MÁS GRANDES: zonas 0-3 se estiran 2.3x con diseño en niveles ---- */
+var ESCALA_MAPA = 2.3;
+var ANCHO_ZONA = [6000,6000,6000,6000,3800,2600];
+function escX(o){ if(o && typeof o.x==="number") o.x = Math.round(o.x*ESCALA_MAPA); }
+for(var zi=0; zi<4; zi++){
+  var def = NIVELES[zi];
+  def.objetos.forEach(escX); def.perros.forEach(escX); (def.peligros||[]).forEach(escX);
+  def.plataformas.forEach(function(p){ p.x=Math.round(p.x*ESCALA_MAPA); p.w=Math.round(p.w*1.35); });
+  (def.decor||[]).forEach(function(d){ d[1]=Math.round(d[1]*ESCALA_MAPA); });
+  if(def.metaX) def.metaX = Math.round(def.metaX*ESCALA_MAPA);
+  if(def.escondites) def.escondites = def.escondites.map(function(x){ return Math.round(x*ESCALA_MAPA); });
+  INTERACTIVOS[zi].forEach(escX);
+  if(SECRETOS[zi]) escX(SECRETOS[zi]);
+  (FAMILIA_ZONA[zi]||[]).forEach(escX);
+  /* plataformas nuevas en 3 alturas: ruta alta (riesgo/recompensa), media y atajos */
+  var extraPlat = [[900,220],[1750,330],[2600,220],[3450,330],[4300,220],[5150,330],[1250,120],[3000,120],[4750,120],[5600,220]];
+  extraPlat.forEach(function(p){ def.plataformas.push({x:p[0]+zi*90,w:250,y:p[1]}); });
+}
+/* boss: arena más ancha con escondites estratégicos */
+NIVELES[4].plataformas.push({x:2350,w:260,y:220},{x:2950,w:260,y:140},{x:3350,w:240,y:300});
+
+/* puntos de interés y letreros por zona */
+var LETREROS = [
+ [[300,"🐶 Entrada ConsentiDogs"],[2900,"🛁 Zona de baños"],[4700,"🎀 Rincón secreto ↑"],[5600,"👩 ¡Mamá Sandra!"]],
+ [[300,"🏠 Entrada"],[2900,"🧸 Cuarto de juegos"],[4700,"🛋️ Sala secreta ↑"],[5600,"🥐 Cocina de la tía Inés"]],
+ [[300,"🌳 Entrada del parque"],[2900,"✂️ Estética Geraldine"],[4700,"👴👵 Banca de los abuelos"],[5600,"🌈 Mirador secreto ↑"]],
+ [[300,"👟 Taller"],[2900,"🎨 Mesa de colores"],[4700,"👠 Zapatera alta ↑"],[5600,"🐶 Perrito esperando"]],
+ [[300,"🎉 Fiesta familiar"],[1900,"👑 ¡El Gran Jefe!"],[3200,"📦 Escondite seguro"]],
+ [[330,"🏊 Entrada"],[1500,"🎯 Aro de clavados"],[2280,"🛝 Tobogán"]]
+];
+
+/* ---- estado de la expansión por nivel ---- */
+var EXP = {guardianes:[],poderes:[],monedas:[],escudo:false,imanT:0,dobleT:0,dobleUsado:false,bossCansado:0,avisoBoss:0};
+function sembrarExpansion(i){
+  MUNDO = ANCHO_ZONA[i] || 2600;
+  EXP.guardianes=[]; EXP.poderes=[]; EXP.monedas=[]; EXP.escudo = hab("escudo")>0;
+  EXP.imanT = hab("iman")>0 ? 9999 : 0; EXP.dobleT = 0; EXP.dobleUsado=false;
+  var difN = guardado.dificultad;
+  var nGuard = i===4||i===5 ? 0 : (difN==="facil"?1:difN==="normal"?2:difN==="travieso"?3:4) + (i>=2?1:0);
+  var tipos = ["nube","charco","perrito"];
+  for(var g=0; g<nGuard; g++){
+    EXP.guardianes.push({tipo:tipos[(g+i)%3], x:1500+g*1250+i*160, hogar:1500+g*1250+i*160,
+      fase:Math.random()*6, estado:"patrulla", t:0, dir:1, vel:(55+i*14+(difN==="leyenda"?55:difN==="travieso"?35:difN==="normal"?15:0))});
+  }
+  /* poderes a elegir en ruta: escudo / imán / salto doble */
+  if(i<5){
+    EXP.poderes.push({tipo:"escudo",e:"🛡️",x:2100+i*200,y:330,tomado:false});
+    EXP.poderes.push({tipo:"iman",e:"🧲",x:3900+i*150,y:120,tomado:false});
+    EXP.poderes.push({tipo:"doble",e:"🪽",x:5050+i*120,y:330,tomado:false});
+  }
+  /* monedas coleccionables por mapa (ruta alta = más recompensa) */
+  if(i<5) for(var m=0;m<10;m++)
+    EXP.monedas.push({x:700+m*560+(i*70)%200, y:(m%3===0?360:m%3===1?250:60), tomada:false, id:i+"-"+m});
+  EXP.monedasTotal = EXP.monedas.length;
+  EXP.monedasTomadas = EXP.monedas.filter(function(m){ return (guardado.monedasZonas[i]||[]).indexOf(m.id)>=0; }).length;
+  EXP.monedas.forEach(function(m){ if((guardado.monedasZonas[i]||[]).indexOf(m.id)>=0) m.tomada=true; });
+}
+var nuevoNivelBase = nuevoNivel;
+nuevoNivel = function(i){ sembrarExpansion(i); nuevoNivelBase(i); MUNDO = ANCHO_ZONA[i]||2600; };
+var viajarBase = viajarA;
+viajarA = function(i, s){ MUNDO = ANCHO_ZONA[i]||2600; viajarBase(i,s); MUNDO = ANCHO_ZONA[i]||2600;
+  if(!nivel || !nivel._expSembrado || nivel._expZona!==i){ sembrarExpansion(i); if(nivel){nivel._expSembrado=true;nivel._expZona=i;} } };
+
+/* salto: habilidad + salto doble temporal */
+var ejecutarSaltoBase = ejecutarSalto;
+ejecutarSalto = function(){ ejecutarSaltoBase();
+  jugador.vy *= (1+hab("salto")*.08); EXP.dobleUsado=false; };
+var saltarBase = saltar;
+saltar = function(){
+  if(estado==="jugando" && !jugador.enSuelo && jugador.coyote<=0 && !EXP.dobleUsado &&
+     (EXP.dobleT>0 || hab("salto")>=2) && nivelIdx!==5){
+    EXP.dobleUsado=true; jugador.vy = 820*escala()*(1+hab("salto")*.05);
+    sSalto(); expresar("🪽",1.2);
+    for(var i=0;i<8;i++) particulas.push({x:jugador.x+(Math.random()*70-35),y:jugador.y+6,tipo:"destello",vida:.5,vx:(Math.random()-.5)*120,vy:20});
+    return;
+  }
+  saltarBase();
+};
+
+/* ---- actualización: guardianes con patrones, poderes, monedas, imán ---- */
+function golpeGuardian(g){
+  if(jugador.invulnerable>0 || jugador.escondido) return;
+  if(EXP.escudo){ EXP.escudo=false; jugador.invulnerable=2; sLogro();
+    aviso("🛡️ ¡El escudo te salvó! Bien jugado, estratega",1800); expresar("😲",1.5); return; }
+  corazones--; jugador.invulnerable=2; sResbala(); expresar("😲",2); sacudida=Math.max(sacudida,.3);
+  jugador.vx = (jugador.x<g.x?-1:1)*260*escala(); jugador.vy = 380*escala();
+  aviso(g.tipo==="nube"?"☁️ ¡La nube traviesa te mojó! Escóndete 🙈 o salta su embestida":
+        g.tipo==="charco"?"💦 ¡Charco resbaloso! Salta cuando se mueva":"🐶 ¡El perrito guardián te bloqueó! Distráelo o rodea por arriba",2200);
+  if(corazones<=0){ corazones=3; jugador.x=140; aviso("💖 ¡Otra vez, Aaron! Lee el patrón y tú puedes",2000); }
+  actualizarHUD();
+}
+function actualizarExpansion(dt){
+  if(estado!=="jugando" || !nivel) return;
+  if(EXP.imanT>0 && EXP.imanT<9000) EXP.imanT-=dt;
+  if(EXP.dobleT>0) EXP.dobleT-=dt;
+  if(EXP.bossCansado>0) EXP.bossCansado-=dt;
+  /* imán: atrae estrellas y monedas cercanas */
+  if(EXP.imanT>0){
+    var radio = 260+hab("iman")*90;
+    nivel.objetos.forEach(function(o){ if(!o.tomado && o.tipo==="estrella" && Math.abs(o.x-jugador.x)<radio)
+      o.x += Math.sign(jugador.x-o.x)*Math.min(Math.abs(jugador.x-o.x), 340*dt); });
+    EXP.monedas.forEach(function(m){ if(!m.tomada && Math.abs(m.x-jugador.x)<radio)
+      m.x += Math.sign(jugador.x-m.x)*Math.min(Math.abs(jugador.x-m.x), 340*dt); });
+  }
+  /* monedas */
+  EXP.monedas.forEach(function(m){
+    if(m.tomada) return;
+    if(Math.abs(m.x-jugador.x)<72 && Math.abs((m.y+40)-(jugador.y+70))<110){
+      m.tomada=true; EXP.monedasTomadas++; puntos+=25; sRecoger();
+      guardado.monedasZonas[nivelIdx]=guardado.monedasZonas[nivelIdx]||[];
+      if(guardado.monedasZonas[nivelIdx].indexOf(m.id)<0) guardado.monedasZonas[nivelIdx].push(m.id);
+      guardar(); aviso("🪙 Moneda del mapa "+EXP.monedasTomadas+"/"+EXP.monedasTotal+" +25 ⭐",1100); actualizarHUD();
+    }
+  });
+  /* poderes */
+  EXP.poderes.forEach(function(p){
+    if(p.tomado) return;
+    if(Math.abs(p.x-jugador.x)<78 && Math.abs((p.y+40)-(jugador.y+70))<115){
+      p.tomado=true; sLogro();
+      if(p.tipo==="escudo"){ EXP.escudo=true; aviso("🛡️ ¡Escudo activado! Te protege de un golpe",2000); }
+      if(p.tipo==="iman"){ EXP.imanT=25; aviso("🧲 ¡Imán de estrellas por 25 segundos!",2000); }
+      if(p.tipo==="doble"){ EXP.dobleT=30; aviso("🪽 ¡Salto doble por 30 segundos! Salta otra vez en el aire",2200); }
+      expresar("🤩",1.6);
+    }
+  });
+  /* guardianes: patrulla -> aviso (!) -> embestida -> descanso. Hay que leer el patrón. */
+  EXP.guardianes.forEach(function(g){
+    g.t-=dt;
+    var dx = jugador.x-g.x, cerca = Math.abs(dx)<430;
+    if(g.estado==="patrulla"){
+      g.x += g.dir*g.vel*dt;
+      if(Math.abs(g.x-g.hogar)>330) g.dir*=-1;
+      if(cerca && !jugador.escondido && guardado.dificultad!=="facil"){ g.estado="aviso"; g.t=.75; }
+      else if(cerca && guardado.dificultad==="facil" && Math.random()<dt*.25){ g.estado="aviso"; g.t=1.1; }
+    }else if(g.estado==="aviso"){
+      g.dir = dx>=0?1:-1;
+      if(g.t<=0){ g.estado="embestida"; g.t=.62; tono(520,.18,"sawtooth",.05); }
+    }else if(g.estado==="embestida"){
+      g.x += g.dir*(g.vel*4.6)*dt;
+      if(g.t<=0){ g.estado="descanso"; g.t=1.6; }
+    }else if(g.estado==="descanso"){
+      if(g.t<=0) g.estado="patrulla";
+    }
+    g.x = Math.max(90, Math.min(MUNDO-90, g.x));
+    var gy = g.tipo==="nube" ? 250 : 40;
+    if(Math.abs(g.x-jugador.x)<74 && Math.abs((gy+30)-(jugador.y+70))<105) golpeGuardian(g);
+  });
+  /* boss: ventana de cansancio tras cada ronda de lanzamientos = momento exacto */
+  if(nivelIdx===4 && nivel.boss && !nivel.boss.derrotado){
+    var b=nivel.boss;
+    if(b.lanzaT>2.6 && EXP.avisoBoss<=0){ EXP.bossCansado=2.2; EXP.avisoBoss=6;
+      aviso("😮‍💨 ¡El tío Héctor está cansado! ¡AHORA entrégale agua/taco para bono! 💧🌮",2000); }
+    if(EXP.avisoBoss>0) EXP.avisoBoss-=dt;
+  }
+}
+var actualizarBase = actualizar;
+actualizar = function(dt){ actualizarBase(dt); actualizarExpansion(dt); };
+
+/* ---- dibujo: letreros, guardianes, poderes, monedas, minimapa, escudo ---- */
+function dibujarExpansion(t){
+  if(estado!=="jugando" && estado!=="pausa" && estado!=="cinematica") return;
+  if(!nivel) return;
+  var s = escala()*zoomSuave, gy = sueloY();
+  ctx.save(); ctx.translate(-camara,0);
+  /* letreros de puntos de interés */
+  (LETREROS[nivelIdx]||[]).forEach(function(L){
+    var x=L[0]; if(x<camara-260||x>camara+W+260) return;
+    ctx.fillStyle="#92400e"; ctx.fillRect(x-4,gy-92*s,8,92*s);
+    ctx.font="900 "+Math.round(17*s)+"px system-ui"; var w=ctx.measureText(L[1]).width+26;
+    ctx.fillStyle="rgba(255,251,235,.95)"; rr(x-w/2,gy-140*s,w,40*s,12*s); ctx.fill();
+    ctx.strokeStyle="#d97706"; ctx.lineWidth=3; rr(x-w/2,gy-140*s,w,40*s,12*s); ctx.stroke();
+    ctx.fillStyle="#78350f"; ctx.textAlign="center"; ctx.fillText(L[1],x,gy-112*s);
+  });
+  /* monedas */
+  EXP.monedas.forEach(function(m){ if(m.tomada||m.x<camara-90||m.x>camara+W+90) return;
+    var bob=Math.sin(t*3+m.x)*7;
+    ctx.font=Math.round(42*s)+"px system-ui"; ctx.textAlign="center";
+    ctx.fillText("🪙",m.x,gy-(m.y+bob)*s); });
+  /* poderes */
+  EXP.poderes.forEach(function(p){ if(p.tomado||p.x<camara-90||p.x>camara+W+90) return;
+    var bob=Math.sin(t*2.6+p.x)*9;
+    ctx.beginPath(); ctx.arc(p.x,gy-(p.y+42+bob)*s,44*s,0,7);
+    ctx.fillStyle="rgba(253,224,71,.35)"; ctx.fill();
+    ctx.strokeStyle="#f59e0b"; ctx.lineWidth=3; ctx.stroke();
+    ctx.font=Math.round(52*s)+"px system-ui"; ctx.textAlign="center";
+    ctx.fillText(p.e,p.x,gy-(p.y+22+bob)*s); });
+  /* guardianes */
+  EXP.guardianes.forEach(function(g){ if(g.x<camara-160||g.x>camara+W+160) return;
+    var alto = g.tipo==="nube"?250:40, bob=Math.sin(t*4+g.fase)*8;
+    var e = g.tipo==="nube"?"☁️":g.tipo==="charco"?"💦":"🐶";
+    sombra(g.x,gy+6,58*s);
+    ctx.font=Math.round((g.tipo==="nube"?96:72)*s)+"px system-ui"; ctx.textAlign="center";
+    ctx.fillText(e,g.x,gy-(alto+bob)*s);
+    if(g.estado==="aviso"){ ctx.font="900 "+Math.round(44*s)+"px system-ui"; ctx.fillStyle="#dc2626";
+      ctx.fillText("!",g.x,gy-(alto+96+bob)*s); }
+    if(g.estado==="descanso"){ ctx.font=Math.round(30*s)+"px system-ui"; ctx.fillText("💤",g.x+44*s,gy-(alto+70)*s); }
+    ctx.font="800 "+Math.round(15*s)+"px system-ui"; ctx.fillStyle="rgba(255,255,255,.95)";
+    var nom=g.tipo==="nube"?"Nube traviesa":g.tipo==="charco"?"Charco móvil":"Perrito guardián";
+    var w2=ctx.measureText(nom).width+20; rr(g.x-w2/2,gy-(alto+128)*s,w2,26*s,13*s); ctx.fill();
+    ctx.fillStyle="#7c2d12"; ctx.fillText(nom,g.x,gy-(alto+109)*s);
+  });
+  /* escudo alrededor de Aaron */
+  if(EXP.escudo){ ctx.beginPath(); ctx.arc(jugador.x,gy-(jugador.y+95)*s,105*s,0,7);
+    ctx.strokeStyle="rgba(56,189,248,.85)"; ctx.lineWidth=5; ctx.stroke();
+    ctx.fillStyle="rgba(56,189,248,.10)"; ctx.fill(); }
+  /* boss cansado */
+  if(nivelIdx===4 && nivel.boss && EXP.bossCansado>0){
+    ctx.font="900 "+Math.round(30*s)+"px system-ui"; ctx.textAlign="center"; ctx.fillStyle="#16a34a";
+    ctx.fillText("😮‍💨 ¡AHORA!",nivel.boss.hectorX,gy-430*s); }
+  ctx.restore();
+  /* minimapa */
+  if(estado==="jugando"){
+    var mw=Math.min(340,W*.34), mh=34, mx=W-mw-14, my=64;
+    ctx.save();
+    ctx.fillStyle="rgba(30,10,40,.55)"; rr(mx,my,mw,mh,12); ctx.fill();
+    ctx.strokeStyle="rgba(255,255,255,.7)"; ctx.lineWidth=2; rr(mx,my,mw,mh,12); ctx.stroke();
+    (LETREROS[nivelIdx]||[]).forEach(function(L){ ctx.fillStyle="#fde68a";
+      ctx.fillRect(mx+ (L[0]/MUNDO)*mw -2, my+mh-12, 4, 8); });
+    EXP.guardianes.forEach(function(g){ ctx.fillStyle="#f87171";
+      ctx.beginPath(); ctx.arc(mx+(g.x/MUNDO)*mw,my+12,4,0,7); ctx.fill(); });
+    EXP.monedas.forEach(function(m){ if(m.tomada) return; ctx.fillStyle="#fbbf24";
+      ctx.beginPath(); ctx.arc(mx+(m.x/MUNDO)*mw,my+22,3,0,7); ctx.fill(); });
+    ctx.fillStyle="#fff"; ctx.beginPath();
+    ctx.arc(mx+(jugador.x/MUNDO)*mw,my+mh/2,6,0,7); ctx.fill();
+    ctx.strokeStyle="#ec4899"; ctx.lineWidth=3; ctx.stroke();
+    ctx.font="800 11px system-ui"; ctx.fillStyle="#fff"; ctx.textAlign="left";
+    ctx.fillText("🗺️ "+NIVELES[nivelIdx].nombre+" · 🪙"+EXP.monedasTomadas+"/"+EXP.monedasTotal,mx+8,my+13);
+    ctx.restore();
+  }
+}
+var dibujarBase = dibujar;
+dibujar = function(t){ dibujarBase(t); try{ dibujarExpansion(t); }catch(e){} };
+
+/* ---- completar: banco de estrellas, medallas contrarreloj, tabla por zona, duelo ---- */
+var completarBase = completarNivel;
+completarNivel = function(){
+  var ya = nivel && nivel.terminado;
+  completarBase();
+  if(ya) return;
+  var ganadas = Math.max(10, Math.round(puntos/8));
+  guardado.bancoEstrellas += ganadas;
+  var par = [150,170,180,170,240,200][nivelIdx] * (guardado.dificultad==="facil"?1.4:1);
+  var medalla = tiempo<par*.55?"🥇":tiempo<par*.8?"🥈":tiempo<par?"🥉":"";
+  if(medalla){ var orden={"🥉":1,"🥈":2,"🥇":3};
+    if(!guardado.medallas[nivelIdx] || orden[medalla]>orden[guardado.medallas[nivelIdx]])
+      guardado.medallas[nivelIdx]=medalla; }
+  guardar();
+  setTimeout(function(){ aviso("⭐ Banco de estrellas +"+ganadas+" (total "+guardado.bancoEstrellas+")"+
+    (medalla?" · Medalla contrarreloj "+medalla:"")+" · 🪙 "+EXP.monedasTomadas+"/"+EXP.monedasTotal,3400); },1200);
+  if(typeof servidorListo==="function" && servidorListo()){
+    servidorFetch("clasificaciones",{method:"POST",body:JSON.stringify({
+      apodo:apodoActual(), sala:(guardado.salaFamiliar||"global")+"-zona"+nivelIdx,
+      puntos:puntos, estrellas:estrellasTotales(), nivel:guardado.nivelAaron,
+      boss_segundos:nivelIdx===4?Math.round(tiempo):null })}).catch(function(){});
+  }
+  if(guardado.duelo && guardado.duelo.activo) avanceDuelo(puntos);
+};
+
+/* ---- pantalla de habilidades ---- */
+var HABILIDADES = [
+ {id:"velocidad",e:"💨",nombre:"Velocidad traviesa",desc:"+7% velocidad por nivel",costo:[60,120,220]},
+ {id:"salto",e:"🦘",nombre:"Salto de campeón",desc:"+8% salto; nivel 2 = salto doble siempre",costo:[60,140,240]},
+ {id:"iman",e:"🧲",nombre:"Imán de estrellas",desc:"Atrae estrellas y monedas cercanas",costo:[80,150,260]},
+ {id:"escudo",e:"🛡️",nombre:"Escudo familiar",desc:"Empiezas cada zona con escudo",costo:[90,170,280]}
+];
+function crearPantalla(id, html){
+  var sec=document.createElement("section"); sec.className="pantalla"; sec.id=id;
+  sec.innerHTML='<div class="tarjeta">'+html+'</div>'; document.body.appendChild(sec); return sec;
+}
+PANTALLAS.push("habilidades","duelo");
+crearPantalla("habilidades",
+ '<h2>🌳 Habilidades de Aaron</h2><p id="hab-banco"></p><div id="hab-lista"></div>'+
+ '<button class="btn rosa" onclick="regresar()">◀ VOLVER</button>');
+window.abrirHabilidades=function(){ pintarHabilidades(); mostrar("habilidades"); };
+function pintarHabilidades(){
+  document.getElementById("hab-banco").innerHTML="⭐ Banco de estrellas: <b>"+guardado.bancoEstrellas+"</b> · Gana más completando misiones";
+  document.getElementById("hab-lista").innerHTML = HABILIDADES.map(function(h){
+    var n=hab(h.id), costo=n<3?h.costo[n]:null;
+    return '<div class="opcion-fila"><span>'+h.e+" <b>"+h.nombre+"</b> "+"⭐".repeat(n)+"☆".repeat(3-n)+
+      "<br><small>"+h.desc+"</small></span>"+
+      (costo?'<button class="btn dorado interruptor" onclick="comprarHabilidad(\''+h.id+'\')">⭐ '+costo+"</button>":
+             '<button class="btn interruptor" disabled>MÁX 👑</button>')+"</div>";
+  }).join("");
+}
+window.comprarHabilidad=function(id){
+  var h=HABILIDADES.filter(function(x){return x.id===id;})[0], n=hab(id);
+  if(!h||n>=3) return;
+  if(guardado.bancoEstrellas<h.costo[n]){ aviso("⭐ Te faltan estrellas: completa misiones para ganar más",2200); return; }
+  guardado.bancoEstrellas-=h.costo[n]; guardado.habilidades[id]=n+1; guardar();
+  sLogro(); lanzarConfeti(); pintarHabilidades();
+  aviso(h.e+" ¡"+h.nombre+" nivel "+(n+1)+"!",2200);
+};
+
+/* ---- duelo familiar asíncrono 3 rondas ---- */
+crearPantalla("duelo",
+ '<h2>⚔️ Duelo familiar</h2><p>3 rondas: 🌳 Parque · 🏊 Alberca · 👑 Gran Jefe Héctor.<br>'+
+ 'Crea un duelo, juega tus rondas y comparte el código. Tu familia juega y el servidor compara.</p>'+
+ '<div id="duelo-estado"></div>'+
+ '<div class="fila"><button class="btn dorado" onclick="crearDuelo()">⚔️ CREAR DUELO</button>'+
+ '<button class="btn azul" onclick="seguirDuelo()">▶️ JUGAR RONDA</button></div>'+
+ '<div class="fila"><input id="duelo-codigo" placeholder="Código del duelo" maxlength="12" '+
+ 'style="font-size:18px;padding:10px;border-radius:12px;border:3px solid #f9a8d4;text-align:center;text-transform:uppercase">'+
+ '<button class="btn rosa" onclick="unirseDuelo()">🤝 UNIRME</button></div>'+
+ '<div id="duelo-tabla"></div>'+
+ '<button class="btn rosa" onclick="regresar()">◀ VOLVER</button>');
+var RONDAS_DUELO=[2,5,4];
+window.abrirDuelo=function(){ pintarDuelo(); mostrar("duelo"); };
+function pintarDuelo(){
+  var d=guardado.duelo, el=document.getElementById("duelo-estado");
+  el.innerHTML = d ? "<p>⚔️ Código: <b>"+d.codigo+"</b> · Ronda "+Math.min(d.ronda+1,3)+"/3 · Tus puntos: <b>"+d.puntos+"</b>"+
+    (d.ronda>=3?"<br>✔️ Duelo terminado. Comparte el código con tu familia 💬":"")+"</p>"
+    : "<p>Sin duelo activo. Crea uno o únete con un código.</p>";
+}
+window.crearDuelo=function(){
+  var cod="DUELO-"+Math.random().toString(36).slice(2,7).toUpperCase();
+  guardado.duelo={codigo:cod,ronda:0,puntos:0,activo:true}; guardar(); pintarDuelo();
+  aviso("⚔️ Duelo creado: "+cod+" · Toca JUGAR RONDA",2600);
+};
+window.unirseDuelo=function(){
+  var cod=(document.getElementById("duelo-codigo").value||"").trim().toUpperCase();
+  if(!cod){ aviso("Escribe el código del duelo ⚔️",1800); return; }
+  if(cod.indexOf("DUELO-")!==0) cod="DUELO-"+cod;
+  guardado.duelo={codigo:cod,ronda:0,puntos:0,activo:true}; guardar(); pintarDuelo(); verDuelo(cod);
+  aviso("🤝 Unido al duelo "+cod+" · Toca JUGAR RONDA",2400);
+};
+window.seguirDuelo=function(){
+  var d=guardado.duelo;
+  if(!d||d.ronda>=3){ aviso("Crea o únete a un duelo primero ⚔️",2000); return; }
+  jugarDesde(RONDAS_DUELO[d.ronda]);
+};
+function avanceDuelo(pts){
+  var d=guardado.duelo; d.puntos+=pts; d.ronda++;
+  if(d.ronda>=3){
+    d.activo=false;
+    if(typeof servidorListo==="function" && servidorListo()){
+      servidorFetch("retos",{method:"POST",body:JSON.stringify({codigo:d.codigo,
+        sala:guardado.salaFamiliar||"global",apodo:apodoActual(),tipo:"duelo",resultado:d.puntos})})
+        .then(function(){ verDuelo(d.codigo); }).catch(function(){});
+    }
+    setTimeout(function(){ aviso("⚔️ ¡Duelo terminado! "+d.puntos+" puntos · Código "+d.codigo,4200); },1600);
+  }else{
+    setTimeout(function(){ aviso("⚔️ Ronda ganada. Siguiente ronda del duelo: "+
+      NIVELES[RONDAS_DUELO[d.ronda]].nombre+" · entra a ⚔️ DUELO",3600); },1600);
+  }
+  guardar();
+}
+function verDuelo(cod){
+  var el=document.getElementById("duelo-tabla"); if(!el) return;
+  if(!(typeof servidorListo==="function" && servidorListo())){ el.innerHTML="<p>📱 Sin conexión: tu marca quedó guardada.</p>"; return; }
+  servidorFetch("retos?select=apodo,resultado,creado&codigo=eq."+encodeURIComponent(cod)+"&order=resultado.desc",
+    {method:"GET",headers:{"Prefer":""}})
+    .then(function(r){ return r.json(); })
+    .then(function(filas){
+      el.innerHTML="<h3>🏆 Resultados del duelo</h3>"+(filas.length?filas.map(function(f,i){
+        return "<p>"+(["🥇","🥈","🥉"][i]||"⭐")+" <b>"+f.apodo+"</b> · "+f.resultado+" puntos</p>"; }).join("")
+        :"<p>Aún nadie termina. ¡Sé el primero!</p>");
+    }).catch(function(){ el.innerHTML="<p>📱 No se pudo leer el servidor ahora.</p>"; });
+}
+
+/* botones nuevos en el menú */
+var menuDer=document.querySelector(".menu-der");
+if(menuDer){
+  var fila=document.createElement("div"); fila.className="fila";
+  fila.innerHTML='<button class="btn dorado" onclick="abrirHabilidades()">🌳 HABILIDADES</button>'+
+                 '<button class="btn rosa" onclick="abrirDuelo()">⚔️ DUELO FAMILIAR</button>';
+  menuDer.appendChild(fila);
+}
+
+/* ---- VOCES REALES (TTS mexicano) + speechSynthesis mejorado ---- */
+var VOCES_REALES = {"sandra": window.__AARON_IMG[32], "hector": window.__AARON_IMG[33], "aaron": window.__AARON_IMG[34], "yayo": window.__AARON_IMG[35], "chela": window.__AARON_IMG[36], "kimberly": window.__AARON_IMG[37]};
+var audioVoz=null;
+function reproducirVozReal(quien){
+  if(!guardado.sonido || !VOCES_REALES[quien]) return false;
+  try{ if(audioVoz){ audioVoz.pause(); }
+    audioVoz=new Audio(VOCES_REALES[quien]); audioVoz.volume=.95;
+    var p=audioVoz.play(); if(p&&p.catch)p.catch(function(){});
+    return true;
+  }catch(e){ return false; }
+}
+var vozElegida={};
+function mejorVoz(pitch){
+  try{
+    var voces=speechSynthesis.getVoices().filter(function(v){ return /^es/i.test(v.lang); });
+    if(!voces.length) return null;
+    var femenina = pitch>=1.0;
+    var clave=femenina?"f":"m";
+    if(vozElegida[clave]) return vozElegida[clave];
+    var punt=function(v){ var n=v.name.toLowerCase(), s=0;
+      if(/mx|mexico|méxico/.test(v.lang+" "+n)) s+=4;
+      if(/google|microsoft|natural|neural|premium|enhanced/.test(n)) s+=3;
+      if(femenina && /female|mujer|paulina|lucia|lucía|elena|sofia|sofía|maria|maría|zira|sabina/.test(n)) s+=2;
+      if(!femenina && /male|hombre|jorge|diego|carlos|pablo|raul|raúl/.test(n)) s+=2;
+      return s; };
+    voces.sort(function(a,b){ return punt(b)-punt(a); });
+    vozElegida[clave]=voces[0]; return voces[0];
+  }catch(e){ return null; }
+}
+var hablarBase = hablar;
+hablar = function(txt, tonoVoz){
+  try{
+    if(!guardado.sonido || !window.speechSynthesis) return;
+    speechSynthesis.cancel();
+    var limpio=String(txt).replace(/\s+/g," ").trim();
+    /* frases con emoción: pausas naturales por signos */
+    var partes=limpio.split(/(?<=[.!?¡¿])\s+/).filter(Boolean);
+    partes.forEach(function(parte,idx){
+      var u=new SpeechSynthesisUtterance(parte); u.lang="es-MX";
+      var v=mejorVoz(tonoVoz||1.1); if(v) u.voice=v;
+      u.pitch=Math.max(.5,Math.min(1.9,tonoVoz||1.1));
+      u.rate=/¡|!/.test(parte)?1.02:.92;
+      u.volume=.95;
+      speechSynthesis.speak(u);
+    });
+  }catch(e){ try{ hablarBase(txt,tonoVoz); }catch(e2){} }
+};
+if(window.speechSynthesis && speechSynthesis.onvoiceschanged!==undefined)
+  speechSynthesis.onvoiceschanged=function(){ vozElegida={}; };
+/* cinemáticas: primera línea de cada personaje con voz real grabada */
+var pintarCineBase = pintarCine;
+pintarCine = function(){
+  pintarCineBase();
+  var linea=cineLineas && cineLineas[cineIdx];
+  if(linea && VOCES_REALES[linea.q]){
+    try{ speechSynthesis.cancel(); }catch(e){}
+    reproducirVozReal(linea.q);
+  }
+};
+/* saludos familiares con voz real cuando existe */
+var decirFamiliaBase = (typeof decirFamilia==="function") ? decirFamilia : null;
+if(decirFamiliaBase){
+  decirFamilia = function(f, txt, pts){
+    decirFamiliaBase(f, txt, pts);
+    if(f && VOCES_REALES[f.id]){ try{ speechSynthesis.cancel(); }catch(e){} reproducirVozReal(f.id); }
+  };
+}
+window.__EXPANSION__ = {ANCHO_ZONA:ANCHO_ZONA, EXP:EXP, sembrar:sembrarExpansion,
+  voces:Object.keys(VOCES_REALES), hab:hab};
+})();
+
 nuevoNivel(0); estado = "menu";
 refrescarOpciones(); pintarRecord(); mostrar("menu");
 setTimeout(function(){ revisarCampeonAnterior(false); }, 2500);

@@ -392,7 +392,7 @@
     </div>
     <div class="tarjeta">
       <h2>Lo que dicen los clientes</h2>
-      <div id="resenas-lista"><p>Aún no hay reseñas en este teléfono.</p></div>
+      <div id="resenas-lista"><p>Aún no hay reseñas. ¡Sé la primera persona en opinar! 🐾</p></div>
     </div>
   </section>
 
@@ -454,11 +454,27 @@
     </div>
 
     <div id="admin-panel" style="display:none;">
-      <div class="aviso">ℹ️ En esta primera versión, los datos (citas, precios, puntos y reseñas) viven <b>en cada teléfono</b>. La cita del cliente sí llega al negocio por WhatsApp. La sincronización entre todos los clientes y el negocio llega con el servidor en la siguiente etapa.</div>
+      <div class="aviso">☁️ Los <b>precios, citas, puntos y reseñas se sincronizan con el negocio</b> por el servidor. Para que tus cambios de precios y datos bancarios lleguen a todos los clientes, inicia sesión abajo con tu correo de administradora. La cita del cliente también llega por WhatsApp.</div>
+
+      <div class="tarjeta">
+        <h2>☁️ Sesión del servidor (administradora)</h2>
+        <p id="admin-sesion-estado">Sin sesión: los cambios se guardan solo en este teléfono. Inicia sesión para sincronizar precios, datos bancarios y ver las citas de todos los clientes.</p>
+        <div id="admin-sesion-form">
+          <label class="campo" for="admin-correo">Correo de administradora</label>
+          <input type="email" id="admin-correo" placeholder="Ej. consentidogs@correo.com" autocomplete="username">
+          <label class="campo" for="admin-clave">Contraseña</label>
+          <input type="password" id="admin-clave" placeholder="Tu contraseña" autocomplete="current-password">
+          <p class="error" id="admin-sesion-error"></p>
+          <button class="btn" onclick="iniciarSesionAdmin()">Iniciar sesión</button>
+          <button class="btn secundario" onclick="crearCuentaAdmin()">Crear cuenta (primera vez)</button>
+          <p class="discreto">La primera vez crea tu cuenta con tu correo y una contraseña que solo tú sepas. Si te llega un correo de confirmación, confírmalo y luego inicia sesión.</p>
+        </div>
+        <button class="btn secundario" id="admin-sesion-salir" style="display:none;" onclick="cerrarSesionAdmin()">Cerrar sesión del servidor</button>
+      </div>
 
       <div class="tarjeta">
         <h2>💲 Precios (solo administrador)</h2>
-        <p>Deja el campo vacío para mostrar “Por confirmar”. Al guardar, se actualiza en toda la app.</p>
+        <p>Deja el campo vacío para mostrar “Por confirmar”. Al guardar con sesión iniciada, se actualiza en la app de todos los clientes.</p>
         <div id="admin-precios"></div>
         <button class="btn" onclick="guardarPrecios()">Guardar precios</button>
       </div>
@@ -475,7 +491,8 @@
       </div>
 
       <div class="tarjeta">
-        <h2>📅 Citas en este teléfono</h2>
+        <h2>📅 Citas</h2>
+        <p class="discreto" id="admin-citas-origen">Citas guardadas en este teléfono. Inicia sesión en el servidor para ver las de todos los clientes.</p>
         <div id="admin-citas"><p>No hay citas guardadas en este teléfono.</p></div>
       </div>
 
@@ -511,11 +528,24 @@
 
 <script>
 "use strict";
-/* ================= ConsentiDogs Tampico v1 =================
-   Todo se guarda en localStorage de cada teléfono.
-   La cita llega al negocio por WhatsApp (sin servidor todavía). */
+/* ================= ConsentiDogs Tampico v1.2 =================
+   Precios, citas, puntos y reseñas se sincronizan con el
+   servidor (Supabase) cuando hay conexión; todo sigue
+   funcionando local sin red. La cita también llega al
+   negocio por WhatsApp. */
 
 var WHATSAPP = "528331093572";
+
+/* ---------- servidor (Supabase) ----------
+   El agente principal reemplaza estos valores por los reales
+   del proyecto. Mientras sean placeholder, la app funciona
+   100% local, como antes. La llave anon es pública por diseño;
+   la seguridad la ponen las políticas RLS del servidor. */
+var SUPABASE_URL = "https://vweddychhwlahzvaeziw.supabase.co";
+var SUPABASE_ANON_KEY = "sb_publishable_C83NrGFHtGO40ve5fly8Iw_7I37UXb1";
+function servidorActivo(){
+  return SUPABASE_URL.indexOf("__") !== 0 && SUPABASE_ANON_KEY.indexOf("__") !== 0;
+}
 
 var SERVICIOS = [
   {id:"bano",        icono:"🛁", nombre:"Baño completo",         detalle:"Baño con shampoo especial, secado y cepillado. Sale limpio y oliendo riquísimo."},
@@ -543,6 +573,168 @@ function guardar(clave, valor){
   try{ localStorage.setItem("cd_" + clave, JSON.stringify(valor)); return true; }
   catch(e){ return false; }
 }
+
+/* ---------- sincronización con el servidor ----------
+   Todo es "mejor esfuerzo": si no hay red o el servidor no
+   responde, la app sigue con los datos locales sin romperse. */
+function sesionAdmin(){ return leer("sesion_admin", null); }
+function sbFetch(ruta, opciones, reintento){
+  if(!servidorActivo() || typeof fetch !== "function") return Promise.resolve(null);
+  opciones = opciones || {};
+  var sesion = sesionAdmin();
+  var token = (sesion && sesion.access_token) ? sesion.access_token : SUPABASE_ANON_KEY;
+  var headers = {
+    "apikey": SUPABASE_ANON_KEY,
+    "Authorization": "Bearer " + token,
+    "Content-Type": "application/json"
+  };
+  if(opciones.prefer) headers["Prefer"] = opciones.prefer;
+  return fetch(SUPABASE_URL + ruta, {
+    method: opciones.method || "GET",
+    headers: headers,
+    body: opciones.body ? JSON.stringify(opciones.body) : undefined
+  }).then(function(r){
+    if(r.status === 401 && sesion && sesion.refresh_token && !reintento){
+      return refrescarSesion().then(function(ok){
+        return ok ? sbFetch(ruta, opciones, true) : null;
+      });
+    }
+    if(!r.ok) return null;
+    return r.text().then(function(t){
+      if(!t) return [];
+      try{ return JSON.parse(t); }catch(e){ return null; }
+    });
+  }).catch(function(){ return null; });
+}
+function refrescarSesion(){
+  var sesion = sesionAdmin();
+  if(!sesion || !sesion.refresh_token || !servidorActivo()) return Promise.resolve(false);
+  return fetch(SUPABASE_URL + "/auth/v1/token?grant_type=refresh_token", {
+    method: "POST",
+    headers: {"apikey": SUPABASE_ANON_KEY, "Content-Type": "application/json"},
+    body: JSON.stringify({refresh_token: sesion.refresh_token})
+  }).then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(d){
+      if(d && d.access_token){
+        guardar("sesion_admin", {access_token:d.access_token,
+          refresh_token:d.refresh_token || sesion.refresh_token,
+          correo: sesion.correo || ""});
+        return true;
+      }
+      return false;
+    }).catch(function(){ return false; });
+}
+function telefonoCliente(){
+  var perfil = leer("perfil", {});
+  return (perfil.telefono || leer("telefono", "") || "").replace(/\D/g, "");
+}
+function cargarDelServidor(){
+  if(!servidorActivo()) return;
+  // Precios publicados por la administradora
+  sbFetch("/rest/v1/precios?select=id,precio").then(function(filas){
+    if(!filas || !filas.length) return;
+    var precios = leer("precios", {});
+    filas.forEach(function(f){
+      precios[f.id] = (f.precio === null || f.precio === undefined)
+        ? null : Number(f.precio);
+    });
+    guardar("precios", precios);
+    llenarServiciosSelect();
+    if($("pantalla-servicios").classList.contains("activa")) pintarServicios();
+    if(adminDentro) pintarPanelAdmin();
+  });
+  // Datos de transferencia
+  sbFetch("/rest/v1/configuracion?select=clave,valor").then(function(filas){
+    if(!filas || !filas.length) return;
+    var banco = leer("banco", {}), hubo = false;
+    filas.forEach(function(f){
+      if(f.valor){ banco[f.clave] = f.valor; hubo = true; }
+    });
+    if(hubo){
+      guardar("banco", banco);
+      var datos = $("pago-datos-banco");
+      if(datos) datos.textContent = datosBancoTexto();
+      if(adminDentro) pintarPanelAdmin();
+    }
+  });
+  // Reseñas de todos los clientes
+  sbFetch("/rest/v1/resenas?select=nombre,estrellas,comentario,creada&order=creada.asc&limit=200")
+  .then(function(filas){
+    if(!filas || !filas.length) return;
+    var locales = leer("resenas", []);
+    var vistas = {};
+    locales.forEach(function(r){ vistas[r.nombre + "|" + r.comentario] = true; });
+    filas.forEach(function(f){
+      var clave = (f.nombre || "") + "|" + f.comentario;
+      if(!vistas[clave]){
+        locales.push({nombre: f.nombre || "Cliente ConsentiDogs",
+          estrellas: f.estrellas, comentario: f.comentario, fecha: f.creada});
+        vistas[clave] = true;
+      }
+    });
+    guardar("resenas", locales);
+    if($("pantalla-resenas").classList.contains("activa")) pintarResenas();
+    if(adminDentro) pintarPanelAdmin();
+  });
+}
+function subirCitaServidor(cita){
+  if(!servidorActivo()) return;
+  sbFetch("/rest/v1/citas", {method:"POST", prefer:"return=representation", body:{
+    servicio: cita.servicio, fecha: cita.fecha, hora: cita.hora,
+    dueno: cita.dueno, telefono: cita.telefono, perro: cita.perro,
+    raza: cita.raza || null, edad: cita.edad || null,
+    alergias: cita.alergias || null, observaciones: cita.obs || null,
+    estado: cita.estado, pago: cita.pago || null,
+    pago_estado: cita.pagoEstado || "pendiente"
+  }}).then(function(filas){
+    if(filas && filas[0] && filas[0].id){
+      actualizarCita(cita.id, {servidorId: filas[0].id});
+    }
+  });
+}
+function actualizarCitaServidor(cita, cambios){
+  if(!servidorActivo() || !cita || !cita.servidorId) return;
+  sbFetch("/rest/v1/citas?id=eq." + encodeURIComponent(cita.servidorId),
+    {method:"PATCH", body:cambios});
+}
+function subirResenaServidor(r){
+  if(!servidorActivo()) return;
+  sbFetch("/rest/v1/resenas", {method:"POST", body:{
+    nombre: r.nombre, estrellas: r.estrellas, comentario: r.comentario}});
+}
+function fijarSaldoServidor(telefono, saldo){
+  if(!servidorActivo() || !telefono) return;
+  sbFetch("/rest/v1/puntos", {method:"POST",
+    prefer:"resolution=merge-duplicates",
+    body:{telefono: telefono, saldo: Math.max(0, saldo),
+          actualizado: new Date().toISOString()}});
+}
+function sumarPuntosServidor(telefono, delta){
+  // Para puntos de OTRO cliente (admin completando su cita):
+  // se lee su saldo del servidor y se le suma ahí.
+  if(!servidorActivo() || !telefono) return;
+  sbFetch("/rest/v1/puntos?select=saldo&telefono=eq." + encodeURIComponent(telefono))
+  .then(function(filas){
+    var actual = (filas && filas[0]) ? Number(filas[0].saldo) || 0 : 0;
+    fijarSaldoServidor(telefono, actual + delta);
+  });
+}
+function traerPuntosServidor(){
+  var tel = telefonoCliente();
+  if(!servidorActivo() || !tel) return;
+  sbFetch("/rest/v1/puntos?select=saldo&telefono=eq." + encodeURIComponent(tel))
+  .then(function(filas){
+    if(filas && filas[0] && typeof filas[0].saldo === "number"){
+      // El servidor manda si trae más (p. ej. puntos ganados en
+      // otro teléfono o sumados por la administradora).
+      if(filas[0].saldo > leer("puntos", 0)){
+        guardar("puntos", filas[0].saldo);
+        if($("pantalla-perrito").classList.contains("activa")) pintarPerrito();
+      }
+    }
+  });
+}
+
 function esc(t){
   return String(t == null ? "" : t)
     .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
@@ -692,6 +884,8 @@ var metodoPago = null;
 function sumarPuntos(n){
   var saldo = leer("puntos", 0) + n;
   guardar("puntos", saldo);
+  var tel = telefonoCliente();
+  if(tel) fijarSaldoServidor(tel, saldo);
   return saldo;
 }
 function resumenCitaHTML(c){
@@ -749,12 +943,18 @@ function confirmarCita(){
   citaActualId = cita.id;
   metodoPago = null;
 
-  // Perfil rápido con los datos de la cita
+  // Perfil rápido con los datos de la cita (el teléfono
+  // identifica sus puntos en el servidor)
   var perfil = leer("perfil", {});
+  perfil.telefono = telefono;
   if(!perfil.nombre){
-    guardar("perfil", {nombre:perro, raza:cita.raza, edad:cita.edad,
-      cumple:"", alergias:cita.alergias, corte:""});
+    perfil.nombre = perro; perfil.raza = cita.raza; perfil.edad = cita.edad;
+    perfil.cumple = perfil.cumple || ""; perfil.alergias = cita.alergias;
+    perfil.corte = perfil.corte || "";
   }
+  guardar("perfil", perfil);
+  guardar("telefono", telefono);
+  subirCitaServidor(cita);
   sumarPuntos(5);
   prepararPago(cita);
   irA("pago");
@@ -803,7 +1003,10 @@ function elegirPago(metodo){
   var nombres = {transferencia:"Transferencia", whatsapp:"WhatsApp", estetica:"En la estética"};
   if(citaActualId){
     var cita = actualizarCita(citaActualId, {pago: nombres[metodo]});
-    if(cita) $("pago-enviar-cita").href = enlaceWhats(resumenCitaTexto(cita));
+    if(cita){
+      $("pago-enviar-cita").href = enlaceWhats(resumenCitaTexto(cita));
+      actualizarCitaServidor(cita, {pago: nombres[metodo]});
+    }
   }
 }
 function finalizarPago(){
@@ -817,7 +1020,9 @@ function finalizarPago(){
 
 /* ---------- mi perrito: perfil, puntos, historial ---------- */
 function guardarPerfil(){
+  var anterior = leer("perfil", {});
   guardar("perfil", {
+    telefono: anterior.telefono || leer("telefono", ""),
     nombre: $("perfil-nombre").value.trim(),
     raza: $("perfil-raza").value.trim(),
     edad: $("perfil-edad").value.trim(),
@@ -837,6 +1042,15 @@ function canjear(tipo){
   canjes.push({tipo:tipo, nombre:c.nombre, costo:c.costo, codigo:codigo,
                fecha:new Date().toISOString(), usado:false});
   guardar("canjes", canjes);
+  var tel = telefonoCliente();
+  if(tel){
+    fijarSaldoServidor(tel, saldo - c.costo);
+    if(servidorActivo()){
+      sbFetch("/rest/v1/canjes", {method:"POST", body:{
+        telefono: tel, tipo: tipo, nombre: c.nombre,
+        costo: c.costo, codigo: codigo}});
+    }
+  }
   pintarPerrito();
   toast("¡Canje listo! Muestra el código " + codigo + " 🎉");
 }
@@ -845,6 +1059,7 @@ function estadoEtiqueta(c){
   return '<span class="estado">APARTADA</span>';
 }
 function pintarPerrito(){
+  traerPuntosServidor();
   var perfil = leer("perfil", {});
   $("perfil-nombre").value = perfil.nombre || "";
   $("perfil-raza").value = perfil.raza || "";
@@ -970,9 +1185,11 @@ function guardarResena(){
     error.style.display = "block"; return;
   }
   var resenas = leer("resenas", []);
-  resenas.push({nombre: nombre || "Cliente ConsentiDogs", estrellas: resenaEstrellas,
-                comentario: comentario, fecha: new Date().toISOString()});
+  var nueva = {nombre: nombre || "Cliente ConsentiDogs", estrellas: resenaEstrellas,
+                comentario: comentario, fecha: new Date().toISOString()};
+  resenas.push(nueva);
   guardar("resenas", resenas);
+  subirResenaServidor(nueva);
   $("resena-comentario").value = "";
   resenaEstrellas = 0; pintarEstrellas(); pintarResenas();
   toast("¡Gracias por tu reseña! ⭐");
@@ -984,7 +1201,7 @@ function pintarResenas(){
     resenas.forEach(function(r){ suma += r.estrellas; });
     $("resenas-promedio").textContent = "Promedio " + (suma/resenas.length).toFixed(1)
       + " de 5 · " + resenas.length + (resenas.length === 1 ? " reseña" : " reseñas")
-      + " en este teléfono.";
+      + " de nuestros clientes.";
   }
   $("resenas-lista").innerHTML = resenas.length
     ? resenas.slice().reverse().map(function(r){
@@ -992,11 +1209,106 @@ function pintarResenas(){
           + '<span class="estrellas-mini">' + estrellasTexto(r.estrellas) + '</span><br>'
           + esc(r.comentario) + '</div>';
       }).join("")
-    : "<p>Aún no hay reseñas en este teléfono.</p>";
+    : "<p>Aún no hay reseñas. ¡Sé la primera persona en opinar! 🐾</p>";
 }
 
 /* ---------- administrador ---------- */
 var adminDentro = false;
+var citasServidor = null;   // null = aún no se cargan del servidor
+var cargandoCitasServidor = false;
+function pintarSesionAdmin(){
+  var sesion = sesionAdmin();
+  var dentro = !!(sesion && sesion.access_token);
+  $("admin-sesion-form").style.display = dentro ? "none" : "block";
+  $("admin-sesion-salir").style.display = dentro ? "block" : "none";
+  $("admin-sesion-estado").textContent = !servidorActivo()
+    ? "El servidor aún no está conectado en esta versión: todo se guarda en este teléfono."
+    : dentro
+      ? "☁️ Sesión iniciada" + (sesion.correo ? " como " + sesion.correo : "")
+        + ". Tus precios y datos bancarios se sincronizan con todos los clientes."
+      : "Sin sesión: los cambios se guardan solo en este teléfono. Inicia sesión para sincronizar precios, datos bancarios y ver las citas de todos los clientes.";
+}
+function errorSesion(msg){
+  var e = $("admin-sesion-error");
+  e.textContent = msg; e.style.display = "block";
+}
+function datosSesionAdmin(){
+  return {correo: $("admin-correo").value.trim(),
+          clave: $("admin-clave").value};
+}
+function iniciarSesionAdmin(){
+  if(!servidorActivo()) return errorSesion("El servidor aún no está conectado en esta versión.");
+  var d = datosSesionAdmin();
+  if(!d.correo || !d.clave) return errorSesion("Escribe tu correo y contraseña.");
+  $("admin-sesion-error").style.display = "none";
+  fetch(SUPABASE_URL + "/auth/v1/token?grant_type=password", {
+    method: "POST",
+    headers: {"apikey": SUPABASE_ANON_KEY, "Content-Type": "application/json"},
+    body: JSON.stringify({email: d.correo, password: d.clave})
+  }).then(function(r){ return r.json().then(function(j){ return {ok:r.ok, j:j}; }); })
+  .then(function(res){
+    if(res.ok && res.j.access_token){
+      guardar("sesion_admin", {access_token: res.j.access_token,
+        refresh_token: res.j.refresh_token, correo: d.correo});
+      citasServidor = null;
+      toast("Sesión del servidor iniciada ☁️");
+      pintarPanelAdmin();
+    }else{
+      errorSesion("No se pudo iniciar sesión. Revisa tu correo y contraseña"
+        + " (si acabas de crear la cuenta, confirma primero el correo).");
+    }
+  }).catch(function(){ errorSesion("Sin conexión. Inténtalo con internet."); });
+}
+function crearCuentaAdmin(){
+  if(!servidorActivo()) return errorSesion("El servidor aún no está conectado en esta versión.");
+  var d = datosSesionAdmin();
+  if(!d.correo || d.clave.length < 6)
+    return errorSesion("Escribe tu correo y una contraseña de al menos 6 caracteres.");
+  $("admin-sesion-error").style.display = "none";
+  fetch(SUPABASE_URL + "/auth/v1/signup", {
+    method: "POST",
+    headers: {"apikey": SUPABASE_ANON_KEY, "Content-Type": "application/json"},
+    body: JSON.stringify({email: d.correo, password: d.clave})
+  }).then(function(r){ return r.json().then(function(j){ return {ok:r.ok, j:j}; }); })
+  .then(function(res){
+    if(res.ok && res.j.access_token){
+      guardar("sesion_admin", {access_token: res.j.access_token,
+        refresh_token: res.j.refresh_token, correo: d.correo});
+      citasServidor = null;
+      toast("Cuenta creada y sesión iniciada ☁️🎉");
+      pintarPanelAdmin();
+    }else if(res.ok){
+      toast("Cuenta creada 📧 Confirma tu correo y luego inicia sesión.");
+    }else{
+      errorSesion("No se pudo crear la cuenta. Puede que ese correo ya tenga cuenta: inicia sesión.");
+    }
+  }).catch(function(){ errorSesion("Sin conexión. Inténtalo con internet."); });
+}
+function cerrarSesionAdmin(){
+  guardar("sesion_admin", null);
+  citasServidor = null;
+  pintarPanelAdmin();
+  toast("Sesión del servidor cerrada ☁️");
+}
+function cargarCitasServidor(){
+  if(!servidorActivo() || !sesionAdmin() || cargandoCitasServidor) return;
+  cargandoCitasServidor = true;
+  sbFetch("/rest/v1/citas?select=*&order=fecha.asc,hora.asc&limit=300")
+  .then(function(filas){
+    cargandoCitasServidor = false;
+    if(filas){
+      citasServidor = filas.map(function(f){
+        return {id: f.id, servidorId: f.id, servicio: f.servicio,
+          fecha: f.fecha, hora: f.hora, dueno: f.dueno,
+          telefono: f.telefono, perro: f.perro, raza: f.raza || "",
+          edad: f.edad || "", alergias: f.alergias || "",
+          obs: f.observaciones || "", estado: f.estado,
+          pago: f.pago || "", pagoEstado: f.pago_estado || "pendiente"};
+      });
+      if(adminDentro) pintarPanelAdmin();
+    }
+  });
+}
 function hashPIN(pin){
   // Hash simple local (v1 sin servidor): no guarda el PIN en texto plano.
   var h = 5381, texto = "consentidogs::" + pin;
@@ -1049,6 +1361,8 @@ function salirAdmin(){
   toast("Sesión de administrador cerrada 🔐");
 }
 function pintarPanelAdmin(){
+  pintarSesionAdmin();
+  if(sesionAdmin() && citasServidor === null) cargarCitasServidor();
   // Editor de precios
   $("admin-precios").innerHTML = SERVICIOS.map(function(s){
     var p = precioDe(s.id);
@@ -1061,10 +1375,17 @@ function pintarPanelAdmin(){
   $("admin-banco").value = b.banco || "";
   $("admin-titular").value = b.titular || "";
   $("admin-clabe").value = b.clabe || "";
-  // Citas
-  var citas = leer("citas", []).slice().sort(function(a,b2){
-    return (a.fecha + a.hora) < (b2.fecha + b2.hora) ? -1 : 1;
-  });
+  // Citas: las del servidor si hay sesión; si no, las de este teléfono
+  var delServidor = !!(sesionAdmin() && citasServidor !== null);
+  $("admin-citas-origen").textContent = delServidor
+    ? "☁️ Citas de todos los clientes, sincronizadas con el servidor."
+    : sesionAdmin()
+      ? "Cargando citas del servidor…"
+      : "Citas guardadas en este teléfono. Inicia sesión en el servidor para ver las de todos los clientes.";
+  var citas = (delServidor ? citasServidor : leer("citas", [])).slice()
+    .sort(function(a,b2){
+      return (a.fecha + a.hora) < (b2.fecha + b2.hora) ? -1 : 1;
+    });
   $("admin-citas").innerHTML = citas.length
     ? citas.map(function(c){
         var botones = "";
@@ -1083,7 +1404,7 @@ function pintarPanelAdmin(){
           + '<br>💳 Pago: ' + esc(c.pago || "sin elegir") + ' · ' + esc(c.pagoEstado)
           + '<div class="fila-botones">' + botones + '</div></div>';
       }).join("")
-    : "<p>No hay citas guardadas en este teléfono.</p>";
+    : "<p>No hay citas todavía.</p>";
   // Reseñas
   var resenas = leer("resenas", []);
   $("admin-resenas").innerHTML = resenas.length
@@ -1103,26 +1424,76 @@ function guardarPrecios(){
   });
   guardar("precios", precios);
   llenarServiciosSelect();
-  toast("Precios actualizados en toda la app 💲");
+  if(servidorActivo() && sesionAdmin()){
+    var filas = SERVICIOS.map(function(s){
+      return {id: s.id, precio: precios[s.id],
+              actualizado: new Date().toISOString()};
+    });
+    sbFetch("/rest/v1/precios", {method:"POST",
+      prefer:"resolution=merge-duplicates", body: filas})
+    .then(function(r){
+      toast(r !== null
+        ? "Precios sincronizados con todos los clientes 💲☁️"
+        : "Precios guardados en este teléfono (sin conexión) 💲");
+    });
+  }else{
+    toast("Precios guardados en este teléfono. Inicia sesión para sincronizarlos 💲");
+  }
 }
 function guardarBanco(){
-  guardar("banco", {
+  var banco = {
     banco: $("admin-banco").value.trim(),
     titular: $("admin-titular").value.trim(),
     clabe: $("admin-clabe").value.trim()
-  });
-  toast("Datos de transferencia guardados 🏦");
+  };
+  guardar("banco", banco);
+  if(servidorActivo() && sesionAdmin()){
+    sbFetch("/rest/v1/configuracion", {method:"POST",
+      prefer:"resolution=merge-duplicates",
+      body: [{clave:"banco", valor:banco.banco || null},
+             {clave:"titular", valor:banco.titular || null},
+             {clave:"clabe", valor:banco.clabe || null}]})
+    .then(function(r){
+      toast(r !== null
+        ? "Datos de transferencia sincronizados 🏦☁️"
+        : "Datos guardados en este teléfono (sin conexión) 🏦");
+    });
+  }else{
+    toast("Datos guardados en este teléfono. Inicia sesión para sincronizarlos 🏦");
+  }
+}
+function citaAdminPorId(id){
+  if(citasServidor){
+    for(var i=0;i<citasServidor.length;i++)
+      if(citasServidor[i].id === id) return citasServidor[i];
+  }
+  return citaPorId(id);
 }
 function adminPago(id, estado){
+  var cita = citaAdminPorId(id);
   actualizarCita(id, {pagoEstado: estado});
+  if(cita && cita.servidorId){
+    cita.pagoEstado = estado;
+    actualizarCitaServidor(cita, {pago_estado: estado});
+  }
   pintarPanelAdmin();
   toast(estado === "aprobado" ? "Pago aprobado ✅" : "Pago rechazado ❌");
 }
 function adminCompletar(id){
-  var cita = citaPorId(id);
+  var cita = citaAdminPorId(id);
   if(!cita || cita.estado === "completada") return;
   actualizarCita(id, {estado: "completada"});
-  sumarPuntos(10);
+  if(cita.servidorId){
+    cita.estado = "completada";
+    actualizarCitaServidor(cita, {estado: "completada"});
+  }
+  // +10 puntos al cliente de la cita (por su teléfono)
+  var telCita = (cita.telefono || "").replace(/\D/g, "");
+  if(telCita && telCita !== telefonoCliente() && servidorActivo()){
+    sumarPuntosServidor(telCita, 10);
+  }else{
+    sumarPuntos(10);
+  }
   pintarPanelAdmin();
   toast("Cita completada · +10 puntos al cliente ⭐");
 }
@@ -1159,6 +1530,7 @@ document.addEventListener("DOMContentLoaded", function(){
   });
 
   irA("inicio");
+  cargarDelServidor();
 });
 </script>
 

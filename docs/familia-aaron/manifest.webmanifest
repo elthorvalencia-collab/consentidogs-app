@@ -1,0 +1,20 @@
+{
+ "name": "Aaron el Travieso",
+ "short_name": "Aaron",
+ "lang": "es",
+ "description": "Aventura familiar de Aaron el Travieso: historia, alberca, torneo semanal y el Gran Jefe Tío Héctor.",
+ "start_url": "./index.html",
+ "scope": "./",
+ "display": "fullscreen",
+ "orientation": "landscape",
+ "background_color": "#2b1055",
+ "theme_color": "#9333ea",
+ "icons": [
+  {
+   "src": "icon.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any"
+  }
+ ]
+}

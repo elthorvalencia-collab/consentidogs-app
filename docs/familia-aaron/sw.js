@@ -1,0 +1,30 @@
+/* Aaron el Travieso: jugar sin internet */
+var CACHE = "aaron-travieso-v2";
+var ARCHIVOS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png", "./img-0.js", "./img-1.js", "./img-2.js", "./img-3.js", "./img-4.js", "./img-5.js", "./img-6.js", "./img-7.js", "./img-8.js", "./img-9.js", "./img-10.js"];
+self.addEventListener("install", function(e){
+  e.waitUntil(caches.open(CACHE).then(function(c){
+      return Promise.all(ARCHIVOS.map(function(a){ return c.add(a).catch(function(){}); }));
+    })
+    .then(function(){ return self.skipWaiting(); }));
+});
+self.addEventListener("activate", function(e){
+  e.waitUntil(caches.keys().then(function(claves){
+    return Promise.all(claves.filter(function(k){ return k !== CACHE; })
+      .map(function(k){ return caches.delete(k); }));
+  }).then(function(){ return self.clients.claim(); }));
+});
+self.addEventListener("fetch", function(e){
+  if(e.request.method !== "GET") return;
+  var url = new URL(e.request.url);
+  if(url.origin !== self.location.origin) return; /* el servidor del torneo va en vivo */
+  e.respondWith(caches.match(e.request, {ignoreSearch:true}).then(function(guardado){
+    var red = fetch(e.request).then(function(resp){
+      if(resp && resp.ok){
+        var copia = resp.clone();
+        caches.open(CACHE).then(function(c){ c.put(e.request, copia); });
+      }
+      return resp;
+    }).catch(function(){ return guardado; });
+    return guardado || red;
+  }));
+});

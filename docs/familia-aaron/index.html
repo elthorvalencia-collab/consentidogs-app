@@ -4,6 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>AARON EL TRAVIESO</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#db2777">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Aaron Travieso">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:none}
 html,body{width:100%;height:100%;overflow:hidden;background:#2b1055;font-family:"Baloo 2","Comic Sans MS","Chalkboard SE",system-ui,sans-serif}
@@ -273,6 +281,53 @@ button:focus-visible,.btn:focus-visible{outline:4px solid #fde68a;outline-offset
   .menu-izq,.menu-der{justify-content:flex-start;padding:4px 0 14px}
   .menu-der .btn{min-height:44px}
 }
+
+/* ===== v1.8: deslizar MUY visible + eventos de temporada ===== */
+.pantalla{scrollbar-width:auto;scrollbar-color:#db2777 rgba(43,16,85,.35);
+  padding-right:max(82px,calc(env(safe-area-inset-right) + 74px))}
+.pantalla::-webkit-scrollbar,.lista-scroll::-webkit-scrollbar,.rejilla-logros::-webkit-scrollbar{width:16px}
+.pantalla::-webkit-scrollbar-thumb,.lista-scroll::-webkit-scrollbar-thumb,.rejilla-logros::-webkit-scrollbar-thumb{
+  background:linear-gradient(180deg,#fbbf24,#ec4899);border-radius:99px;border:3px solid rgba(255,255,255,.85)}
+.pantalla::-webkit-scrollbar-track,.lista-scroll::-webkit-scrollbar-track{background:rgba(43,16,85,.30);border-radius:99px}
+#menu::before{content:var(--deco-temporada,"🐾  🎈  🐶  ⭐  🐾  🎪  🐩  💖  🐾")}
+#scroll-ui{position:fixed;right:max(8px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);
+  z-index:36;display:none;flex-direction:column;align-items:center;gap:8px;touch-action:none}
+#scroll-ui.visible{display:flex}
+.scroll-flecha{width:58px;height:58px;border-radius:50%;border:4px solid #fff;cursor:pointer;
+  font-size:30px;font-weight:900;line-height:1;color:#fff;font-family:inherit;
+  background:linear-gradient(180deg,#f472b6,#db2777);box-shadow:0 6px 0 rgba(131,24,67,.9),0 12px 24px rgba(0,0,0,.4);
+  animation:flechaPulso 1.15s ease-in-out infinite;touch-action:none;-webkit-tap-highlight-color:transparent}
+.scroll-flecha:active{transform:translateY(4px) scale(.94)}
+.scroll-flecha.apagada{opacity:.32;animation:none;filter:grayscale(.6)}
+@keyframes flechaPulso{0%,100%{scale:1}50%{scale:1.13}}
+#scroll-riel{position:relative;width:30px;height:min(38dvh,300px);border-radius:999px;cursor:pointer;
+  background:rgba(43,16,85,.55);border:3px solid rgba(255,255,255,.9);
+  box-shadow:inset 0 2px 8px rgba(0,0,0,.45),0 8px 20px rgba(0,0,0,.35);touch-action:none}
+#scroll-pulgar{position:absolute;left:50%;transform:translateX(-50%);width:44px;min-height:72px;border-radius:999px;
+  background:linear-gradient(180deg,#fde68a,#f59e0b 45%,#ec4899);border:4px solid #fff;cursor:grab;
+  box-shadow:0 8px 20px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:22px;font-weight:900;text-shadow:0 2px 4px rgba(0,0,0,.4);touch-action:none}
+#scroll-pulgar:active{cursor:grabbing;filter:brightness(1.15)}
+.scroll-fade{position:fixed;left:0;right:0;height:56px;z-index:34;pointer-events:none;opacity:0;transition:opacity .2s}
+#scroll-fade-arriba{top:0;background:linear-gradient(180deg,rgba(43,16,85,.55),rgba(43,16,85,0))}
+#scroll-fade-abajo{bottom:0;background:linear-gradient(0deg,rgba(43,16,85,.55),rgba(43,16,85,0))}
+.scroll-fade.visible{opacity:1}
+#pista-scroll{font-size:17px;padding:11px 22px;border-width:4px;bottom:calc(14px + env(safe-area-inset-bottom))}
+#evento-menu{color:#fff;font-weight:900;text-shadow:0 2px 8px rgba(124,45,94,.85);font-size:clamp(13px,3.4vw,18px);margin:2px 0}
+.btn-evento{background:linear-gradient(180deg,#fde68a,#f59e0b)!important;color:#78350f!important;
+  border:4px solid #fff!important;animation:flechaPulso 1.6s ease-in-out infinite}
+#evento{background:rgba(43,16,85,.88)}
+.evento-grande{font-size:clamp(54px,12vh,92px);line-height:1.05;animation:saltito .9s ease-in-out infinite}
+.cuenta-evento{font-weight:900;color:#9d174d;background:#fdf2f8;border:3px dashed #f472b6;border-radius:18px;
+  padding:9px 14px;margin:8px 0;font-size:clamp(15px,3.8vw,20px)}
+.calendario-eventos{text-align:left}
+.calendario-eventos .cap-card{display:flex;justify-content:space-between;gap:10px;align-items:center}
+@media (max-height:540px) and (min-width:560px){
+  .scroll-flecha{width:50px;height:50px;font-size:26px}
+  #scroll-riel{height:min(34dvh,240px)}
+  #scroll-pulgar{min-height:60px;width:40px}
+  #evento-menu{font-size:12.5px}
+}
 </style>
 </head>
 <body>
@@ -296,6 +351,7 @@ button:focus-visible,.btn:focus-visible{outline:4px solid #fde68a;outline-offset
     <span class="chip" id="chip-tiempo">⏱️ 0:00</span>
     <span class="chip" id="chip-estrellas">🌟 0</span>
     <span class="chip" id="chip-combo" style="display:none">🔥 x2</span>
+    <span class="chip" id="chip-evento">🎄 0/5</span>
   </div>
 </div>
 <div id="aviso"></div>
@@ -338,7 +394,9 @@ button:focus-visible,.btn:focus-visible{outline:4px solid #fde68a;outline-offset
     <button class="btn dorado" onclick="abrirClasificaciones()">🏆 CLASIFICACIONES</button>
     <button class="btn azul" onclick="abrirRetos()">👨‍👩‍👧 RETOS FAMILIA</button>
     <button class="btn dorado" onclick="abrirTorneo()">🏆 TORNEO SEMANAL</button>
+    <button class="btn btn-evento" id="btn-evento" onclick="abrirEvento()">🎄 EVENTO DE TEMPORADA</button>
   </div>
+  <div id="evento-menu"></div>
   <div class="subtitulo" id="torneo-menu"></div>
   <div class="subtitulo" id="record-menu"></div>
   <div class="subtitulo" id="diaria-menu"></div>
@@ -601,7 +659,30 @@ button:focus-visible,.btn:focus-visible{outline:4px solid #fde68a;outline-offset
     </div>
   </div>
 </section>
-<div id="pista-scroll">↕️ Desliza con el dedo para ver más</div>
+<!-- EVENTO DE TEMPORADA -->
+<section class="pantalla" id="evento">
+  <div class="tarjeta" style="max-width:min(96vw,680px)">
+    <div class="evento-grande" id="evento-grande">🎅🎄</div>
+    <h2 id="evento-titulo">🎄 ¡Evento de temporada!</h2>
+    <p id="evento-texto"></p>
+    <div class="cuenta-evento" id="evento-cuenta">⏳ Cargando…</div>
+    <p id="evento-semana"></p>
+    <div class="fila">
+      <button class="btn btn-jugar" onclick="jugarEvento()">▶️ JUGAR LA MISIÓN</button>
+      <button class="btn rosa" onclick="regresar()">◀ VOLVER</button>
+    </div>
+    <h2 style="font-size:24px">🗓️ Calendario de eventos del año</h2>
+    <div class="lista-scroll calendario-eventos" id="lista-calendario" style="max-height:30dvh"></div>
+  </div>
+</section>
+<div id="scroll-fade-arriba" class="scroll-fade"></div>
+<div id="scroll-fade-abajo" class="scroll-fade"></div>
+<div id="scroll-ui" aria-label="Desplazar menú">
+  <button class="scroll-flecha" id="scroll-arriba" aria-label="Subir en el menú">▲</button>
+  <div id="scroll-riel"><div id="scroll-pulgar">↕</div></div>
+  <button class="scroll-flecha" id="scroll-abajo" aria-label="Bajar en el menú">▼</button>
+</div>
+<div id="pista-scroll">↕️ Desliza con el dedo o toca las flechas ▲▼</div>
 <div id="gira" role="alert">
   <div class="telefono">📱</div>
   <img id="gira-aaron" alt="Aaron el Travieso">
@@ -668,7 +749,7 @@ document.getElementById("cine-aaron").src = SPRITES.reir;
 
 
 /* ================= Guardado ================= */
-var guardado = {desbloqueado:0, record:0, sonido:true, musica:true, dificultad:"facil", logros:{}, coleccionables:[], fotos:[], disfraz:"ninguno", ayudas:0, perritoNuevo:false, secretos:[], zonasVisitadas:[], familia:{}, completadas:[], bossDesbloqueado:false, bossDerrotado:false, xp:0, nivelAaron:1, tabla:[], estrellasZonas:{}, diaria:null, ruletaGirada:false, canoVisto:false, canoVisitas:0, teleEncendida:false, apodo:"", salaFamiliar:"", historia:{cap:0,diario:[]}, clasLocal:[], retosFam:[], fantasma:{}, mejorBoss:null, torneo:{marcas:{},premios:{},participado:{}}, vibracion:true, ultimaPantalla:""};
+var guardado = {desbloqueado:0, record:0, sonido:true, musica:true, dificultad:"facil", logros:{}, coleccionables:[], fotos:[], disfraz:"ninguno", ayudas:0, perritoNuevo:false, secretos:[], zonasVisitadas:[], familia:{}, completadas:[], bossDesbloqueado:false, bossDerrotado:false, xp:0, nivelAaron:1, tabla:[], estrellasZonas:{}, diaria:null, ruletaGirada:false, canoVisto:false, canoVisitas:0, teleEncendida:false, apodo:"", salaFamiliar:"", historia:{cap:0,diario:[]}, clasLocal:[], retosFam:[], fantasma:{}, mejorBoss:null, torneo:{marcas:{},premios:{},participado:{}}, vibracion:true, ultimaPantalla:"", eventos:{}, semanaMision:null};
 try{ var g = JSON.parse(localStorage.getItem("aaronTravieso")||"null"); if(g) guardado = Object.assign(guardado,g); }catch(e){}
 function guardar(){ try{ localStorage.setItem("aaronTravieso", JSON.stringify(guardado)); }catch(e){} }
 if(guardado.logros && guardado.logros.campeon){ guardado.bossDesbloqueado = true; guardado.desbloqueado = Math.max(guardado.desbloqueado,4); }
@@ -732,7 +813,7 @@ function musicaLoop(){
   function paso(){
     if(!guardado.musica || !guardado.sonido) return;
     var noche = esNoche(), activo = estado==="jugando" && jugador.corriendo, boss = esBossActivo();
-    var albercaMus = nivelIdx===5, melodia = boss ? MELODIA_BOSS : (albercaMus ? MELODIA_ALBERCA : (noche ? MELODIA_NOCHE : MELODIA));
+    var albercaMus = nivelIdx===5, melodia = boss ? MELODIA_BOSS : (albercaMus ? MELODIA_ALBERCA : ((typeof melodiaTemporada==="function" && melodiaTemporada()) || (noche ? MELODIA_NOCHE : MELODIA)));
     if(estado === "jugando" || estado === "cinematica"){
       var f = melodia[notaIdx++ % melodia.length];
       if(f) tono(boss ? f : (activo ? f*1.5 : f), boss?.26:(noche?.6:.34), boss?"sawtooth":(noche?"sine":"triangle"), boss?.075:(noche?.04:.055));
@@ -1070,6 +1151,7 @@ function nuevoNivel(i){
   if(i===0 && guardado.perritoNuevo && !nivel.perros.some(function(p){return p.nuevo;}))
     nivel.perros.push({x:2050,hogar:2050,e:"🐩",meta:false,nuevo:true,salto:0,espera:0,fase:2,personalidad:"jugueton",estadoPerro:"jugar",estadoT:6,dir:1});
   nivel.objetos.push({e:"🎁",x:1500+((i*373)%700),y:120,tipo:"cofre",tomado:false,fase:1.3});
+  if(typeof sembrarEvento==="function") sembrarEvento(i);
   if(i===4) nivel.boss = {animo:0,hectorX:1980,dir:-1,lanzaT:3.4,proyectiles:[],lleva:null,derrotado:false,entradaT:2.8,entradaSalto:1.15,fraseT:3.1,fraseIdx:0,fraseCada:9,reaccion:0,giroT:4,giro:0,pasoFase:0,cicloCamina:0,cuadroCamina:0,caminaFade:1,cuadroAnterior:0,
     items:[{e:"💧",x:520,tomado:false},{e:"🌮",x:1050,tomado:false}]};
   var d = dif();
@@ -1130,7 +1212,7 @@ function aviso(txt, ms){
 }
 
 /* ================= Pantallas ================= */
-var PANTALLAS = ["menu","opciones","creditos","niveles","pausa","victoria","final","viaje","logros","disfraces","foto","cinematica","ruleta","historia","clasificaciones","retos","torneo"];
+var PANTALLAS = ["menu","opciones","creditos","niveles","pausa","victoria","final","viaje","logros","disfraces","foto","cinematica","ruleta","historia","clasificaciones","retos","torneo","evento"];
 var pilaNav = [], pantallaVisible = null, ignorarPop = false;
 function mostrar(id, sinPila){
   if(id === pantallaVisible){ if(id==="niveles") pintarNiveles(); refrescarOpciones(); return; }
@@ -1212,6 +1294,7 @@ function pintarRecord(){
   if(bu){ var nombres={opciones:"⚙️ Opciones",niveles:"🗺️ Niveles",historia:"📖 Historia",clasificaciones:"🏆 Clasificaciones",torneo:"🏆 Torneo",retos:"👨‍👩‍👧 Retos",logros:"🏆 Logros",disfraces:"👕 Disfraces",creditos:"💖 Créditos"};
     if(guardado.ultimaPantalla && nombres[guardado.ultimaPantalla]){ bu.style.display=""; bu.textContent="↩️ VOLVER A "+nombres[guardado.ultimaPantalla].toUpperCase(); }
     else bu.style.display="none"; }
+  if(typeof aplicarEventoMenu==="function") aplicarEventoMenu();
   var rd = retoDiario();
   document.getElementById("diaria-menu").textContent = guardado.diaria.hecha
     ? "🎡 Reto del día ✔️ ¡Cumplido! Vuelve mañana por otro"
@@ -1596,6 +1679,11 @@ function recompensaFamilia(pts, txt){
 }
 function hablarFamilia(f){
   expresar("😄",2); avanceDiario("familia"); ganarXP(4);
+  if(!f.saludoTemporada && EVENTO_ACTUAL && Math.random()<.45){
+    f.saludoTemporada = true;
+    decirFamilia(f, EVENTO_ACTUAL.accesorio+" "+EVENTO_ACTUAL.saludo);
+    return;
+  }
   if(nivelIdx===5){
     if(f.id==="sandra") decirFamilia(f,"👩 ¡Qué bien nadas, mi amor! ¡Te amo! 💖🏊");
     else if(f.id==="kimberly") decirFamilia(f,"💖 ¡Vamos, Aaron! ¡Ese clavado fue de diez! 🎉");
@@ -1711,6 +1799,7 @@ function completarBoss(){
 }
 function accion(){
   if(estado!=="jugando") return;
+  if(nivelIdx===zonaInvitado() && Math.abs(xInvitado()-jugador.x)<150){ hablarInvitado(); return; }
   if(nivelIdx===5 && accionAlberca()) return;
   var fam = null, mejorF = 175;
   (nivel.familia||[]).forEach(function(f){ var d = Math.abs(f.x-jugador.x); if(d<mejorF){ mejorF=d; fam=f; } });
@@ -1784,7 +1873,7 @@ window.addEventListener("keyup", function(e){
   if(e.key===" "||e.key==="ArrowUp"||e.key==="w"||e.key==="W") soltarSalto();
   if(e.key==="Shift") teclas.rapido = false;
 });
-document.addEventListener("touchmove", function(e){ e.preventDefault(); }, {passive:false});
+document.addEventListener("touchmove", function(e){ if(!pantallaVisible) e.preventDefault(); }, {passive:false}); /* en menús SÍ se desliza */
 
 /* ================= Lógica ================= */
 function actualizar(dt){
@@ -1886,6 +1975,8 @@ function actualizar(dt){
         if(nivel.reto.conectores>=4) aviso("🔌 ¡Llévaselos al tío Pepe! ◀️",1800); }
       else if(o.tipo==="ingrediente"){ nivel.reto.ingredientes++; puntos += 10; aviso(o.e+" Ingrediente "+nivel.reto.ingredientes+" de 3",1100);
         if(nivel.reto.ingredientes>=3) aviso("🥐 ¡Vuelve con la tía Inés!",1800); }
+      else if(o.tipo==="temporada"){ recogerTemporada(o); }
+      else if(o.tipo==="semana"){ recogerSemana(o); }
       else{
         puntos += 10;
         if(nivelIdx===1){ nivel.recogidos++; aviso(o.e+" ¡Juguete "+nivel.recogidos+" de "+nivel.metaJuguetes+"!",1000); }
@@ -2291,6 +2382,8 @@ function actualizarAlberca(dt){
         guardado.estrellasZonas[nivelIdx] = Math.max(guardado.estrellasZonas[nivelIdx]||0,nivel.estrellasTomadas); guardar();
         aviso("⭐ +15",800); }
       else if(o.tipo==="cofre"){ puntos += 50; ganarXP(15); sLogro(); pulsoPantalla(); aviso("🎁 ¡Cofre sorpresa! +50 ⭐",1700); }
+      else if(o.tipo==="temporada"){ recogerTemporada(o); }
+      else if(o.tipo==="semana"){ recogerSemana(o); }
       else puntos += 10;
       actualizarHUD(); revisarMetaAlberca();
     }
@@ -2853,6 +2946,7 @@ function dibujarFamilia(f,gy,s,t){
   dibujarPersonajeImg(f.id==="sandra" ? imgSprites.sandra : imgFamilia[f.id],x,gyF,s,t+f.fase,alto,Math.sin(t*2+f.fase)*.02,dirF,paso);
   letreroNombre(x,gyF-alto-30*s,f.nombre,s);
   emoji(f.extra,x+58*s,gyF-alto*.72+Math.sin(t*3.4+f.fase)*6*s,40*s,Math.sin(t*3+f.fase)*.15);
+  if(typeof EVENTO_ACTUAL!=="undefined" && EVENTO_ACTUAL) emoji(EVENTO_ACTUAL.accesorio,x+34*s,gyF-alto-6*s+Math.sin(t*3+f.fase)*5*s,38*s,Math.sin(t*2.6+f.fase)*.16);
   if(cerca){
     emoji("💬",x-56*s,gyF-alto-4*s+Math.sin(t*5)*5,38*s);
     ctx.fillStyle = "rgba(255,255,255,.95)"; rr(x-58*s,gyF-alto-96*s,116*s,34*s,17*s); ctx.fill();
@@ -2976,6 +3070,7 @@ function dibujar(t){
   ctx.save();
   if(sacudida>0) ctx.translate((Math.random()-.5)*22*sacudida,(Math.random()-.5)*16*sacudida);
   dibujarFondo(t);
+  if(typeof dibujarTemporada==="function") dibujarTemporada(t,gy,s);
   /* plataformas */
   nivel.def.plataformas.forEach(function(p){
     var px = p.x-camara, py = gy-p.y;
@@ -3974,6 +4069,441 @@ document.addEventListener("keydown",function(e){
   else if(e.key==="End"){ p.scrollTo({top:p.scrollHeight,behavior:"smooth"}); e.preventDefault(); }
 });
 
+
+/* ============================================================
+   v1.8 · EVENTOS DE TEMPORADA (calendario mundial y mexicano)
+   Funciona sin internet, con la fecha del dispositivo.
+   ============================================================ */
+/*EVENTO-INICIO*/
+function fechaClave(f){ return (f.getMonth()+1)*100 + f.getDate(); }
+function domingoPascua(anio){ /* computus gregoriano */
+  var a=anio%19,b=Math.floor(anio/100),c=anio%100,d=Math.floor(b/4),e=b%4,
+      f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,
+      i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),
+      mes=Math.floor((h+l-7*m+114)/31), dia=((h+l-7*m+114)%31)+1;
+  return new Date(anio,mes-1,dia);
+}
+function tercerDomingoJunio(anio){
+  var d=new Date(anio,5,1), suma=(7-d.getDay())%7;
+  return new Date(anio,5,1+suma+14);
+}
+function enRango(f,desde,hasta){ var c=fechaClave(f); return c>=desde && c<=hasta; }
+function diasEntre(a,b){ return Math.round((new Date(b.getFullYear(),b.getMonth(),b.getDate())-new Date(a.getFullYear(),a.getMonth(),a.getDate()))/86400000); }
+var EVENTOS = [
+ {id:"navidad",nombre:"Navidad",emoji:"🎄",invitado:"Santa Claus",invitadoEmoji:"🎅",objeto:"🎁",objetoNombre:"regalos de Navidad",
+  accesorio:"🎅",particula:"❄️",deco:"🎄  ❄️  🎅  ⭐  🎁  🦌  🔔  🎄",coleccion:"🎄 Esfera dorada de Navidad",
+  saludo:"¡Feliz Navidad, Aaron! 🎄",melodia:[659,659,659,659,659,659,659,784,523,587,659,698,698,698,698,659],
+  activo:function(f){ return enRango(f,1208,1226); }, fin:function(f){ return new Date(f.getFullYear(),11,26); },
+  inicio:function(f){ return new Date(f.getFullYear(),11,8); }},
+ {id:"anioNuevo",nombre:"Año Nuevo",emoji:"🎆",invitado:"el Año Nuevo",invitadoEmoji:"🎉",objeto:"🎆",objetoNombre:"luces de Año Nuevo",
+  accesorio:"🎉",particula:"✨",deco:"🎆  🎉  🥳  ✨  🎇  🍇  🎆",coleccion:"🎆 Luz de Año Nuevo",
+  saludo:"¡Feliz Año Nuevo, travieso! 🎆",melodia:[523,659,784,1046,784,1046,1318,1046,880,784,659,784,1046,0,1046,0],
+  activo:function(f){ return fechaClave(f)>=1227 || fechaClave(f)<=102; },
+  fin:function(f){ return fechaClave(f)>=1227 ? new Date(f.getFullYear()+1,0,2) : new Date(f.getFullYear(),0,2); },
+  inicio:function(f){ return fechaClave(f)>=1227 ? new Date(f.getFullYear(),11,27) : new Date(f.getFullYear()-1,11,27); }},
+ {id:"reyes",nombre:"Reyes Magos",emoji:"👑",invitado:"Melchor",invitadoEmoji:"👑",objeto:"👑",objetoNombre:"coronas de Reyes",
+  accesorio:"👑",particula:"⭐",deco:"👑  🐪  ⭐  🎁  🍞  👑",coleccion:"👑 Corona de Reyes Magos",
+  saludo:"¡Ya vienen los Reyes Magos! 👑",melodia:[392,523,659,523,587,659,784,659,587,523,440,523,392,0,392,0],
+  activo:function(f){ return enRango(f,103,107); }, fin:function(f){ return new Date(f.getFullYear(),0,7); },
+  inicio:function(f){ return new Date(f.getFullYear(),0,3); }},
+ {id:"sanValentin",nombre:"San Valentín",emoji:"💖",invitado:"Cupido",invitadoEmoji:"💘",objeto:"💖",objetoNombre:"corazones",
+  accesorio:"💖",particula:"💖",deco:"💖  💘  🌹  💝  💖  🧸  💖",coleccion:"💝 Corazón de San Valentín",
+  saludo:"¡Feliz día del amor y la amistad! 💖",melodia:[523,587,659,587,523,440,523,587,659,784,659,587,523,0,523,0],
+  activo:function(f){ return enRango(f,210,215); }, fin:function(f){ return new Date(f.getFullYear(),1,15); },
+  inicio:function(f){ return new Date(f.getFullYear(),1,10); }},
+ {id:"pascua",nombre:"Pascua",emoji:"🐰",invitado:"el Conejo de Pascua",invitadoEmoji:"🐰",objeto:"🥚",objetoNombre:"huevitos de Pascua",
+  accesorio:"🐰",particula:"🌸",deco:"🐰  🥚  🌸  🐣  🌷  🥚  🐰",coleccion:"🥚 Huevito dorado de Pascua",
+  saludo:"¡Feliz Pascua! A buscar huevitos 🐰",melodia:[659,784,880,784,659,587,523,587,659,784,659,587,523,0,659,0],
+  activo:function(f){ var p=domingoPascua(f.getFullYear()); var d=diasEntre(p,f); return d>=-3 && d<=1; },
+  fin:function(f){ var p=domingoPascua(f.getFullYear()); p.setDate(p.getDate()+1); return p; },
+  inicio:function(f){ var p=domingoPascua(f.getFullYear()); p.setDate(p.getDate()-3); return p; }},
+ {id:"diaNino",nombre:"Día del Niño",emoji:"🎈",invitado:"el Payaso de la fiesta",invitadoEmoji:"🤡",objeto:"🎈",objetoNombre:"globos",
+  accesorio:"🎈",particula:"🎈",deco:"🎈  🎪  🍭  🎉  🧸  🎈",coleccion:"🎈 Globo gigante del Día del Niño",
+  saludo:"¡Feliz Día del Niño, Aaron! 🎈",melodia:[784,880,1046,880,784,659,784,880,1046,1174,1046,880,784,0,784,0],
+  activo:function(f){ return enRango(f,427,501); }, fin:function(f){ return new Date(f.getFullYear(),4,1); },
+  inicio:function(f){ return new Date(f.getFullYear(),3,27); }},
+ {id:"madres",nombre:"Día de las Madres",emoji:"💐",invitado:"la Reina de las Flores",invitadoEmoji:"👸",objeto:"💐",objetoNombre:"ramos para mamá",
+  accesorio:"💐",particula:"🌸",deco:"💐  🌹  💖  🌸  👩  💐",coleccion:"💐 Ramo eterno para mamá Sandra",
+  saludo:"¡Feliz Día de las Madres, mamá Sandra! 💐",melodia:[523,659,784,659,880,784,659,587,523,587,659,523,440,0,523,0],
+  activo:function(f){ return enRango(f,507,511); }, fin:function(f){ return new Date(f.getFullYear(),4,11); },
+  inicio:function(f){ return new Date(f.getFullYear(),4,7); }},
+ {id:"padres",nombre:"Día del Padre",emoji:"🧢",invitado:"el Campeón de la familia",invitadoEmoji:"🏆",objeto:"🧢",objetoNombre:"gorras de campeón",
+  accesorio:"🧢",particula:"⭐",deco:"🧢  🏆  👑  💪  🎉  🧢",coleccion:"🧢 Gorra de campeón familiar",
+  saludo:"¡Feliz Día del Padre a los campeones! 🧢",melodia:[392,523,659,784,659,523,587,659,523,440,392,440,523,0,392,0],
+  activo:function(f){ var p=tercerDomingoJunio(f.getFullYear()); var d=diasEntre(p,f); return d>=-3 && d<=1; },
+  fin:function(f){ var p=tercerDomingoJunio(f.getFullYear()); p.setDate(p.getDate()+1); return p; },
+  inicio:function(f){ var p=tercerDomingoJunio(f.getFullYear()); p.setDate(p.getDate()-3); return p; }},
+ {id:"independencia",nombre:"Independencia de México",emoji:"🇲🇽",invitado:"la Adelita",invitadoEmoji:"🇲🇽",objeto:"🇲🇽",objetoNombre:"banderitas de México",
+  accesorio:"🇲🇽",particula:"🎉",deco:"🇲🇽  🎺  🌵  🎉  🦅  🇲🇽",coleccion:"🇲🇽 Bandera de México",
+  saludo:"¡Viva México! 🇲🇽 ¡Viva Aaron!",melodia:[659,784,880,784,659,587,659,784,659,587,523,587,659,0,659,0],
+  activo:function(f){ return enRango(f,912,917); }, fin:function(f){ return new Date(f.getFullYear(),8,17); },
+  inicio:function(f){ return new Date(f.getFullYear(),8,12); }},
+ {id:"halloween",nombre:"Halloween",emoji:"🎃",invitado:"la Calabaza Traviesa",invitadoEmoji:"🎃",objeto:"🍬",objetoNombre:"dulces de Halloween",
+  accesorio:"🎃",particula:"🦇",deco:"🎃  🦇  👻  🍬  🕸️  🎃",coleccion:"🎃 Calabaza traviesa",
+  saludo:"¡Dulce o travesura! 🎃",melodia:[440,415,440,523,494,440,415,392,440,0,440,415,440,659,0,0],
+  activo:function(f){ return enRango(f,1027,1031); }, fin:function(f){ return new Date(f.getFullYear(),9,31); },
+  inicio:function(f){ return new Date(f.getFullYear(),9,27); }},
+ {id:"muertos",nombre:"Día de Muertos",emoji:"💀",invitado:"la Catrina amable",invitadoEmoji:"💀",objeto:"🌼",objetoNombre:"flores de cempasúchil",
+  accesorio:"🌼",particula:"🌼",deco:"💀  🌼  🕯️  🧡  🌼  💀",coleccion:"🌼 Cempasúchil eterno",
+  saludo:"Recordamos con cariño a quienes amamos 🌼",melodia:[440,523,587,659,587,523,440,392,440,523,440,0,440,0,0,0],
+  activo:function(f){ return enRango(f,1101,1103); }, fin:function(f){ return new Date(f.getFullYear(),10,3); },
+  inicio:function(f){ return new Date(f.getFullYear(),10,1); }}
+];
+var TEMPORADAS = [
+ {id:"primavera",nombre:"Primavera",emoji:"🌸",invitado:"la Hada de la Primavera",invitadoEmoji:"🧚",objeto:"🌸",objetoNombre:"flores de primavera",
+  accesorio:"🌸",particula:"🌸",deco:"🌸  🦋  🌷  ☀️  🌼  🌸",coleccion:"🦋 Mariposa de primavera",
+  saludo:"¡Llegó la primavera! 🌸",melodia:[659,784,880,784,1046,880,784,659,587,659,784,659,523,0,659,0],
+  activo:function(f){ return enRango(f,320,620); }, fin:function(f){ return new Date(f.getFullYear(),5,20); },
+  inicio:function(f){ return new Date(f.getFullYear(),2,20); }},
+ {id:"verano",nombre:"Verano",emoji:"☀️",invitado:"el Sol Travieso",invitadoEmoji:"🌞",objeto:"🍦",objetoNombre:"helados de verano",
+  accesorio:"🕶️",particula:"☀️",deco:"☀️  🏖️  🍦  🌊  🕶️  ☀️",coleccion:"🍦 Helado gigante de verano",
+  saludo:"¡Verano de alberca y helados! ☀️",melodia:[784,880,1046,880,784,659,587,659,784,880,784,659,587,0,784,0],
+  activo:function(f){ return enRango(f,621,922); }, fin:function(f){ return new Date(f.getFullYear(),8,22); },
+  inicio:function(f){ return new Date(f.getFullYear(),5,21); }},
+ {id:"otono",nombre:"Otoño",emoji:"🍂",invitado:"el Duende del Otoño",invitadoEmoji:"🍁",objeto:"🍂",objetoNombre:"hojas de otoño",
+  accesorio:"🍂",particula:"🍂",deco:"🍂  🍁  🌰  🦉  🍂",coleccion:"🍁 Hoja dorada de otoño",
+  saludo:"¡Otoño de hojas de colores! 🍂",melodia:[523,587,659,587,523,440,392,440,523,587,523,440,392,0,523,0],
+  activo:function(f){ return enRango(f,923,1220); }, fin:function(f){ return new Date(f.getFullYear(),11,20); },
+  inicio:function(f){ return new Date(f.getFullYear(),8,23); }},
+ {id:"invierno",nombre:"Invierno",emoji:"❄️",invitado:"el Muñeco de Nieve",invitadoEmoji:"⛄",objeto:"❄️",objetoNombre:"copos de nieve",
+  accesorio:"🧣",particula:"❄️",deco:"❄️  ⛄  🧣  ☕  ❄️",coleccion:"❄️ Copo de nieve eterno",
+  saludo:"¡Invierno de chocolate caliente! ❄️",melodia:[659,587,523,587,659,784,659,587,523,440,523,587,659,0,659,0],
+  activo:function(f){ return fechaClave(f)>=1221 || fechaClave(f)<=319; },
+  fin:function(f){ return fechaClave(f)>=1221 ? new Date(f.getFullYear()+1,2,19) : new Date(f.getFullYear(),2,19); },
+  inicio:function(f){ return fechaClave(f)>=1221 ? new Date(f.getFullYear(),11,21) : new Date(f.getFullYear()-1,11,21); }}
+];
+function eventoEnFecha(fecha){
+  var f = fecha || new Date();
+  for(var i=0;i<EVENTOS.length;i++) if(EVENTOS[i].activo(f)) return EVENTOS[i];
+  for(var j=0;j<TEMPORADAS.length;j++) if(TEMPORADAS[j].activo(f)) return TEMPORADAS[j];
+  return TEMPORADAS[3];
+}
+function proximoEvento(fecha){
+  var f = fecha || new Date(), mejor = null, mejorDias = 9999;
+  EVENTOS.concat(TEMPORADAS).forEach(function(ev){
+    for(var anio=f.getFullYear()-1;anio<=f.getFullYear()+1;anio++){
+      var ini = ev.inicio(new Date(anio,5,15));
+      /* inicio() usa el año de la fecha dada; reconstruir con el año buscado */
+      ini = ev.inicio(new Date(anio,0,15));
+      if(ev.id==="anioNuevo"||ev.id==="invierno") ini = new Date(anio,11,ev.id==="anioNuevo"?27:21);
+      var d = diasEntre(f,ini);
+      if(d>0 && d<mejorDias){ mejorDias = d; mejor = {evento:ev,fecha:ini,dias:d}; }
+    }
+  });
+  return mejor;
+}
+var EVENTO_ACTUAL = eventoEnFecha(new Date());
+var META_EVENTO = 5;
+function claveEventoActual(){ return EVENTO_ACTUAL.id + "-" + EVENTO_ACTUAL.inicio(new Date()).getFullYear(); }
+function progresoEvento(){
+  if(!guardado.eventos) guardado.eventos = {};
+  var k = claveEventoActual();
+  if(!guardado.eventos[k]) guardado.eventos[k] = {juntados:0,completa:false,reclamado:false};
+  return guardado.eventos[k];
+}
+function melodiaTemporada(){ return EVENTO_ACTUAL && EVENTO_ACTUAL.melodia ? EVENTO_ACTUAL.melodia : null; }
+/* Misión que se reinventa cada semana: zona y objetivo rotan */
+var VARIANTES_SEMANA = [
+ {zona:0,objetivo:"Junta 3 estrellas de la semana en ConsentiDogs",objeto:"⭐"},
+ {zona:1,objetivo:"Junta 3 juguetes brillantes en la casa",objeto:"🧸"},
+ {zona:2,objetivo:"Junta 3 dulces de la semana en el parque",objeto:"🍭"},
+ {zona:3,objetivo:"Junta 3 zapatos de la semana en el taller",objeto:"👟"},
+ {zona:5,objetivo:"Junta 3 patitos de la semana en la alberca",objeto:"🦆"},
+ {zona:2,objetivo:"Junta 3 corazones de la semana en el parque",objeto:"💖"}
+];
+function misionSemana(fecha){
+  var f = fecha || new Date();
+  var s = (typeof semanaISO==="function") ? semanaISO(f) : {ano:f.getFullYear(),semana:1};
+  var v = VARIANTES_SEMANA[(s.ano*53+s.semana) % VARIANTES_SEMANA.length];
+  return {codigo:"SEM-"+s.ano+"-"+s.semana, zona:v.zona, objetivo:v.objetivo, objeto:v.objeto, meta:3};
+}
+function progresoSemana(){
+  var m = misionSemana();
+  if(!guardado.semanaMision || guardado.semanaMision.codigo!==m.codigo)
+    guardado.semanaMision = {codigo:m.codigo,juntados:0,completa:false};
+  return guardado.semanaMision;
+}
+/*EVENTO-FIN*/
+/* Siembra objetos de temporada y de la semana en cada zona */
+function sembrarEvento(i){
+  if(!nivel || i===4) return; /* en la fiesta del boss no se estorba */
+  var xs = [430,980,1520,2050,2380];
+  for(var n=0;n<META_EVENTO;n++)
+    nivel.objetos.push({e:EVENTO_ACTUAL.objeto,x:xs[n],y:(n%2?150:0),tipo:"temporada",tomado:false,fase:n*1.37});
+  var m = misionSemana();
+  if(i===m.zona) [620,1350,2180].forEach(function(x,n){
+    nivel.objetos.push({e:m.objeto,x:x,y:(n%2?0:150),tipo:"semana",tomado:false,fase:n*2.1});
+  });
+}
+function recogerTemporada(o){
+  var pr = progresoEvento();
+  puntos += 20;
+  if(!pr.completa){
+    pr.juntados = Math.min(META_EVENTO, pr.juntados+1);
+    if(pr.juntados>=META_EVENTO){
+      pr.completa = true; guardar();
+      desbloquear("evento_"+EVENTO_ACTUAL.id);
+      agregarColeccion(EVENTO_ACTUAL.coleccion);
+      ganarXP(80); puntos += 100; sVictoria(); lanzarConfeti(); pulsoPantalla();
+      aviso(EVENTO_ACTUAL.emoji+" ¡Misión de "+EVENTO_ACTUAL.nombre+" cumplida! +100 ⭐ Habla con "+EVENTO_ACTUAL.invitado+" "+EVENTO_ACTUAL.invitadoEmoji,3200);
+      hablar("¡Misión de "+EVENTO_ACTUAL.nombre+" cumplida, Aaron!");
+    }else{
+      guardar();
+      aviso(EVENTO_ACTUAL.objeto+" "+EVENTO_ACTUAL.objetoNombre+": "+pr.juntados+" de "+META_EVENTO,1500);
+    }
+  }else aviso(EVENTO_ACTUAL.objeto+" +20 ⭐ ¡Feliz "+EVENTO_ACTUAL.nombre+"!",1100);
+}
+function recogerSemana(o){
+  var m = misionSemana(), pr = progresoSemana();
+  puntos += 25;
+  if(!pr.completa){
+    pr.juntados = Math.min(m.meta, pr.juntados+1);
+    if(pr.juntados>=m.meta){
+      pr.completa = true; guardar();
+      ganarXP(50); puntos += 60; sLogro(); lanzarConfeti();
+      aviso("🗓️ ¡Misión de la semana cumplida! +60 ⭐ La próxima semana cambia 🎲",3000);
+      hablar("¡Misión de la semana cumplida!");
+    }else{ guardar(); aviso(m.objeto+" Misión de la semana: "+pr.juntados+" de "+m.meta,1400); }
+  }else aviso(m.objeto+" +25 ⭐",900);
+}
+/* Invitado de temporada en el parque (y en la alberca en verano) */
+function zonaInvitado(){ return EVENTO_ACTUAL.id==="verano" ? 5 : 2; }
+function xInvitado(){ return zonaInvitado()===5 ? 700 : 1050; }
+function hablarInvitado(){
+  var pr = progresoEvento();
+  expresar("🤩",2.5); avanceDiario("familia"); ganarXP(4);
+  var txt;
+  if(pr.completa && !pr.reclamado){
+    pr.reclamado = true; guardar();
+    puntos += 80; corazones = 3; sVictoria(); lanzarConfeti(); actualizarHUD();
+    txt = EVENTO_ACTUAL.invitadoEmoji+" ¡Aaron, completaste la misión de "+EVENTO_ACTUAL.nombre+"! Toma tu premio 🎁 +80 ⭐";
+  }else if(pr.completa){
+    txt = EVENTO_ACTUAL.invitadoEmoji+" ¡Feliz "+EVENTO_ACTUAL.nombre+", campeón! "+EVENTO_ACTUAL.saludo;
+  }else{
+    txt = EVENTO_ACTUAL.invitadoEmoji+" ¡Hola, Aaron! Soy "+EVENTO_ACTUAL.invitado+". "+EVENTO_ACTUAL.saludo+
+      " Junta "+META_EVENTO+" "+EVENTO_ACTUAL.objetoNombre+" "+EVENTO_ACTUAL.objeto+" en las zonas (llevas "+pr.juntados+")";
+  }
+  burbuja(xInvitado(),330,txt);
+  hablar(txt.replace(/[^\p{L}\p{N} ,.!?¿¡]/gu,""),1.1);
+}
+/* Decoración de temporada: guirnalda, invitado y partículas baratas */
+var particulasTemporada = [];
+function dibujarTemporada(t,gy,s){
+  if(!EVENTO_ACTUAL) return;
+  /* guirnalda arriba, pegada a la cámara con leve parallax */
+  var paso = 150*s, base = -((camara*.35)%paso);
+  for(var gx=base-paso;gx<W+paso;gx+=paso){
+    var gy2 = 34*s + Math.sin(t*2+gx*.02)*6*s;
+    emoji(EVENTO_ACTUAL.emoji,gx,gy2,40*s,Math.sin(t*2.4+gx*.03)*.18);
+    emoji(EVENTO_ACTUAL.particula,gx+paso/2,gy2+16*s,26*s,Math.sin(t*3+gx*.04)*.3);
+  }
+  /* partículas estacionales que caen, según calidad */
+  var maxP = [14,26,44][CALIDAD];
+  if(estado==="jugando" && particulasTemporada.length<maxP && Math.random()<.35)
+    particulasTemporada.push({x:Math.random()*W,y:-24,vy:34+Math.random()*46,vx:-16+Math.random()*32,fase:Math.random()*6});
+  for(var i=particulasTemporada.length-1;i>=0;i--){
+    var p = particulasTemporada[i];
+    p.y += p.vy*.016; p.x += (p.vx+Math.sin(t*2+p.fase)*18)*.016;
+    if(p.y>H+30){ particulasTemporada.splice(i,1); continue; }
+    ctx.save(); ctx.globalAlpha = .85;
+    emoji(EVENTO_ACTUAL.particula,p.x,p.y,24*s,Math.sin(t*3+p.fase)*.5);
+    ctx.restore();
+  }
+  /* invitado de temporada */
+  if(nivelIdx===zonaInvitado()){
+    var ix = xInvitado()-camara;
+    if(ix>-200 && ix<W+200){
+      var reb = Math.abs(Math.sin(t*3.2))*14*s;
+      sombra(ix,gy+9,64*s);
+      var halo = ctx.createRadialGradient(ix,gy-110*s,6,ix,gy-110*s,120*s);
+      halo.addColorStop(0,"rgba(253,224,71,.55)"); halo.addColorStop(1,"rgba(253,224,71,0)");
+      ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(ix,gy-110*s,120*s,0,7); ctx.fill();
+      emoji(EVENTO_ACTUAL.invitadoEmoji,ix,gy-104*s-reb,150*s,Math.sin(t*2.6)*.08);
+      emoji(EVENTO_ACTUAL.objeto,ix+66*s,gy-52*s+Math.sin(t*4)*7*s,46*s);
+      letreroNombre(ix,gy-206*s-reb,EVENTO_ACTUAL.invitadoEmoji+" "+EVENTO_ACTUAL.invitado,s,"#f59e0b");
+      if(Math.abs(xInvitado()-jugador.x)<175 && estado==="jugando"){
+        ctx.fillStyle = "rgba(255,255,255,.95)"; rr(ix-58*s,gy-262*s-reb,116*s,34*s,17*s); ctx.fill();
+        ctx.fillStyle = "#9d174d"; ctx.font = "900 "+(19*s)+"px system-ui"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText("💖 Hablar",ix,gy-244*s-reb);
+      }
+    }
+  }
+}
+/* Pantalla del evento */
+function textoCuentaEvento(){
+  var ahora = new Date(), fin = EVENTO_ACTUAL.fin(ahora);
+  fin.setHours(23,59,59,0);
+  var ms = fin-ahora, dias = Math.floor(ms/86400000),
+      horas = Math.floor(ms%86400000/3600000), min = Math.floor(ms%3600000/60000);
+  var prox = proximoEvento(ahora);
+  return "⏳ Termina en "+dias+" días, "+horas+" h "+min+" min"+
+    (prox ? " · Sigue: "+prox.evento.emoji+" "+prox.evento.nombre+" en "+prox.dias+" días" : "");
+}
+function abrirEvento(){ pintarEvento(); mostrar("evento"); }
+function pintarEvento(){
+  var pr = progresoEvento(), m = misionSemana(), ps = progresoSemana();
+  document.getElementById("evento-titulo").textContent = EVENTO_ACTUAL.emoji+" ¡"+EVENTO_ACTUAL.nombre+"!";
+  document.getElementById("evento-grande").textContent = EVENTO_ACTUAL.invitadoEmoji+EVENTO_ACTUAL.emoji;
+  document.getElementById("evento-texto").innerHTML =
+    EVENTO_ACTUAL.saludo+"<br>🎯 Misión de temporada: junta <b>"+META_EVENTO+" "+EVENTO_ACTUAL.objetoNombre+" "+EVENTO_ACTUAL.objeto+"</b> en las zonas"+
+    " ("+Math.min(pr.juntados,META_EVENTO)+"/"+META_EVENTO+")"+(pr.completa?" ✔️ ¡Cumplida!":"")+
+    "<br>"+EVENTO_ACTUAL.invitadoEmoji+" Te espera <b>"+EVENTO_ACTUAL.invitado+"</b> en "+(zonaInvitado()===5?"la alberca 🏊":"el parque 🌳")+
+    "<br>🎁 Premio: "+EVENTO_ACTUAL.coleccion+" + logro exclusivo";
+  document.getElementById("evento-cuenta").textContent = textoCuentaEvento();
+  document.getElementById("evento-semana").innerHTML =
+    "🗓️ <b>Misión de la semana</b> (cambia cada lunes): "+m.objeto+" "+m.objetivo+
+    " ("+Math.min(ps.juntados,m.meta)+"/"+m.meta+")"+(ps.completa?" ✔️":"");
+  var cal = document.getElementById("lista-calendario");
+  if(cal){
+    var ahora = new Date(), filas = [];
+    EVENTOS.concat(TEMPORADAS).forEach(function(ev){
+      var prox = null;
+      for(var anio=ahora.getFullYear()-1;anio<=ahora.getFullYear()+1;anio++){
+        var ini = (ev.id==="anioNuevo") ? new Date(anio,11,27)
+                : (ev.id==="invierno") ? new Date(anio,11,21)
+                : ev.inicio(new Date(anio,0,15));
+        var d = diasEntre(ahora,ini);
+        if(d>=0 && (!prox || d<prox.dias)) prox = {fecha:ini,dias:d};
+      }
+      filas.push({ev:ev,prox:prox,activo:ev===EVENTO_ACTUAL});
+    });
+    filas.sort(function(a,b){ return (a.activo?-1:a.prox.dias)-(b.activo?-1:b.prox.dias); });
+    cal.innerHTML = filas.map(function(f){
+      return "<div class='cap-card'><span>"+f.ev.emoji+" <b>"+f.ev.nombre+"</b> · "+f.ev.invitadoEmoji+" "+f.ev.invitado+"</span>"+
+        "<b>"+(f.activo?"🎉 ¡AHORA!":"en "+f.prox.dias+" días")+"</b></div>";
+    }).join("");
+  }
+}
+function jugarEvento(){
+  var zonas = [0,1,2,3,5], z = zonas[new Date().getDate()%zonas.length];
+  jugarDesde(z);
+  setTimeout(function(){ aviso(EVENTO_ACTUAL.emoji+" Junta "+EVENTO_ACTUAL.objetoNombre+" "+EVENTO_ACTUAL.objeto+" ("+Math.min(progresoEvento().juntados,META_EVENTO)+"/"+META_EVENTO+")",2600); },700);
+}
+function aplicarEventoMenu(){
+  var menu = document.getElementById("menu");
+  if(menu) menu.style.setProperty("--deco-temporada",'"'+EVENTO_ACTUAL.deco+'"');
+  var linea = document.getElementById("evento-menu");
+  if(linea){
+    var pr = progresoEvento();
+    linea.textContent = EVENTO_ACTUAL.emoji+" Evento: "+EVENTO_ACTUAL.nombre+" · "+EVENTO_ACTUAL.objeto+" "+Math.min(pr.juntados,META_EVENTO)+"/"+META_EVENTO+(pr.completa?" ✔️":"");
+  }
+  var btn = document.getElementById("btn-evento");
+  if(btn) btn.textContent = EVENTO_ACTUAL.emoji+" EVENTO: "+EVENTO_ACTUAL.nombre.toUpperCase();
+  var chip = document.getElementById("chip-evento");
+  if(chip) chip.textContent = EVENTO_ACTUAL.emoji+" "+Math.min(progresoEvento().juntados,META_EVENTO)+"/"+META_EVENTO;
+}
+/* logros de temporada + arranque */
+EVENTOS.concat(TEMPORADAS).forEach(function(ev){
+  LOGROS.push({id:"evento_"+ev.id,e:ev.emoji,nombre:"Misión de "+ev.nombre+" cumplida"});
+});
+if(!guardado.eventos) guardado.eventos = {};
+aplicarEventoMenu();
+setInterval(function(){
+  if(pantallaVisible==="evento"){
+    var c = document.getElementById("evento-cuenta");
+    if(c) c.textContent = textoCuentaEvento();
+  }
+},30000);
+
+/* ============================================================
+   v1.8 · DESLIZAR MUY VISIBLE: riel grande, pulgar arrastrable
+   y flechas ▲▼ grandes que también se pueden tocar
+   ============================================================ */
+var objetivoScroll = null;
+function esDeslizable(el){ return el && el.scrollHeight > el.clientHeight+10; }
+function pantallaDeslizable(){
+  if(!pantallaVisible) return null;
+  var p = document.getElementById(pantallaVisible);
+  if(objetivoScroll && p && p.contains(objetivoScroll) && esDeslizable(objetivoScroll)) return objetivoScroll;
+  if(esDeslizable(p)) return p;
+  if(p){
+    var listas = p.querySelectorAll(".lista-scroll,.rejilla-logros");
+    for(var i=0;i<listas.length;i++) if(esDeslizable(listas[i])) return listas[i];
+  }
+  return null;
+}
+function actualizarScrollUI(){
+  var ui = document.getElementById("scroll-ui"); if(!ui) return;
+  var el = pantallaDeslizable();
+  ui.classList.toggle("visible", !!el);
+  var fa = document.getElementById("scroll-fade-arriba"), fb = document.getElementById("scroll-fade-abajo");
+  if(!el){ if(fa)fa.classList.remove("visible"); if(fb)fb.classList.remove("visible"); return; }
+  var maximo = el.scrollHeight-el.clientHeight;
+  var frac = maximo>0 ? el.scrollTop/maximo : 0;
+  var riel = document.getElementById("scroll-riel"), pulgar = document.getElementById("scroll-pulgar");
+  var altoRiel = riel.clientHeight||240;
+  var altoPulgar = Math.max(64, Math.min(altoRiel*.72, altoRiel*el.clientHeight/el.scrollHeight));
+  pulgar.style.height = altoPulgar+"px";
+  pulgar.style.top = (frac*Math.max(0,altoRiel-altoPulgar))+"px";
+  document.getElementById("scroll-arriba").classList.toggle("apagada", el.scrollTop<=4);
+  document.getElementById("scroll-abajo").classList.toggle("apagada", el.scrollTop>=maximo-4);
+  if(fa) fa.classList.toggle("visible", el.scrollTop>10);
+  if(fb) fb.classList.toggle("visible", el.scrollTop<maximo-10);
+}
+/* reemplaza la pista anterior: más grande, clara y con flechas */
+function actualizarPistaScroll(){
+  actualizarScrollUI();
+  var pista = document.getElementById("pista-scroll"); if(!pista) return;
+  var el = pantallaDeslizable();
+  var mostrarPista = !!el && el.scrollTop < el.scrollHeight-el.clientHeight-10;
+  pista.textContent = "↕️ Desliza con el dedo o toca las flechas ▲▼";
+  pista.classList.toggle("visible", mostrarPista);
+}
+function desplazarMenu(dir){
+  var el = pantallaDeslizable(); if(!el) return;
+  el.scrollBy({top:dir*Math.max(160,el.clientHeight*.72),behavior:"smooth"});
+  tono(dir>0?560:660,.07,"triangle",.08); vibrar(10);
+  setTimeout(actualizarPistaScroll,350);
+}
+(function(){
+  var repite = null;
+  function enlazarFlecha(id,dir){
+    var b = document.getElementById(id); if(!b) return;
+    b.addEventListener("pointerdown",function(e){
+      e.preventDefault(); desplazarMenu(dir);
+      clearInterval(repite);
+      repite = setInterval(function(){ desplazarMenu(dir); },420);
+    });
+    ["pointerup","pointerleave","pointercancel"].forEach(function(ev){
+      b.addEventListener(ev,function(){ clearInterval(repite); });
+    });
+  }
+  enlazarFlecha("scroll-arriba",-1);
+  enlazarFlecha("scroll-abajo",1);
+  /* agarrar el pulgar o tocar el riel para saltar/arrastrar */
+  var riel = document.getElementById("scroll-riel");
+  if(riel){
+    var arrastrandoPulgar = false;
+    function moverA(clientY){
+      var el = pantallaDeslizable(); if(!el) return;
+      var r = riel.getBoundingClientRect();
+      var frac = Math.max(0,Math.min(1,(clientY-r.top)/Math.max(1,r.height)));
+      el.scrollTop = frac*(el.scrollHeight-el.clientHeight);
+      actualizarScrollUI();
+    }
+    riel.addEventListener("pointerdown",function(e){
+      e.preventDefault(); arrastrandoPulgar = true;
+      try{ riel.setPointerCapture(e.pointerId); }catch(err){}
+      moverA(e.clientY); vibrar(10);
+    });
+    riel.addEventListener("pointermove",function(e){ if(arrastrandoPulgar) moverA(e.clientY); });
+    ["pointerup","pointercancel"].forEach(function(ev){
+      riel.addEventListener(ev,function(){ arrastrandoPulgar = false; setTimeout(actualizarPistaScroll,80); });
+    });
+  }
+  /* si tocas una lista interna, las flechas la mueven a ella */
+  document.addEventListener("touchstart",function(e){
+    var lista = e.target && e.target.closest ? e.target.closest(".lista-scroll,.rejilla-logros") : null;
+    if(lista) objetivoScroll = lista;
+    else if(pantallaVisible) objetivoScroll = null;
+    setTimeout(actualizarScrollUI,30);
+  },{passive:true});
+  document.addEventListener("scroll",function(){ actualizarScrollUI(); },true);
+  setInterval(actualizarScrollUI,600);
+})();
+
+/* registrar service worker solo en web (iPhone/Android instalable) */
+try{ if("serviceWorker" in navigator && location.protocol.indexOf("http")===0) navigator.serviceWorker.register("sw.js").catch(function(){}); }catch(e){}
 /* ================= Bucle principal ================= */
 var dtSuave = .016, fpsEMA = 60, cuadrosCalidad = 0;
 document.addEventListener("visibilitychange", function(){ ultimo = performance.now(); });

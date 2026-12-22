@@ -12,6 +12,15 @@
 <meta name="apple-mobile-web-app-title" content="Aaron Travieso">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon-192.png">
+
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#db2777">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Aaron Travieso">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:none}
 html,body{width:100%;height:100%;overflow:hidden;background:#2b1055;font-family:"Baloo 2","Comic Sans MS","Chalkboard SE",system-ui,sans-serif}
@@ -329,6 +338,32 @@ button:focus-visible,.btn:focus-visible{outline:4px solid #fde68a;outline-offset
   #evento-menu{font-size:12.5px}
 }
 </style>
+
+<style id="V22_FINAL">
+/* v2.2: accesibilidad, controles y pulido final (CSS barato) */
+:root{--dorado22:#ffd166;--rosa22:#ec4899}
+button:focus-visible,input:focus-visible{outline:4px solid #fff;outline-offset:3px;box-shadow:0 0 0 7px rgba(236,72,153,.75)!important}
+#controles{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px + env(safe-area-inset-right))}
+#controles .grupo{gap:14px}
+.ctrl{min-width:72px;min-height:72px;backdrop-filter:none;touch-action:none;user-select:none;-webkit-user-select:none}
+.ctrl:active,.ctrl.pulsado{transform:translateY(4px) scale(.96);filter:brightness(1.12)}
+#cine-texto{line-height:1.28;text-wrap:balance}
+#btn-repetir-voz{position:fixed;right:calc(14px + env(safe-area-inset-right));bottom:calc(112px + env(safe-area-inset-bottom));z-index:18;display:none;border:3px solid #fff;border-radius:999px;background:linear-gradient(180deg,#f9a8d4,#db2777);color:#fff;font:900 16px inherit;padding:11px 16px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+#btn-repetir-voz.visible{display:block}
+#tutorial22,#celebracion22{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(35,10,70,.58)}
+#tutorial22.visible,#celebracion22.visible{display:flex}
+.caja22{background:linear-gradient(180deg,#fff,#fff7ed);border:4px solid var(--dorado22);border-radius:28px;box-shadow:0 24px 60px rgba(0,0,0,.45);max-width:min(94vw,620px);max-height:94dvh;overflow-y:auto;padding:20px 24px;text-align:center;color:#5b214f}
+.caja22 h2{color:#be185d;font-size:clamp(28px,6vw,42px);margin:0 0 10px}
+.caja22 p{font-weight:800;font-size:clamp(17px,3.8vw,21px);line-height:1.45;margin:8px 0}
+.pasos22{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0;text-align:left}
+.pasos22 div{background:#fdf2f8;border:2px solid #f9a8d4;border-radius:18px;padding:11px;font-weight:900;line-height:1.35}
+body.letras-grandes .tarjeta p,body.letras-grandes .opcion-fila,body.letras-grandes #cine-texto,body.letras-grandes .caja22 p{font-size:clamp(21px,5vw,27px)}
+body.letras-grandes .btn{font-size:clamp(22px,5.4vw,31px);padding:18px 34px}
+body.letras-grandes #mision,body.letras-grandes .chip,body.letras-grandes #aviso{font-size:clamp(18px,4.6vw,24px)}
+body.letras-grandes .ctrl{min-width:84px;min-height:84px}
+@media (max-height:560px){.ctrl{min-width:66px;min-height:66px}#btn-repetir-voz{bottom:calc(96px + env(safe-area-inset-bottom))}.pasos22{grid-template-columns:1fr 1fr}}
+@media (prefers-reduced-motion:reduce){#tutorial22,#celebracion22,.btn,.ctrl{transition:none!important;animation:none!important}}
+</style>
 </head>
 <body>
 <canvas id="lienzo"></canvas>
@@ -355,6 +390,7 @@ button:focus-visible,.btn:focus-visible{outline:4px solid #fde68a;outline-offset
   </div>
 </div>
 <div id="aviso"></div>
+<button id="btn-repetir-voz" onclick="repetirVoz()" aria-label="Repetir el último diálogo">🔊 Repetir voz</button>
 
 <div id="controles">
   <div class="grupo">
@@ -412,6 +448,9 @@ button:focus-visible,.btn:focus-visible{outline:4px solid #fde68a;outline-offset
     <div class="opcion-fila"><span>🔊 Sonidos</span><button class="btn rosa interruptor" id="op-sonido" onclick="alternarSonido()">SÍ</button></div>
     <div class="opcion-fila"><span>🎵 Música</span><button class="btn rosa interruptor" id="op-musica" onclick="alternarMusica()">SÍ</button></div>
     <div class="opcion-fila"><span>📳 Vibración</span><button class="btn rosa interruptor" id="op-vibracion" onclick="alternarVibracion()">SÍ</button></div>
+    <div class="opcion-fila"><span>🎙️ Voces que leen diálogos</span><button class="btn rosa interruptor" id="op-voces" onclick="alternarVoces()">SÍ 🎙️</button></div>
+    <div class="opcion-fila"><span>🔠 Letras grandes</span><button class="btn rosa interruptor" id="op-letras" onclick="alternarLetrasGrandes()">NO</button></div>
+    <div class="opcion-fila"><span>🎓 Tutorial breve</span><button class="btn azul interruptor" onclick="mostrarTutorial22()">VER</button></div>
     <div class="opcion-fila"><span>🎚️ Dificultad</span></div>
     <div class="dif-fila" id="dif-opciones">
       <button class="dif-btn" data-dif="facil" onclick="elegirDificultad('facil')">😊 FÁCIL</button>
@@ -554,6 +593,7 @@ button:focus-visible,.btn:focus-visible{outline:4px solid #fde68a;outline-offset
     </div>
     <div id="cine-texto"></div>
     <div class="fila">
+      <button class="btn azul" onclick="repetirVoz()" aria-label="Repetir voz">🔊 REPETIR</button>
       <button class="btn" onclick="siguienteCine()">SIGUIENTE ▶</button>
       <button class="btn rosa" onclick="saltarCine()">⏭️ SALTAR</button>
     </div>
@@ -707,6 +747,27 @@ button:focus-visible,.btn:focus-visible{outline:4px solid #fde68a;outline-offset
 <script src="img-14.js"></script>
 <script src="img-15.js"></script>
 <script src="img-16.js"></script>
+<script src="img-17.js"></script>
+<script src="img-18.js"></script>
+<script src="img-19.js"></script>
+<script src="img-20.js"></script>
+<script src="img-21.js"></script>
+<script src="img-22.js"></script>
+<script src="img-23.js"></script>
+<script src="img-24.js"></script>
+<script src="img-25.js"></script>
+<script src="img-26.js"></script>
+<script src="img-27.js"></script>
+<script src="img-28.js"></script>
+<script src="img-29.js"></script>
+<script src="img-30.js"></script>
+<script src="img-31.js"></script>
+<script src="img-32.js"></script>
+<script src="img-33.js"></script>
+<script src="img-34.js"></script>
+<script src="img-35.js"></script>
+<script src="img-36.js"></script>
+<script src="img-37.js"></script>
 <script>
 "use strict";
 /* ============================================================
@@ -5005,6 +5066,433 @@ if(decirFamiliaBase){
 }
 window.__EXPANSION__ = {ANCHO_ZONA:ANCHO_ZONA, EXP:EXP, sembrar:sembrarExpansion,
   voces:Object.keys(VOCES_REALES), hab:hab};
+})();
+
+
+/* ============================================================
+   v2.2 FINAL · diálogos variados, voces exactas y pulido total
+   ============================================================ */
+(function(){
+"use strict";
+guardado.voces = guardado.voces !== false;
+guardado.letrasGrandes = !!guardado.letrasGrandes;
+guardado.tutorialVisto = !!guardado.tutorialVisto;
+guardado.versionJuego = "2.2";
+
+/* ---------- Guardado seguro con respaldo y recuperación ---------- */
+var guardarBase22 = guardar;
+guardar = function(){
+  try{
+    var texto = JSON.stringify(guardado);
+    JSON.parse(texto); /* valida antes de escribir */
+    try{
+      var anterior = localStorage.getItem("aaronTravieso");
+      if(anterior){ JSON.parse(anterior); localStorage.setItem("aaronTraviesoRespaldo", anterior); }
+    }catch(e){}
+    localStorage.setItem("aaronTravieso", texto);
+    localStorage.setItem("aaronTraviesoRespaldo", texto);
+  }catch(e){
+    try{
+      var copia = Object.assign({}, guardado, {fotos:(guardado.fotos||[]).slice(0,2)});
+      localStorage.setItem("aaronTravieso", JSON.stringify(copia));
+    }catch(e2){ try{ guardarBase22(); }catch(e3){} }
+  }
+};
+try{
+  var respaldo22 = JSON.parse(localStorage.getItem("aaronTraviesoRespaldo")||"null");
+  if(respaldo22 && ((respaldo22.xp||0)>(guardado.xp||0) || (respaldo22.record||0)>(guardado.record||0))){
+    guardado = Object.assign(guardado, respaldo22);
+    guardado.voces = guardado.voces !== false;
+  }
+}catch(e){}
+document.addEventListener("visibilitychange", function(){ if(document.hidden) guardar(); });
+window.addEventListener("pagehide", guardar);
+
+/* ---------- Voces: leen exactamente las letras mostradas ---------- */
+var PERFILES_VOZ = {
+  aaron:{pitch:1.65,rate:1.02,femenina:false}, sandra:{pitch:1.02,rate:.94,femenina:true},
+  kimberly:{pitch:1.28,rate:1.0,femenina:true}, ines:{pitch:1.12,rate:.92,femenina:true},
+  geraldine:{pitch:1.04,rate:.98,femenina:false}, pepe:{pitch:.9,rate:.95,femenina:false},
+  cano:{pitch:.84,rate:.94,femenina:false}, yayo:{pitch:.76,rate:.86,femenina:false},
+  chela:{pitch:1.08,rate:.88,femenina:true}, hector:{pitch:.68,rate:.92,femenina:false},
+  invitado:{pitch:1.08,rate:.95,femenina:true}, narrador:{pitch:1.08,rate:.96,femenina:true}
+};
+/* Solo se usa un audio incrustado si su frase registrada coincide palabra por palabra.
+   Sin coincidencia exacta, speechSynthesis lee el texto visible: nunca dice otra cosa. */
+var FRASES_AUDIO_EXACTO = {};
+var AUDIOS_DIALOGO_EXACTO = {"aaron|¡yo puedo! ¡aaron el travieso a la orden!":window.__AARON_IMG[38],"aaron|¡vamos, familia! ¡la aventura nos espera!":window.__AARON_IMG[39],"sandra|¡aaron, mi amor! tu sonrisa hace que todo consentidogs brille.":window.__AARON_IMG[40],"sandra|con paciencia y cariño, cada perrito sale waupísimo.":window.__AARON_IMG[41],"kimberly|¡hola, aaron! hoy traigo moños de todos los colores.":window.__AARON_IMG[42],"kimberly|los perritos se ponen felices cuando te ven llegar.":window.__AARON_IMG[43],"ines|¡mi aaron hermoso! la cocina huele a pan dulce.":window.__AARON_IMG[44],"ines|una probadita para el campeón y otra para compartir.":window.__AARON_IMG[45],"geraldine|¡aaron, ese estilo es de pasarela!":window.__AARON_IMG[46],"geraldine|en mi estética geraldine cada perrito sale de revista.":window.__AARON_IMG[47],"pepe|¡aaron! hoy el cable quedó derechito como regla.":window.__AARON_IMG[48],"pepe|un técnico revisa dos veces y trabaja con cuidado.":window.__AARON_IMG[49],"cano|¡aaron! cada viaje me hace extrañar más a la familia.":window.__AARON_IMG[50],"cano|te traje historias de lugares lejanos, travieso.":window.__AARON_IMG[51],"yayo|érase una vez un travieso valiente llamado aaron.":window.__AARON_IMG[52],"yayo|en mis tiempos jugábamos hasta que salían las estrellas.":window.__AARON_IMG[53],"chela|¡mi amor! ven por tu abrazo de abuela.":window.__AARON_IMG[54],"chela|con cariño y paciencia todo sale bien, aaron.":window.__AARON_IMG[55],"hector|¡aaron! el gran jefe también sabe jugar limpio.":window.__AARON_IMG[56],"hector|¡ese es mi sobrino! pero todavía no me ganas tan fácil.":window.__AARON_IMG[57]};
+
+var ultimoDialogo = null, temporizadorAaron = null, audioVoz22 = null;
+function textoParaVoz(txt){
+  return String(txt||"")
+    .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]/gu," ")
+    .replace(/[⭐🌟💖🎀🥐✂️🔌🧳👴👵👩👦👑🛟🥤🎁📸📺🐶🐩🎉🏆]/g," ")
+    .replace(/\s+/g," ").trim();
+}
+function detenerVoz(){
+  if(temporizadorAaron){ clearTimeout(temporizadorAaron); temporizadorAaron=null; }
+  try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){}
+  try{ if(audioVoz22){ audioVoz22.pause(); audioVoz22.currentTime=0; } }catch(e){}
+}
+window.detenerVoz = detenerVoz;
+function vozEspanol(femenina){
+  try{
+    var voces = speechSynthesis.getVoices().filter(function(v){ return /^es([-_]|$)/i.test(v.lang); });
+    if(!voces.length) return null;
+    function puntos(v){
+      var n=(v.name+" "+v.lang).toLowerCase(), s=0;
+      if(/es[-_]mx|mexico|méxico/.test(n)) s+=30;
+      if(/natural|neural|premium|enhanced|google|microsoft/.test(n)) s+=18;
+      if(femenina && /female|mujer|paulina|lucia|lucía|elena|sofia|sofía|maria|maría|sabina|zira|dalia|renata/.test(n)) s+=14;
+      if(!femenina && /male|hombre|jorge|diego|carlos|pablo|raul|raúl|andres|andrés/.test(n)) s+=14;
+      if(v.default) s+=3;
+      return s;
+    }
+    voces.sort(function(a,b){ return puntos(b)-puntos(a); });
+    return voces[0];
+  }catch(e){ return null; }
+}
+function hablarPersonaje(quien, textoVisible){
+  var limpio = textoParaVoz(textoVisible);
+  ultimoDialogo = {quien:quien||"narrador", texto:String(textoVisible||"")};
+  var boton = document.getElementById("btn-repetir-voz");
+  if(boton) boton.classList.toggle("visible", !!limpio && estado==="jugando");
+  detenerVoz();
+  if(!limpio || !guardado.sonido || guardado.voces===false) return false;
+  var audioExacto = (typeof AUDIOS_DIALOGO_EXACTO!=="undefined") ? AUDIOS_DIALOGO_EXACTO[quien+"|"+limpio.toLowerCase()] : null;
+  if(audioExacto){
+    try{ audioVoz22=new Audio(audioExacto); audioVoz22.volume=.98; var promesa=audioVoz22.play(); if(promesa&&promesa.catch)promesa.catch(function(){}); return true; }catch(e){}
+  }
+  var fraseAudio = FRASES_AUDIO_EXACTO[quien];
+  if(fraseAudio && textoParaVoz(fraseAudio).toLowerCase()===limpio.toLowerCase() &&
+     typeof VOCES_REALES!=="undefined" && VOCES_REALES[quien] && reproducirVozReal(quien)) return true;
+  if(!window.speechSynthesis) return false;
+  try{
+    var perfil = PERFILES_VOZ[quien] || PERFILES_VOZ.narrador;
+    var partes = limpio.split(/(?<=[.!?])\s+/).filter(Boolean);
+    if(!partes.length) partes=[limpio];
+    partes.forEach(function(parte){
+      var u = new SpeechSynthesisUtterance(parte);
+      u.lang = "es-MX"; u.pitch = perfil.pitch;
+      u.rate = perfil.rate * (/¡|!/.test(parte) ? 1.04 : 1);
+      u.volume = .98;
+      var v = vozEspanol(perfil.femenina); if(v) u.voice=v;
+      speechSynthesis.speak(u);
+    });
+    return true;
+  }catch(e){ return false; }
+}
+window.hablarPersonaje = hablarPersonaje;
+window.repetirVoz = function(){
+  if(ultimoDialogo) hablarPersonaje(ultimoDialogo.quien, ultimoDialogo.texto);
+};
+if(window.speechSynthesis && speechSynthesis.onvoiceschanged!==undefined){
+  var alCambiarVoces = speechSynthesis.onvoiceschanged;
+  speechSynthesis.onvoiceschanged = function(){ if(alCambiarVoces) alCambiarVoces(); };
+}
+/* hablar() general también lee el texto exacto y cancela lo anterior */
+hablar = function(txt, tonoVoz){
+  var quien = tonoVoz>=1.5 ? "aaron" : tonoVoz<=.75 ? "hector" : tonoVoz<.95 ? "pepe" : "narrador";
+  return hablarPersonaje(quien, txt);
+};
+
+/* ---------- Diálogos variados sin repetición inmediata ---------- */
+var DIALOGOS22 = {
+sandra:["👩 ¡Aaron, mi amor! Tu sonrisa hace que todo ConsentiDogs brille 💖","👩 Con paciencia y cariño, cada perrito sale waupísimo 🐩","👩 ¿Ya tomaste agüita, travieso? Primero tú, luego la aventura 💧","👩 Me encanta cómo ayudas sin que te lo pidan, mi amor 💖","👩 Escucha a los perritos: ellos también te están hablando 🐾","👩 Si algo se pone difícil, respira y vuelve a intentarlo 🌈","👩 Hoy Tampico Altamira está precioso para jugar contigo ☀️","👩 Tu corazón es tu superpoder, Aaron 💖","👩 Gracias por cuidar a nuestra familia y a los perritos 🐶","👩 ¡Ese es mi travieso favorito! ¡Te amo! 💖"],
+kimberly:["💖 ¡Hola, Aaron! Hoy traigo moños de todos los colores 🎀","💖 Los perritos se ponen felices cuando te ven llegar 🐶","💖 ¿Me ayudas a cepillar con mucho cuidado? ✨","💖 Tu mamá y yo hacemos el mejor equipo de ConsentiDogs 🐩","💖 Ese peinado merece una foto, campeón 📸","💖 Si un perrito está nervioso, le hablamos suavecito 💖","💖 ¡Qué rápido aprendes, Aaron! 🎀","💖 Hoy huele a champú de fresa en todo el salón 🍓","💖 Cada moño que eliges hace sonreír a un perrito 🎀","💖 ¡Vamos por más estrellas, equipo! ⭐"],
+ines:["🥐 ¡Mi Aaron hermoso! La cocina huele a pan dulce 💖","🥐 Una probadita para el campeón y otra para compartir 🥐","🥐 Cuando cocinamos en familia, todo sabe mejor 💖","🥐 ¿Quieres ayudarme a contar los ingredientes? 🥚🥛🍓","🥐 Tu abuela estaría orgullosa de lo bueno que eres 💖","🥐 Come despacito, mi amor, que la aventura te espera 🥐","🥐 Hoy horneé con extra de cariño para ti 💖","🥐 Si ayudas a alguien, el día se vuelve más dulce 🌈","🥐 ¡Ese travieso tiene el corazón más grande! 💖","🥐 Ven, te limpio la carita y seguimos jugando 🥰"],
+geraldine:["✂️ ¡Aaron, ese estilo es de pasarela! 💨","✂️ En mi Estética Geraldine cada perrito sale de revista 🐩","✂️ Un buen peinado empieza con paciencia y una sonrisa ✨","✂️ ¿Moño rosa, dorado o de arcoíris? Tú eliges 🎀","✂️ La secadora hace música si la escuchas con imaginación 🎵","✂️ Ser independiente es trabajar con el corazón, sobrino 💖","✂️ Hoy todos van a decir: ¡waupísimo! 🐶","✂️ Tu creatividad es tu mejor tijera, Aaron ✂️","✂️ Antes de la foto familiar, yo peino a toda la familia 📸","✂️ ¡Ese travieso tiene ojo de estilista profesional! ✨"],
+pepe:["🔌 ¡Aaron! Hoy el cable quedó derechito como regla 📏","🔌 Un técnico revisa dos veces y trabaja con cuidado 🪜","🔌 Si la tele se ve borrosa, llamamos al tío Pepe 📺","🔌 Cada conector tiene su lugar, igual que cada juguete 🔌","🔌 ¿Escuchas? Ya se oyen las caricaturas 🎉","🔌 Mi escalera y yo hemos visto todo Tampico Altamira 🪜","🔌 Trabajo seguro, familia feliz, sobrino 💪","🔌 Tú serías un gran ayudante técnico, campeón 🔧","🔌 Cuando algo no funciona, lo revisamos paso a paso 🔌","🔌 ¡Señal perfecta para ver la aventura de Aaron! 📺"],
+cano:["🧳 ¡Aaron! Cada viaje me hace extrañar más a la familia 💖","🧳 Te traje historias de lugares lejanos, travieso 🌎","🧳 Aunque viva lejos, mi corazón siempre vuelve aquí 🏠","🧳 ¿Adivina qué traigo en la maleta? ¡Sorpresas! 🎁","🧳 La familia es el mejor destino del mundo 💖","🧳 Cuando crezcas, viajaremos juntos, campeón ✈️","🧳 Vine de lejos, pero llegué justo para la fiesta 🎉","🧳 Tu abrazo vale más que cualquier regalo, Aaron 💖","🧳 Cuéntame tus aventuras mientras descanso un rato 🧳","🧳 ¡Qué bonito es volver a casa! 🏠"],
+yayo:["👴 Érase una vez un travieso valiente llamado Aaron 📖","👴 En mis tiempos jugábamos hasta que salían las estrellas ⭐","👴 La paciencia es una llave que abre todas las puertas 🔑","👴 Tu mamá de niña también corría por este parque 🌳","👴 Un cuento al día mantiene el corazón contento 💖","👴 Si te caes, te levantas y sigues, como los campeones 💪","👴 La familia es nuestro tesoro más grande, nieto 👴","👴 Escucha el viento: trae historias de Tampico 🌊","👴 Estoy orgulloso de ti, Aaron, muy orgulloso 💖","👴 Ven, siéntate conmigo y te cuento otra historia 📖"],
+chela:["👵 ¡Mi amor! Ven por tu abrazo de abuela 💖","👵 Con cariño y paciencia todo sale bien, Aaron 🌼","👵 ¿Ya comiste? Una abuela siempre pregunta eso 🥰","👵 Tu risa es la música más bonita de la casa 🎵","👵 Cuida a los perritos como ellos te cuidan a ti 🐶","👵 Cada día contigo es una fiesta en mi corazón 🎉","👵 Si estás cansado, descansa en mis brazos, mi amor 💖","👵 Las flores crecen mejor cuando se les habla bonito 🌸","👵 Eres mi travieso favorito, no se lo digas a nadie 🤫","👵 ¡Abrazo de familia, siempre! 💖"],
+hector:["👑 ¡Aaron! El Gran Jefe también sabe jugar limpio 😄","👑 ¡Ese es mi sobrino! Pero todavía no me ganas tan fácil 🔥","👑 Sombrero puesto, lentes brillando… ¡a la aventura! 🕶️","👑 Un campeón ayuda a su familia y luego celebra 🎉","👑 ¡Hic! Cuidado con mis burbujas traviesas 🫧","👑 Si me llevas un taco, negociamos como caballeros 🌮","👑 Tu tío Héctor siempre estará en tu equipo, campeón 💪","👑 ¡A ver quién llega primero, travieso! 🏁","👑 La fiesta no empieza hasta que llega Aaron 🎪","👑 ¡Pulgar arriba para el mejor sobrino del mundo! 👍"],
+aaron:["👦 ¡Yo puedo! ¡Aaron el Travieso a la orden! 🎪","👦 ¡Vamos, familia! ¡La aventura nos espera! 🌈","👦 ¡Guau! ¡Esto está buenísimo! 🐶","👦 ¡Uno, dos, tres… y a jugar! 🎉","👦 ¡Te amo, mamá! 💖","👦 ¡Soy rápido, valiente y travieso! 💪","👦 ¡A juntar estrellas para todos! ⭐","👦 ¡Jaja! ¡Otra vez, otra vez! 😄","👦 ¡Ayudar a la familia es mi superpoder! 💖","👦 ¡Aaron lo logró! 🏆"]
+};
+var ZONAS_DIALOGO = ["ConsentiDogs","la casa","el parque","el taller","la fiesta","la alberca"];
+var ultimaFrase = {}, vecesHablado = {};
+var bolsaFrases = {};
+function elegirSinRepetir(id, lista){
+  if(!lista.length) return "";
+  var bolsa = (bolsaFrases[id]||[]).filter(function(x){ return lista.indexOf(x)>=0; });
+  if(!bolsa.length){
+    bolsa = lista.slice();
+    for(var i=bolsa.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var tmp=bolsa[i]; bolsa[i]=bolsa[j]; bolsa[j]=tmp; }
+    if(bolsa.length>1 && bolsa[bolsa.length-1]===ultimaFrase[id]){ var t2=bolsa[0]; bolsa[0]=bolsa[bolsa.length-1]; bolsa[bolsa.length-1]=t2; }
+  }
+  var frase = bolsa.pop(); bolsaFrases[id]=bolsa; ultimaFrase[id]=frase; return frase;
+}
+function fraseVariada(f){
+  var id=f.id, lista=(DIALOGOS22[id]||DIALOGOS22.sandra).slice();
+  var zona=ZONAS_DIALOGO[nivelIdx]||"la aventura";
+  lista.push("💖 Qué bonito encontrarte en "+zona+", Aaron. ¡Sigamos jugando!");
+  if(typeof esNoche==="function" && esNoche())
+    lista.push("🌙 De noche, "+zona+" guarda secretos brillantes, Aaron ✨");
+  else
+    lista.push("☀️ Qué bonito día para estar en "+zona+" contigo, Aaron.");
+  if(typeof EVENTO_ACTUAL!=="undefined" && EVENTO_ACTUAL)
+    lista.push(EVENTO_ACTUAL.emoji+" ¡Feliz "+EVENTO_ACTUAL.nombre+", Aaron! "+EVENTO_ACTUAL.saludo);
+  var progreso = (typeof historiaProgreso==="function") ? historiaProgreso().pct : 0;
+  if(progreso>=100) lista.push("🏆 ¡Completaste la historia, campeón de la familia!");
+  else if(progreso>=50) lista.push("📖 Ya vas a mitad de la historia, Aaron. ¡No te rindas!");
+  else if((guardado.completadas||[]).length) lista.push("⭐ Cada misión que completas hace más fuerte a la familia.");
+  if((vecesHablado[id]||0)>0) lista.push("💖 Me encanta platicar otra vez contigo, Aaron.");
+  return elegirSinRepetir(id,lista);
+}
+function respuestaAaron(){
+  if(Math.random()>.38) return;
+  temporizadorAaron=setTimeout(function(){
+    temporizadorAaron=null;
+    if(estado!=="jugando") return;
+    var frase=elegirSinRepetir("aaron",DIALOGOS22.aaron);
+    burbuja(jugador.x,jugador.y+190,frase);
+    if(burbujas.length) burbujas[burbujas.length-1].vida=3.4;
+    hablarPersonaje("aaron",frase);
+  },3400);
+}
+decirFamilia = function(f, txt){
+  var texto=String(txt||"");
+  if(/Llevas \d+ de \d+/.test(texto))
+    texto += " " + elegirSinRepetir(f.id+"-animo",["¡Tú puedes, campeón!","¡Ya casi lo logras!","¡Sigue así, travieso!","¡La familia cree en ti!"]);
+  burbuja(f.x,300,texto);
+  if(burbujas.length) burbujas[burbujas.length-1].vida=Math.max(3,Math.min(6.5,texto.length/18));
+  vecesHablado[f.id]=(vecesHablado[f.id]||0)+1;
+  hablarPersonaje(f.id,texto);
+  respuestaAaron();
+};
+var hablarFamiliaBase22 = hablarFamilia;
+hablarFamilia = function(f){
+  expresar("😄",2);
+  var completado = !!(guardado.familia && guardado.familia[f.id]);
+  var variado = f.id==="sandra" || f.id==="hector" ||
+    ((f.id==="kimberly"||f.id==="geraldine"||f.id==="ines"||f.id==="pepe"||f.id==="cano") && completado) ||
+    ((f.id==="yayo"||f.id==="chela") && guardado.familia.yayo && guardado.familia.chela);
+  if(variado){
+    avanceDiario("familia"); ganarXP(4);
+    if(f.id==="hector" && nivelIdx===5 && typeof sSilbato==="function") sSilbato();
+    if(f.id==="ines" && corazones<3){ corazones=3; actualizarHUD(); sCorazon(); }
+    decirFamilia(f,fraseVariada(f));
+    return;
+  }
+  f.saludoTemporada = true; /* la temporada ya entra en los diálogos variados */
+  hablarFamiliaBase22(f);
+};
+hablarInvitado = function(){
+  var pr=progresoEvento(); expresar("🤩",2.5); avanceDiario("familia"); ganarXP(4);
+  var txt;
+  if(pr.completa && !pr.reclamado){
+    pr.reclamado=true; guardar(); puntos+=80; corazones=3; sVictoria(); lanzarConfeti(); actualizarHUD();
+    txt=EVENTO_ACTUAL.invitadoEmoji+" ¡Aaron, completaste la misión de "+EVENTO_ACTUAL.nombre+"! Toma tu premio 🎁 +80 ⭐";
+  }else if(pr.completa){
+    txt=elegirSinRepetir("invitado",[
+      EVENTO_ACTUAL.invitadoEmoji+" ¡Feliz "+EVENTO_ACTUAL.nombre+", campeón! "+EVENTO_ACTUAL.saludo,
+      EVENTO_ACTUAL.invitadoEmoji+" ¡Tu familia celebra contigo, Aaron! 🎉",
+      EVENTO_ACTUAL.invitadoEmoji+" ¡Qué bonito es jugar en temporada de "+EVENTO_ACTUAL.nombre+"!"]);
+  }else{
+    txt=EVENTO_ACTUAL.invitadoEmoji+" ¡Hola, Aaron! Soy "+EVENTO_ACTUAL.invitado+". "+EVENTO_ACTUAL.saludo+
+      " Junta "+META_EVENTO+" "+EVENTO_ACTUAL.objetoNombre+" "+EVENTO_ACTUAL.objeto+" en las zonas (llevas "+pr.juntados+")";
+  }
+  burbuja(xInvitado(),330,txt);
+  if(burbujas.length) burbujas[burbujas.length-1].vida=Math.max(3.5,Math.min(7,txt.length/17));
+  hablarPersonaje("invitado",txt); respuestaAaron();
+};
+
+/* ---------- Cinemáticas alternas y voz exacta ---------- */
+var ALT_CINE = [
+ [{q:"kimberly",t:"💖 ¡Yo preparo los moños, Aaron! 🎀"},{q:"sandra",t:"👩 Entre todos, ConsentiDogs queda waupísimo 🐩"}],
+ [{q:"ines",t:"🥐 Si ordenas la casa, hay pan dulce calientito 💖"},{q:"pepe",t:"🔌 Y yo dejo la tele lista para caricaturas 📺"}],
+ [{q:"chela",t:"👵 Escucha con atención, mi amor: el perrito está cerca 🐶"},{q:"yayo",t:"👴 Un buen explorador observa antes de correr 🌳"}],
+ [{q:"geraldine",t:"✂️ ¡Esos zapatos combinan con un peinado de revista! 💨"},{q:"aaron",t:"👦 ¡Colores, colores y más colores! 🌈"}],
+ [{q:"cano",t:"🧳 ¡Llegué justo para animarte, campeón! 🎉"},{q:"hector",t:"👑 ¡Pero el Gran Jefe no se rinde tan fácil! ¡Hic! 🫧"}],
+ [{q:"kimberly",t:"💖 ¡Ese clavado merece diez de calificación! 🏊"},{q:"ines",t:"🥤 Después de nadar, agua fresca para todos 💖"}]
+];
+guardado.cineVistas = guardado.cineVistas || {};
+function lineasConAlternas(lineas, clave, alternas){
+  var copia=(lineas||[]).slice();
+  var vistas=guardado.cineVistas[clave]||0;
+  guardado.cineVistas[clave]=vistas+1; guardar();
+  if(vistas>0 && alternas && alternas.length){
+    var extra=alternas[(vistas-1)%alternas.length];
+    copia.splice(Math.max(0,copia.length-1),0,extra);
+  }
+  return copia;
+}
+var mostrarCineBase22=mostrarCine;
+mostrarCine=function(i){
+  cineLineas=lineasConAlternas(CINE[i],"zona"+i,ALT_CINE[i]); cineIdx=0;
+  mostrar("cinematica",true); pintarCine();
+};
+var mostrarCineEspecialBase22=mostrarCineEspecial;
+mostrarCineEspecial=function(lineas,cb){
+  var clave=lineas===CINE_FINAL?"final":lineas===CINE_CANO?"cano":lineas===CINE_CUENTO?"cuento":"capitulo"+historiaActiva;
+  var alternas=clave==="final"?[{q:"kimberly",t:"💖 ¡Foto familiar para recordar este día! 📸"},{q:"cano",t:"🧳 ¡Esta fiesta valió todo el viaje! 🎉"}]:
+    clave==="cano"?[{q:"aaron",t:"👦 ¡Te extrañé mucho, tío Cano! 💖"}]:
+    clave==="cuento"?[{q:"chela",t:"👵 Y Aaron siempre ayudaba con una sonrisa 💖"}]:
+    [{q:"aaron",t:"👦 ¡Otra vez a la aventura, familia! 🎪"}];
+  cineLineas=lineasConAlternas(lineas,clave,alternas); cineIdx=0; cineCallback=cb||null;
+  mostrar("cinematica",true); pintarCine();
+};
+pintarCine=function(){
+  var linea=cineLineas && cineLineas[cineIdx]; if(!linea) return;
+  var texto=document.getElementById("cine-texto");
+  texto.textContent=linea.t; texto.setAttribute("aria-live","polite");
+  document.getElementById("cine-aaron").className=linea.q==="aaron"?"":"apagado";
+  var img=document.getElementById("cine-sandra");
+  img.src=linea.q==="sandra"?SPRITES.sandra:(FAMILIA_IMG[linea.q]||SPRITES.sandra);
+  img.className="sandra-img"+(linea.q==="aaron"?" apagado":"");
+  hablarPersonaje(linea.q,linea.t);
+};
+var saltarCineBase22=saltarCine;
+saltarCine=function(){ detenerVoz(); saltarCineBase22(); };
+var siguienteCineBase22=siguienteCine;
+siguienteCine=function(){ detenerVoz(); siguienteCineBase22(); };
+
+/* ---------- Opciones: voces, letras grandes y tutorial ---------- */
+function aplicarAccesibilidad(){
+  document.body.classList.toggle("letras-grandes",!!guardado.letrasGrandes);
+}
+window.alternarVoces=function(){
+  guardado.voces=guardado.voces===false; guardar(); refrescarOpciones();
+  if(guardado.voces) hablarPersonaje("aaron","¡Voces activadas! Ahora leo lo que dicen las letras.");
+  else detenerVoz();
+};
+window.alternarLetrasGrandes=function(){
+  guardado.letrasGrandes=!guardado.letrasGrandes; guardar(); aplicarAccesibilidad(); refrescarOpciones();
+  aviso(guardado.letrasGrandes?"🔠 Letras grandes activadas":"🔡 Letras normales",1500);
+};
+var refrescarOpcionesBase22=refrescarOpciones;
+refrescarOpciones=function(){
+  refrescarOpcionesBase22();
+  var v=document.getElementById("op-voces"); if(v) v.textContent=guardado.voces!==false?"SÍ 🎙️":"NO";
+  var l=document.getElementById("op-letras"); if(l) l.textContent=guardado.letrasGrandes?"SÍ 🔠":"NO";
+};
+var alternarSonidoBase22=alternarSonido;
+alternarSonido=function(){ alternarSonidoBase22(); if(!guardado.sonido) detenerVoz(); };
+aplicarAccesibilidad();
+
+/* Tutorial breve, una vez y repetible desde Opciones */
+var tutorial=document.createElement("div"); tutorial.id="tutorial22";
+tutorial.innerHTML='<div class="caja22" role="dialog" aria-modal="true" aria-label="Tutorial breve">'+
+ '<h2>🎪 ¡Hola, soy Aaron!</h2><p>Te enseño a jugar en menos de un minuto.</p>'+
+ '<div class="pasos22"><div>◀ ▶<br>Corre con las flechas</div><div>⬆️ SALTAR<br>Mantén para saltar más alto</div>'+
+ '<div>💖 ACCIÓN<br>Habla, ayuda y recoge</div><div>🙈 ESCONDER<br>Evita guardianes y burbujas</div></div>'+
+ '<p>🎙️ Las voces leen los diálogos. Puedes repetirlas con el botón 🔊.</p>'+
+ '<button class="btn btn-jugar" onclick="cerrarTutorial22()">▶ ¡A JUGAR!</button></div>';
+document.body.appendChild(tutorial);
+window.mostrarTutorial22=function(){
+  tutorial.classList.add("visible");
+  hablarPersonaje("aaron","¡Hola, soy Aaron! Corre con las flechas, salta, ayuda con el botón de corazón y escóndete cuando lo necesites.");
+};
+window.cerrarTutorial22=function(){
+  tutorial.classList.remove("visible"); guardado.tutorialVisto=true; guardar(); detenerVoz(); sCorazon();
+};
+setTimeout(function(){
+  if(!guardado.tutorialVisto && pantallaVisible==="menu") mostrarTutorial22();
+},900);
+
+/* Celebración grande pero breve: historia y torneo */
+var celebracion=document.createElement("div"); celebracion.id="celebracion22";
+celebracion.innerHTML='<div class="caja22" role="dialog" aria-modal="true"><h2 id="celebracion-titulo"></h2>'+
+ '<p id="celebracion-texto"></p><button class="btn dorado" onclick="cerrarCelebracion22()">🎉 ¡CELEBRAR!</button></div>';
+document.body.appendChild(celebracion);
+var celebracionTimer=null;
+window.cerrarCelebracion22=function(){
+  celebracion.classList.remove("visible");
+  if(celebracionTimer){ clearTimeout(celebracionTimer); celebracionTimer=null; }
+};
+function celebrar22(titulo,texto){
+  document.getElementById("celebracion-titulo").textContent=titulo;
+  document.getElementById("celebracion-texto").textContent=texto;
+  celebracion.classList.add("visible");
+  lanzarConfeti(); setTimeout(lanzarConfeti,450); setTimeout(lanzarConfeti,900);
+  sVictoria(); hablarPersonaje("aaron",texto);
+  if(celebracionTimer) clearTimeout(celebracionTimer);
+  celebracionTimer=setTimeout(cerrarCelebracion22,6500);
+}
+var historiaYRecordBase22=historiaYRecord;
+historiaYRecord=function(zona){
+  var antes=historiaProgreso().pct;
+  historiaYRecordBase22(zona);
+  var despues=historiaProgreso().pct;
+  if(antes<100 && despues>=100 && !guardado.historiaCelebrada){
+    guardado.historiaCelebrada=true; guardar();
+    setTimeout(function(){ celebrar22("👑 ¡HISTORIA COMPLETA!","¡Lo logramos, familia! Aaron completó toda la historia y es el campeón de la familia."); },1200);
+  }
+};
+var premioPodioBase22=premioPodioTorneo;
+premioPodioTorneo=function(codigo,filas,esCierre){
+  var clave=codigo+(esCierre?"-cierre":"-podio");
+  var yaPremiado=!!(guardado.torneo && guardado.torneo.premios && guardado.torneo.premios[clave]);
+  premioPodioBase22(codigo,filas,esCierre);
+  var puesto=guardado.torneo && guardado.torneo.premios && guardado.torneo.premios[clave];
+  if(esCierre && !yaPremiado && puesto===1)
+    setTimeout(function(){ celebrar22("🏆 ¡CAMPEÓN DEL TORNEO!","¡Campeón de la semana! La familia celebra tu gran victoria, Aaron."); },900);
+};
+
+/* Al cambiar de pantalla no quedan voces encimadas */
+var mostrarBase22=mostrar;
+mostrar=function(id,sinPila){
+  if(id!=="cinematica") detenerVoz();
+  mostrarBase22(id,sinPila);
+  var b=document.getElementById("btn-repetir-voz");
+  if(b && id) b.classList.remove("visible");
+};
+var ocultarBase22=ocultarPantallas;
+ocultarPantallas=function(){ ocultarBase22(); };
+
+/* Revisión final: errores no rompen la partida */
+window.addEventListener("error",function(e){
+  try{ localStorage.setItem("aaronTraviesoUltimoError",String(e.message||"error").slice(0,180)); }catch(err){}
+});
+window.addEventListener("unhandledrejection",function(e){
+  try{ localStorage.setItem("aaronTraviesoUltimoError",String(e.reason&&e.reason.message||e.reason||"promesa").slice(0,180)); }catch(err){}
+});
+document.querySelectorAll("button").forEach(function(b){
+  if(!b.getAttribute("aria-label")) b.setAttribute("aria-label",b.textContent.trim().replace(/\s+/g," ").slice(0,80));
+});
+var aviso22=document.getElementById("aviso"); if(aviso22) aviso22.setAttribute("aria-live","polite");
+
+/* Audio premium: compresor, espacio estéreo y armónicos, sin costo por cuadro */
+var masterAudio22=null;
+function destinoAudio22(ac){
+  if(masterAudio22 && masterAudio22.context===ac) return masterAudio22.entrada;
+  var entrada=ac.createGain(); entrada.gain.value=.92;
+  var compresor=ac.createDynamicsCompressor();
+  compresor.threshold.value=-18; compresor.knee.value=18; compresor.ratio.value=5;
+  compresor.attack.value=.004; compresor.release.value=.18;
+  entrada.connect(compresor); compresor.connect(ac.destination);
+  try{
+    var eco=ac.createDelay(.5); eco.delayTime.value=.16;
+    var ecoGain=ac.createGain(); ecoGain.gain.value=.10;
+    var filtro=ac.createBiquadFilter(); filtro.type="lowpass"; filtro.frequency.value=2600;
+    entrada.connect(eco); eco.connect(filtro); filtro.connect(ecoGain); ecoGain.connect(compresor);
+  }catch(e){}
+  masterAudio22={context:ac,entrada:entrada}; return entrada;
+}
+var tonoBase22=tono;
+tono=function(f,dur,tipo,vol,cuando,f2){
+  if(!guardado.sonido) return;
+  var ac=audio(); if(!ac) return;
+  try{
+    var t0=ac.currentTime+(cuando||0), destino=destinoAudio22(ac);
+    var salida=ac.createGain(); salida.gain.setValueAtTime(0,t0);
+    salida.gain.linearRampToValueAtTime(vol||.12,t0+.012);
+    salida.gain.exponentialRampToValueAtTime(.0008,t0+(dur||.15));
+    var filtro=ac.createBiquadFilter(); filtro.type="lowpass"; filtro.frequency.value=Math.min(9000,Math.max(1400,f*7));
+    var pan=null;
+    if(ac.createStereoPanner){ pan=ac.createStereoPanner(); pan.pan.value=Math.max(-.35,Math.min(.35,((typeof jugador!=="undefined"&&jugador)?(jugador.x-(typeof camara!=="undefined"?camara:0))/(typeof W!=="undefined"&&W?W:960)-.5:0)*.5)); }
+    filtro.connect(salida); if(pan){ salida.connect(pan); pan.connect(destino); } else salida.connect(destino);
+    [1,2].forEach(function(mult,idx){
+      var o=ac.createOscillator(), g=ac.createGain();
+      o.type=tipo||"triangle"; o.frequency.setValueAtTime(f*mult,t0);
+      if(f2) o.frequency.exponentialRampToValueAtTime(Math.max(30,f2*mult),t0+(dur||.15));
+      g.gain.value=idx===0?1:.16; o.connect(g); g.connect(filtro); o.start(t0); o.stop(t0+(dur||.15)+.03);
+    });
+  }catch(e){ tonoBase22(f,dur,tipo,vol,cuando,f2); }
+};
+guardar();
+window.__V22__={dialogos:Object.keys(DIALOGOS22).reduce(function(a,k){return a+DIALOGOS22[k].length;},0),
+  textoParaVoz:textoParaVoz, fraseVariada:fraseVariada, detenerVoz:detenerVoz};
 })();
 
 nuevoNivel(0); estado = "menu";

@@ -1,5 +1,5 @@
 /* Aaron el Travieso: jugar sin internet */
-var CACHE = "aaron-travieso-v3";
+var CACHE = "aaron-travieso-v4";
 var ARCHIVOS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png", "./img-0.js", "./img-1.js", "./img-2.js", "./img-3.js", "./img-4.js", "./img-5.js", "./img-6.js", "./img-7.js", "./img-8.js", "./img-9.js", "./img-10.js"];
 self.addEventListener("install", function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){

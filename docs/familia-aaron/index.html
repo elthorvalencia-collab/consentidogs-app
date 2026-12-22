@@ -343,7 +343,7 @@ button:focus-visible,.btn:focus-visible{outline:4px solid #fde68a;outline-offset
     <p>◀ ▶ correr · ⬆️ saltar (mantén para saltar más alto) · 🙈 esconderse · 💖 acción<br>
     Teclado completo: flechas/WASD, Espacio saltar, Shift correr rápido, E acción, S esconderse,<br>
     P/Esc pausa · M viaje · N día/noche · F foto · L logros<br>🏊 En la alberca: flechas para nadar, ⬆️ impulso/clavado, ⬇️ bajar, 💖 salpicar y usar tobogán/trampolín</p>
-    <button class="btn" onclick="mostrar('menu')">✔️ LISTO</button>
+    <button class="btn" onclick="regresar()">✔️ LISTO</button>
   </div>
 </section>
 
@@ -359,7 +359,7 @@ button:focus-visible,.btn:focus-visible{outline:4px solid #fde68a;outline-offset
     <b>tía Inés</b> 🥐, <b>tío Pepe</b> (técnico instalador de cable 🔌), <b>Cano</b> (el tío foráneo que viene de vez en cuando 🧳),
     <b>abuelos Yayo y Chela</b> 👴👵<br>
     👑 Y el <b>Gran Jefe Tío Héctor</b>, boss final de la fiesta 🎉<br>🏊 En la alberca: Sandra y Kimberly en camastros, los abuelos bajo la sombrilla, la tía Inés con aguas frescas y el tío Héctor de guardavidas travieso 🛟</p>
-    <button class="btn rosa" onclick="mostrar('menu')">◀ VOLVER</button>
+    <button class="btn rosa" onclick="regresar()">◀ VOLVER</button>
   </div>
 </section>
 
@@ -368,7 +368,7 @@ button:focus-visible,.btn:focus-visible{outline:4px solid #fde68a;outline-offset
   <div class="tarjeta">
     <h2>🗺️ Aventuras</h2>
     <div class="fila" id="lista-niveles"></div>
-    <button class="btn rosa" onclick="mostrar('menu')">◀ VOLVER</button>
+    <button class="btn rosa" onclick="regresar()">◀ VOLVER</button>
   </div>
 </section>
 
@@ -377,7 +377,10 @@ button:focus-visible,.btn:focus-visible{outline:4px solid #fde68a;outline-offset
   <div class="tarjeta">
     <h2>⏸️ Pausa</h2>
     <p>Respira, estira las piernas… la aventura sigue. 🐾</p>
-    <button class="btn" onclick="seguir()">▶️ SEGUIR</button><br>
+    <button class="btn btn-jugar" onclick="seguir()">▶ Seguir jugando</button><br>
+    <button class="btn azul" onclick="mostrar('opciones')">⚙️ OPCIONES</button>
+    <button class="btn dorado" onclick="abrirLogros()">🏆 LOGROS</button>
+    <button class="btn rosa" onclick="abrirDisfraces()">👕 DISFRACES</button><br>
     <button class="btn azul" onclick="reiniciarNivel()">🔄 REINICIAR</button>
     <button class="btn rosa" onclick="alMenu()">🏠 MENÚ</button>
   </div>
@@ -497,7 +500,7 @@ button:focus-visible,.btn:focus-visible{outline:4px solid #fde68a;outline-offset
     <div class="lista-scroll" id="lista-capitulos"></div>
     <h2 style="font-size:24px">📓 Diario de misiones</h2>
     <div class="lista-scroll" id="diario-historia" style="max-height:20dvh"></div>
-    <button class="btn rosa" onclick="mostrar('menu')">◀ VOLVER</button>
+    <button class="btn rosa" onclick="regresar()">◀ VOLVER</button>
   </div>
 </section>
 
@@ -521,7 +524,7 @@ button:focus-visible,.btn:focus-visible{outline:4px solid #fde68a;outline-offset
     <div class="lista-scroll" id="lista-clasificacion"></div>
     <div class="fila"><button class="btn dorado" onclick="abrirTorneo()">🏆 TORNEO DE LA SEMANA</button></div>
     <p style="font-size:14px">Solo se comparte tu apodo y tus puntos. Sin datos personales ni fotos. 💖</p>
-    <button class="btn rosa" onclick="mostrar('menu')">◀ VOLVER</button>
+    <button class="btn rosa" onclick="regresar()">◀ VOLVER</button>
   </div>
 </section>
 
@@ -550,7 +553,7 @@ button:focus-visible,.btn:focus-visible{outline:4px solid #fde68a;outline-offset
       <button class="btn rosa" onclick="carreraFantasma(5)">🏊 CARRERA EN LA ALBERCA</button>
     </div>
     <div class="lista-scroll" id="lista-retos" style="max-height:24dvh"></div>
-    <button class="btn rosa" onclick="mostrar('menu')">◀ VOLVER</button>
+    <button class="btn rosa" onclick="regresar()">◀ VOLVER</button>
   </div>
 </section>
 
@@ -572,7 +575,7 @@ button:focus-visible,.btn:focus-visible{outline:4px solid #fde68a;outline-offset
     <p style="font-size:14px">El torneo cierra el domingo 23:59. 🎁 Bono por participar, premio al podio y trofeo coleccionable para el campeón. Solo se comparte tu apodo y tu marca. 💖</p>
     <div class="fila">
       <button class="btn azul" onclick="abrirClasificaciones()">🏆 CLASIFICACIONES</button>
-      <button class="btn rosa" onclick="mostrar('menu')">◀ VOLVER</button>
+      <button class="btn rosa" onclick="regresar()">◀ VOLVER</button>
     </div>
   </div>
 </section>
@@ -973,11 +976,7 @@ function abrirRuleta(){
   document.getElementById("ruleta-texto").textContent = "¡Gira y gana un premio sorpresa!";
   mostrar("ruleta");
 }
-function cerrarRuleta(){
-  if(pantallaRuletaAnterior==="final") mostrar("final");
-  else if(pantallaRuletaAnterior==="victoria") mostrar("victoria");
-  else { ocultarPantallas(); estado = "jugando"; }
-}
+function cerrarRuleta(){ regresar(); }
 function girarRuleta(){
   if(ruletaGirando) return; ruletaGirando = true;
   var premios = [
@@ -1108,19 +1107,67 @@ function aviso(txt, ms){
 }
 
 /* ================= Pantallas ================= */
-function mostrar(id){
-  ["menu","opciones","creditos","niveles","pausa","victoria","final","viaje","logros","disfraces","foto","cinematica","ruleta","historia","clasificaciones","retos","torneo"].forEach(function(p){
+var PANTALLAS = ["menu","opciones","creditos","niveles","pausa","victoria","final","viaje","logros","disfraces","foto","cinematica","ruleta","historia","clasificaciones","retos","torneo"];
+var pilaNav = [], pantallaVisible = null, ignorarPop = false;
+function mostrar(id, sinPila){
+  if(id === pantallaVisible){ if(id==="niveles") pintarNiveles(); refrescarOpciones(); return; }
+  if(!sinPila && id !== "menu"){
+    if(pantallaVisible) pilaNav.push({pantalla:pantallaVisible, estado:estado});
+    else if(estado === "jugando") pilaNav.push({pantalla:null, estado:"jugando"});
+    try{ history.pushState({p:id}, ""); }catch(e){}
+  }
+  if(id === "menu" || id === "victoria" || id === "final") pilaNav = [];
+  pantallaVisible = id;
+  PANTALLAS.forEach(function(p){
     document.getElementById(p).classList.toggle("activa", p===id);
   });
+  estado = id; /* el juego queda en pausa detrás de cualquier pantalla */
   if(id === "niveles") pintarNiveles();
   if(id === "menu") pintarRecord();
   refrescarOpciones();
 }
 function ocultarPantallas(){
-  ["menu","opciones","creditos","niveles","pausa","victoria","final","viaje","logros","disfraces","foto","cinematica","ruleta","historia","clasificaciones","retos","torneo"].forEach(function(p){
+  pantallaVisible = null; pilaNav = [];
+  PANTALLAS.forEach(function(p){
     document.getElementById(p).classList.remove("activa");
   });
 }
+/* Regreso universal: vuelve exactamente a donde estabas */
+function regresar(desdePop){
+  if(!desdePop && history.state && history.state.p){
+    ignorarPop = true;
+    try{ history.back(); }catch(e){ ignorarPop = false; }
+  }
+  var anterior = pilaNav.pop();
+  if(anterior){
+    if(anterior.pantalla){
+      mostrar(anterior.pantalla, true);
+      estado = anterior.pantalla;
+    }else{
+      ocultarPantallas(); estado = "jugando"; /* reanuda la partida tal cual */
+    }
+    return true;
+  }
+  if(pantallaVisible === "victoria" || pantallaVisible === "final"){ alMenu(); return true; }
+  if(pantallaVisible && pantallaVisible !== "menu"){
+    if(document.getElementById("hud").classList.contains("activo")){ ocultarPantallas(); estado = "jugando"; }
+    else mostrar("menu", true);
+    return true;
+  }
+  return false;
+}
+/* Botón atrás de Android / navegador */
+function botonAtras(){
+  if(pantallaVisible === "cinematica"){ saltarCine(); return true; }
+  if(pantallaVisible && pantallaVisible !== "menu") return regresar();
+  if(estado === "jugando"){ pausar(); return true; }
+  return false; /* en menú principal: la app pregunta si salir */
+}
+window.addEventListener("popstate", function(){
+  if(ignorarPop){ ignorarPop = false; return; }
+  if(pantallaVisible && pantallaVisible !== "menu") regresar(true);
+  else if(estado === "jugando"){ pausar(); try{ history.pushState({p:"pausa"},""); }catch(e){} }
+});
 function pintarRecord(){
   document.getElementById("record-menu").textContent =
     "🌟 Aaron nivel " + guardado.nivelAaron + " (" + guardado.xp + " XP)" +
@@ -1316,10 +1363,7 @@ function abrirLogros(){
   });
   mostrar("logros");
 }
-function cerrarLogros(){
-  if(pantallaAnterior==="jugando" || pantallaAnterior==="pausa"){ ocultarPantallas(); estado = "jugando"; }
-  else mostrar("menu");
-}
+function cerrarLogros(){ regresar(); }
 
 /* ================= Disfraces ================= */
 function abrirDisfraces(){
@@ -1336,10 +1380,7 @@ function abrirDisfraces(){
   });
   mostrar("disfraces");
 }
-function cerrarDisfraces(){
-  if(pantallaAnterior==="jugando"){ ocultarPantallas(); estado = "jugando"; }
-  else mostrar("menu");
-}
+function cerrarDisfraces(){ regresar(); }
 
 /* ================= Mundo abierto: viaje ================= */
 function abrirViaje(){
@@ -1357,7 +1398,7 @@ function abrirViaje(){
   });
   mostrar("viaje");
 }
-function cerrarViaje(){ ocultarPantallas(); estado = "jugando"; }
+function cerrarViaje(){ regresar(); }
 function viajarA(i, sinTransicion){
   if(!sinTransicion){ transicion(NIVELES[i].icono+" "+NIVELES[i].nombre, function(){ viajarA(i,true); }); return; }
   /* guarda el estado de la zona actual: la misión sigue al volver */
@@ -1395,9 +1436,8 @@ function alternarDiaNoche(){
 
 /* ================= Cinemáticas ================= */
 function mostrarCine(i){
-  cineLineas = CINE[i]; cineIdx = 0; estado = "cinematica";
-  ocultarPantallas();
-  document.getElementById("cinematica").classList.add("activa");
+  cineLineas = CINE[i]; cineIdx = 0;
+  mostrar("cinematica", true);
   pintarCine();
 }
 function pintarCine(){
@@ -1411,9 +1451,8 @@ function pintarCine(){
   hablar(linea.t.replace(/[^\p{L}\p{N} ,.!?¿¡]/gu,""), pitches[linea.q] || 1.0);
 }
 function mostrarCineEspecial(lineas, cb){
-  cineLineas = lineas; cineIdx = 0; cineCallback = cb || null; estado = "cinematica";
-  ocultarPantallas();
-  document.getElementById("cinematica").classList.add("activa");
+  cineLineas = lineas; cineIdx = 0; cineCallback = cb || null;
+  mostrar("cinematica", true);
   pintarCine();
 }
 function siguienteCine(){
@@ -1421,7 +1460,7 @@ function siguienteCine(){
   if(cineIdx >= cineLineas.length) saltarCine(); else pintarCine();
 }
 function saltarCine(){
-  document.getElementById("cinematica").classList.remove("activa");
+  ocultarPantallas();
   try{ speechSynthesis.cancel(); }catch(e){}
   if(cineCallback){ var cb = cineCallback; cineCallback = null; cb(); return; }
   estado = "jugando"; hablar(NIVELES[nivelIdx].voz);
@@ -1452,7 +1491,7 @@ function tomarFoto(){
   guardar(); desbloquear("fotografo"); avanceDiario("foto");
   mostrar("foto");
 }
-function cerrarFoto(){ ocultarPantallas(); estado = "jugando"; }
+function cerrarFoto(){ regresar(); }
 
 /* ================= Acciones ================= */
 function saltar(){
@@ -1694,7 +1733,7 @@ window.addEventListener("keydown", function(e){
   if(e.key===" "||e.key==="ArrowUp"||e.key==="w"||e.key==="W"){ if(!e.repeat) saltar(); }
   if(e.key==="Shift") teclas.rapido = true;
   if(e.key==="e"||e.key==="E"||e.key==="Enter") accion();
-  if(e.key==="p"||e.key==="P"||e.key==="Escape"){ if(estado==="jugando") pausar(); else if(estado==="pausa") seguir(); }
+  if(e.key==="Escape"){ botonAtras(); } else if(e.key==="p"||e.key==="P"){ if(estado==="jugando") pausar(); else if(estado==="pausa") seguir(); }
   if(e.key==="m"||e.key==="M"){ if(estado==="jugando") abrirViaje(); }
   if(e.key==="n"||e.key==="N"){ if(estado==="jugando") alternarDiaNoche(); }
   if(e.key==="f"||e.key==="F"){ if(estado==="jugando") tomarFoto(); }

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tema simple sin dependencias: pantalla completa rosa suave, sin barra de título. -->
+    <style name="Theme.ConsentiDogs" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#FFF3F8</item>
+        <item name="android:statusBarColor">#F8BBD9</item>
+        <item name="android:navigationBarColor">#FFFFFF</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>

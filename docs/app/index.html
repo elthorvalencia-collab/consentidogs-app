@@ -302,13 +302,13 @@
     <div class="tarjeta">
       <h2>⭐ Puntos de fidelidad</h2>
       <div class="puntos-num" id="puntos-saldo">0</div>
-      <p>Ganas <b>+10 puntos</b> al agendar y <b>+10</b> cuando tu cita se completa.</p>
+      <p>Ganas <b>+5 puntos</b> al agendar y <b>+10</b> cuando tu cita se completa.</p>
       <div class="canje">
-        <p><b>🛁 Baño gratis</b><br>100 puntos</p>
+        <p><b>🛁 Baño gratis</b><br>200 puntos</p>
         <button class="btn mini" id="canje-bano" onclick="canjear('bano')">Canjear</button>
       </div>
       <div class="canje">
-        <p><b>🏷️ 20% de descuento</b><br>50 puntos</p>
+        <p><b>🏷️ 20% de descuento</b><br>100 puntos</p>
         <button class="btn mini" id="canje-descuento" onclick="canjear('descuento')">Canjear</button>
       </div>
       <div id="canjes-lista"></div>
@@ -528,8 +528,8 @@ var SERVICIOS = [
 ];
 
 var CANJES = {
-  bano:      {nombre:"Baño gratis",        costo:100},
-  descuento: {nombre:"20% de descuento",   costo:50}
+  bano:      {nombre:"Baño gratis",        costo:200},
+  descuento: {nombre:"20% de descuento",   costo:100}
 };
 
 /* ---------- almacenamiento local ---------- */
@@ -755,10 +755,10 @@ function confirmarCita(){
     guardar("perfil", {nombre:perro, raza:cita.raza, edad:cita.edad,
       cumple:"", alergias:cita.alergias, corte:""});
   }
-  sumarPuntos(10);
+  sumarPuntos(5);
   prepararPago(cita);
   irA("pago");
-  toast("Cita guardada · +10 puntos ⭐");
+  toast("Cita guardada · +5 puntos ⭐");
 }
 function citaPorId(id){
   var citas = leer("citas", []);

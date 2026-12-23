@@ -84,3 +84,7 @@ Se publica con **GitHub Pages** desde la carpeta `docs/` del repo público
 - Las fotos de la galería se guardan reducidas en el teléfono; si el espacio local
   se llena, se muestran solo durante esa sesión.
 - Los recordatorios se ven dentro de la app (hoy/mañana); aún no hay notificaciones push.
+
+## Horario de Navidad 2026
+
+ConsentiDogs cierra el **25 de diciembre de 2026** y el **1 de enero de 2027** (confirmado por Héctor). La página y la app muestran el aviso en portada, deshabilitan esos días al agendar y bloquean confirmar cita en esas fechas. El aviso se oculta solo desde el 2 de enero de 2027; el bloqueo queda en el código sin efecto para fechas pasadas.

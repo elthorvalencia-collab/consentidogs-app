@@ -104,9 +104,11 @@
   .flotante{position:fixed;right:18px;bottom:18px;z-index:60;background:linear-gradient(135deg,#2ee06f,var(--verde));
     color:#fff;text-decoration:none;font-weight:900;padding:15px 22px;border-radius:999px;
     box-shadow:0 12px 28px rgba(30,184,86,.42);font-size:16px;}
+  .aviso-navidad{display:none;background:#166534;color:#fff;padding:14px 16px;font-size:16px;line-height:1.45;text-align:center;font-weight:700;}
 </style>
 </head>
 <body>
+<div class="aviso-navidad" id="aviso-navidad">🎄 Horario de Navidad: el 25 de diciembre y el 1 de enero permaneceremos cerrados. Agenda tu cita con tiempo por WhatsApp al 833 109 3572. ¡Felices fiestas! 🐾</div>
 
 <header>
   <div class="barra">
@@ -322,6 +324,11 @@ function escapar(t){
     return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
   });
 }
+/* Cierre de Navidad confirmado: 25 dic 2026 y 1 ene 2027. El aviso se oculta solo desde el 2 ene 2027. */
+var DIAS_CERRADOS_NAVIDAD = ["2026-12-25","2027-01-01"];
+function isoFecha(f){ var m=String(f.getMonth()+1),d=String(f.getDate()); if(m.length<2)m="0"+m; if(d.length<2)d="0"+d; return f.getFullYear()+"-"+m+"-"+d; }
+function esDiaCerradoNavidad(iso){ return DIAS_CERRADOS_NAVIDAD.indexOf(iso) !== -1; }
+function pintarAvisoNavidad(){ var el=$("aviso-navidad"); if(el) el.style.display = (isoFecha(new Date()) <= "2027-01-01") ? "block" : "none"; }
 function enlaceWhatsApp(texto){
   return "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(texto);
 }
@@ -362,8 +369,9 @@ function llenarFormulario(){
     var f = new Date(hoy.getTime() + i * 86400000);
     if (f.getDay() === 0) continue; /* domingo cerrado */
     var valor = f.getFullYear() + "-" + (f.getMonth()+1) + "-" + f.getDate();
+    var cerradoNavidad = esDiaCerradoNavidad(isoFecha(f));
     var etiqueta = fechaBonita(f) + (i === 0 ? " (hoy)" : i === 1 ? " (mañana)" : "");
-    opcionesDia += '<option value="' + valor + '">' + etiqueta + "</option>";
+    opcionesDia += '<option value="' + valor + '"' + (cerradoNavidad ? " disabled" : "") + ">" + etiqueta + (cerradoNavidad ? " — 🎄 cerrado por Navidad" : "") + "</option>";
   }
   $("cita-dia").innerHTML = opcionesDia;
 
@@ -379,6 +387,10 @@ function enviarCita(ev){
   var servicio = SERVICIOS.filter(function(s){ return s.id === $("cita-servicio").value; })[0];
   var partes = $("cita-dia").value.split("-");
   var fecha = new Date(+partes[0], +partes[1] - 1, +partes[2]);
+  if (esDiaCerradoNavidad(isoFecha(fecha))){
+    $("cita-error").textContent = "🎄 Ese día permaneceremos cerrados por Navidad. Elige otro día, por favor.";
+    return;
+  }
   var hora = +$("cita-hora").value;
   var dueno = $("cita-dueno").value.trim();
   var telefono = $("cita-telefono").value.trim();
@@ -416,6 +428,7 @@ function moverDeslizador(){
   $("galeria-despues").style.clipPath = "inset(0 0 0 " + v + "%)";
 }
 
+pintarAvisoNavidad();
 pintarServicios();
 llenarFormulario();
 $("form-cita").addEventListener("submit", enviarCita);

@@ -195,6 +195,15 @@
       <p>Agenda desde la app y suma puntos para canjear por baños gratis y descuentos.</p>
       <button class="btn secundario" onclick="irA('perrito')">Ver mis puntos</button>
     </div>
+
+    <div class="tarjeta" id="siguenos">
+      <h2>Síguenos 🐾</h2>
+      <p>Mira fotos y videos de perritos consentidos, promos y avisos. Toca tu red favorita:</p>
+      <a class="btn whatsapp" href="https://wa.me/528331093572?text=Hola%20ConsentiDogs%2C%20quiero%20informaci%C3%B3n%20para%20mi%20perrito%20%F0%9F%90%B6" target="_blank" rel="noopener">💬 WhatsApp · 833 109 3572</a>
+      <a class="btn secundario" href="https://www.instagram.com/consentidogs_tampico/" target="_blank" rel="noopener">📷 Instagram · @consentidogs_tampico</a>
+      <a class="btn secundario" href="https://www.facebook.com/profile.php?id=100089915167939" target="_blank" rel="noopener">👍 Facebook · ConsentiDogs Tampico</a>
+      <a class="btn secundario" href="https://www.tiktok.com/@consentidogs_tampico" target="_blank" rel="noopener">🎵 TikTok · @consentidogs_tampico</a>
+    </div>
   </section>
 
   <!-- ============ SERVICIOS ============ -->
@@ -1550,8 +1559,8 @@ document.addEventListener("DOMContentLoaded", function(){
 });
 
 /* ---------- aviso de actualización (solo app Android instalada) ---------- */
-var VERSION_APP = 4; /* versionCode de esta versión; subir junto con build.gradle y docs/version.json */
-var VERSION_NOMBRE = "1.3";
+var VERSION_APP = 5; /* versionCode de esta versión; subir junto con build.gradle y docs/version.json */
+var VERSION_NOMBRE = "1.4";
 var avisoVersionNueva = 0;
 function cerrarAvisoActualizacion(){
   guardar("avisoActualizacionCerrado", avisoVersionNueva);

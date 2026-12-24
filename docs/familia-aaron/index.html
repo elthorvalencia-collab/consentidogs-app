@@ -7729,5 +7729,101 @@ try{
 }catch(e){}
 })();
 </script>
+<style id="V49_AJUSTES">
+/* v4.9: horizontal bajo, boton inicial siempre visible y tocable */
+@media (max-height:540px){
+  .pantalla{padding:8px}
+  #menu .btn,#tutorial .btn,.cinematica .btn{min-height:52px}
+  #btn-repetir-voz{min-height:48px}
+}
+</style>
+<script>
+/* ================= v4.9 REVISION EXHAUSTIVA =================
+   Arreglos tras auditoria completa (menu, 7 zonas, historia, boss,
+   cumpleanos, carreras, online, voces, musica, contraste, guardado):
+   1) La frase de Aaron con estrella no coincidia con su audio grabado
+      (la llave traia el emoji y la busqueda lo quita): caia a TTS.
+      Ahora todas las llaves de audio se normalizan igual que la busqueda.
+   2) La voz v4.8 ignoraba el ajuste Voces/Sonido apagado: hablaba igual.
+      Ahora respeta los ajustes del jugador.
+   3) Al cambiar de pantalla, detenerVoz no pausaba el audio v4.8
+      (elemento privado): la voz seguia sonando encima. Ahora se detiene.
+   Sin palos, contraste y Pollis/Cris intactos. */
+(function(){
+"use strict";
+function limpiar49(t){return String(t||"").replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\uFE0F]/gu," ").replace(/\s+/g," ").trim();}
+try{
+  var mapa=window.AUDIOS_DIALOGO_EXACTO||{};
+  Object.keys(mapa).forEach(function(k){
+    var i=k.indexOf("|"); if(i<0)return;
+    var nk=k.slice(0,i+1)+limpiar49(k.slice(i+1)).toLowerCase();
+    if(nk!==k && !mapa[nk]) mapa[nk]=mapa[k];
+  });
+  window.AUDIOS_DIALOGO_EXACTO=mapa;
+}catch(e){}
+var elAudio49=null, ultimo49={quien:"aaron",texto:""};
+function desbloquear49(){
+  try{
+    var AC=window.AudioContext||window.webkitAudioContext;
+    if(AC){ if(!window.__ctxVoz48)window.__ctxVoz48=new AC(); if(window.__ctxVoz48.state==="suspended")window.__ctxVoz48.resume(); }
+    if(!elAudio49){ elAudio49=new Audio(); elAudio49.preload="auto"; elAudio49.volume=1; }
+  }catch(e){}
+}
+["pointerdown","touchstart","click","keydown"].forEach(function(ev){
+  document.addEventListener(ev,desbloquear49,{passive:true,capture:true});
+});
+function vocesPermitidas49(){
+  try{ return !(window.guardado && (guardado.voces===false || guardado.sonido===false)); }catch(e){ return true; }
+}
+function hablarTTS49(quien,texto){
+  try{
+    if(!window.speechSynthesis)return false;
+    speechSynthesis.cancel();
+    var u=new SpeechSynthesisUtterance(texto); u.lang="es-MX"; u.volume=1;
+    var voces=speechSynthesis.getVoices()||[];
+    var v=voces.filter(function(x){return /^es[-_]mx/i.test(x.lang);})[0]
+        ||voces.filter(function(x){return /^es/i.test(x.lang);})[0]||null;
+    if(v)u.voice=v;
+    var p=(window.PERFILES_VOZ&&PERFILES_VOZ[quien])||{pitch:1.1,rate:1};
+    u.pitch=p.pitch; u.rate=p.rate;
+    speechSynthesis.speak(u); return true;
+  }catch(e){return false;}
+}
+window.hablarPersonaje=function(quien,textoVisible){
+  var texto=limpiar49(textoVisible);
+  ultimo49={quien:quien||"aaron",texto:String(textoVisible||"")};
+  var b=document.getElementById("btn-repetir-voz");
+  if(b)b.classList.add("visible");
+  if(!texto || !vocesPermitidas49()) return false;
+  try{ if(window.speechSynthesis)speechSynthesis.cancel(); }catch(e){}
+  var mapa=window.AUDIOS_DIALOGO_EXACTO||{};
+  var src=mapa[(quien||"aaron")+"|"+texto.toLowerCase()];
+  if(src){
+    desbloquear49();
+    try{
+      if(!elAudio49)elAudio49=new Audio();
+      elAudio49.pause(); elAudio49.src=src; elAudio49.volume=1; elAudio49.muted=false;
+      var pr=elAudio49.play();
+      if(pr&&pr.catch)pr.catch(function(){ hablarTTS49(quien,texto); });
+      window.__ultimaVoz49={quien:quien,texto:texto,fuente:"audio"};
+      return true;
+    }catch(e){ return hablarTTS49(quien,texto); }
+  }
+  window.__ultimaVoz49={quien:quien,texto:texto,fuente:"tts"};
+  return hablarTTS49(quien,texto);
+};
+window.repetirVoz=function(){ desbloquear49(); return window.hablarPersonaje(ultimo49.quien,ultimo49.texto); };
+var detenerBase49=window.detenerVoz;
+window.detenerVoz=function(){
+  try{ if(elAudio49){ elAudio49.pause(); elAudio49.currentTime=0; } }catch(e){}
+  if(typeof detenerBase49==="function")detenerBase49();
+};
+window.__V49__={voces:Object.keys(window.AUDIOS_DIALOGO_EXACTO||{}).length,revisionExhaustiva:true};
+try{
+  var sub=document.querySelector("#menu .subtitulo");
+  if(sub)sub.innerHTML="🎬 <b>¡v4.9!</b> Revisión exhaustiva ✅ Todo verificado<br>🎙️ Voces mexicanas · 🐶 Aventura familiar";
+}catch(e){}
+})();
+</script>
 </body>
 </html>

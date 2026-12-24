@@ -6459,7 +6459,7 @@ dibujarAaron=function(gy,s,t){
 /* ---- menú v4.0 ---- */
 try{
   var sub=document.querySelector("#menu .subtitulo");
-  if(sub) sub.innerHTML="🎬 <b>¡v4.0 ÉPICA!</b> Personajes con vida · Lugares realistas 🌇<br>🐶 Aventura familiar para todas las edades 🎪";
+  if(sub) sub.innerHTML="🎬 <b>¡v4.1!</b> Personajes con vida · Lugares realistas 🌇<br>🐶 Aventura familiar para todas las edades 🎪";
 }catch(e){}
 window.__V4_EPICA__={capas:3,fondosNuevos:["parque","casa"],ambiente:true,reacciones:true};
 })();
@@ -6471,5 +6471,392 @@ window.__V4_EPICA__={capas:3,fondosNuevos:["parque","casa"],ambiente:true,reacci
 #menu{background:radial-gradient(130% 95% at 50% 0%,#fff3d6 0%,#ffd6ec 34%,#f472b6 64%,#5b21b6 100%)}
 @media (prefers-reduced-motion:reduce){.familia-cine img{animation:none}}
 </style>
+<script src="img-28.js"></script><script>
+/* ================= v4.1: logo nuevo, caminata real, fondos únicos por tramo,
+   música original libre de derechos y misiones online familiares ================= */
+(function(){
+"use strict";
+/* ---------- LOGO NUEVO ---------- */
+var LOGO_APP=window.__AARON_IMG[68];
+try{
+  document.querySelectorAll('link[rel="icon"],link[rel="apple-touch-icon"]').forEach(function(l){ l.href=LOGO_APP; });
+  var izq=document.querySelector("#menu .menu-izq");
+  if(izq && !document.getElementById("logo-app-menu")){
+    var im=document.createElement("img"); im.id="logo-app-menu"; im.src=LOGO_APP;
+    im.alt="Logo de Aaron el Travieso"; im.className="logo-app-menu";
+    izq.insertBefore(im, izq.firstChild);
+  }
+  var sub=document.querySelector("#menu .subtitulo");
+  if(sub) sub.innerHTML="🎬 <b>¡v4.1!</b> Logo nuevo · Aaron camina como persona real 👣<br>🎵 Música original · 🌐 Misiones online en familia 🐶";
+}catch(e){}
+
+/* ---------- CAMINATA REAL: 8 cuadros, pies alternando ---------- */
+var PASOS=[window.__AARON_IMG[69],window.__AARON_IMG[70],window.__AARON_IMG[71],window.__AARON_IMG[72],window.__AARON_IMG[73],window.__AARON_IMG[74],window.__AARON_IMG[75],window.__AARON_IMG[76]];
+PASOS.forEach(function(src,i){
+  SPRITES["paso"+(i+1)]=src;
+  var im=new Image(); im.src=src; imgSprites["paso"+(i+1)]=im;
+});
+try{ var mr=document.getElementById("aaron-menu-run"); if(mr) mr.src=PASOS[1];
+     var ga=document.getElementById("gira-aaron"); if(ga) ga.src=PASOS[1]; }catch(e){}
+var distPaso=0, cuadroPaso=-1, ultimoX=null, pieIzq=false;
+var actualizarBaseV41=actualizar;
+actualizar=function(dt){
+  actualizarBaseV41(dt);
+  if(estado!=="jugando" || nivelIdx===5){ ultimoX=jugador.x; return; }
+  var dx=(ultimoX===null)?0:Math.abs(jugador.x-ultimoX); ultimoX=jugador.x;
+  if(jugador.corriendo && jugador.enSuelo && !jugador.escondido && jugador.celebrando<=0){
+    /* zancada según velocidad real: a más velocidad, paso más largo (sin deslizarse) */
+    var vel=Math.abs(jugador.vx)/Math.max(.5,escala());
+    var zancada=(34+Math.min(34,vel*.075))*escala();
+    distPaso+=dx;
+    var cuadro=Math.floor(distPaso/zancada)%8;
+    jugador.cuadroCamina=cuadro;
+    jugador.cicloCamina=distPaso/zancada;
+    var nuevo="paso"+(cuadro+1);
+    if(nuevo!==jugador.estadoSprite){
+      jugador.spriteAnterior=jugador.estadoSprite; jugador.estadoSprite=nuevo; jugador.spriteFade=0;
+    }
+    if(cuadro!==cuadroPaso){
+      cuadroPaso=cuadro;
+      if(cuadro===0||cuadro===4){ /* contacto de cada pie: sonido + polvo en el pie de apoyo */
+        pieIzq=!pieIzq; sPaso();
+        var fx=jugador.x+jugador.dir*(pieIzq?30:18)*escala();
+        for(var i=0;i<2;i++) particulas.push({x:fx,y:jugador.y+3,tipo:"polvo",vida:.45,
+          vx:-jugador.vx*.18+(Math.random()-.5)*50,vy:20+Math.random()*16});
+      }
+    }
+  }else{ cuadroPaso=-1; }
+};
+/* balanceo de cuerpo/brazos al caminar (la ropa y el cuerpo acompañan el paso) */
+var dibujarAaronBaseV41=dibujarAaron;
+dibujarAaron=function(gy,s,t){
+  if(jugador.corriendo&&jugador.enSuelo&&estado==="jugando"){
+    var fase=jugador.cicloCamina*Math.PI;
+    var ox=jugador.x;
+    jugador.x=ox+Math.sin(fase*2)*2.2*s; /* balanceo lateral de cadera */
+    dibujarAaronBaseV41(gy,s,t);
+    jugador.x=ox;
+    /* sombra del pie de apoyo alternando */
+    var apoyo=Math.sin(fase)>=0?1:-1;
+    ctx.save(); ctx.fillStyle="rgba(60,20,50,.30)";
+    ctx.beginPath(); ctx.ellipse(ox-camara+jugador.dir*apoyo*30*s,gy+11*s,30*s,7*s,0,0,7); ctx.fill();
+    ctx.restore();
+  }else dibujarAaronBaseV41(gy,s,t);
+};
+
+/* ---------- FONDOS ÚNICOS: taller nuevo + diseño por tramo ---------- */
+FONDOS.taller=window.__AARON_IMG[77];
+(function(){ var im=new Image(); im.src=FONDOS.taller; imgFondos.taller=im; })();
+/* Cada zona: 3 tramos (inicio/centro/secreto) con decoración, luz y letrero propios.
+   Nada se repite igual: los adornos viven en posiciones del mundo, no en mosaico. */
+var TRAMOS={
+ salon:[["🪧","Entrada Consentidogs","🛁","🧴","🐾","rgba(255,190,215,.10)"],["🫧","Zona de burbujas","🎀","🪮","🧸","rgba(170,220,255,.10)"],["✨","Rincón secreto","💖","⭐","🐶","rgba(190,160,255,.14)"]],
+ casa:[["🏠","La casa de Aaron","🛋️","🪴","🧸","rgba(255,214,150,.10)"],["🍪","Cocina de la abuela","🥛","🍎","🪑","rgba(255,190,140,.10)"],["🌙","Cuarto de secretos","⭐","📚","🧦","rgba(150,150,255,.13)"]],
+ parque:[["🌳","Calle del barrio","🏠","🚲","🌼","rgba(255,205,140,.10)"],["⛲","Centro del parque","🦋","🌸","🪁","rgba(170,235,200,.10)"],["🌅","Mirador secreto","🕊️","🌻","✨","rgba(255,170,120,.14)"]],
+ taller:[["👟","Taller de colores","🎨","🖌️","🧵","rgba(255,205,160,.10)"],["🌈","Mesa arcoíris","👠","🥿","🥾","rgba(200,170,255,.10)"],["💎","Zapato arcoíris","✨","⭐","👑","rgba(255,225,150,.15)"]],
+ fiesta:[["🎉","La fiesta","🎈","🎊","🍰","rgba(255,215,150,.10)"],["👑","Arena del Gran Jefe","🌮","💧","🫧","rgba(255,180,120,.12)"],["🏆","Rincón campeón","⭐","💖","🎁","rgba(255,230,160,.15)"]],
+ alberca:[["🏊","La alberca","🛟","🦆","☀️","rgba(170,230,255,.10)"],["🛝","Tobogán travieso","💦","🎯","🍦","rgba(150,220,255,.10)"],["🦆","Pato dorado secreto","✨","🌴","⭐","rgba(255,230,170,.14)"]],
+ cumpleanos:[["🎂","Cumpleaños de Aaron","🎈","🪅","🍬","rgba(255,200,225,.10)"],["🎁","Mesa de regalos","🧁","🍭","🎀","rgba(255,215,180,.10)"],["👑","Trono del cumpleañero","⭐","💖","🎉","rgba(255,235,170,.15)"]]
+};
+var fondoBaseV41=dibujarFondo;
+dibujarFondo=function(t){
+  fondoBaseV41(t);
+  if(!nivel) return;
+  var tema=nivel.def.tema, def=TRAMOS[tema]; if(!def) return;
+  var gy=sueloY(), s=escala();
+  var anchoTramo=Math.max(600,MUNDO/3);
+  for(var tr=0;tr<3;tr++){
+    var x0=tr*anchoTramo, x1=x0+anchoTramo;
+    if(x1-camara<0||x0-camara>W) continue;
+    var d=def[tr];
+    /* luz propia del tramo */
+    ctx.fillStyle=d[5];
+    ctx.fillRect(Math.max(0,x0-camara),0,Math.min(W,x1-camara)-Math.max(0,x0-camara),gy);
+    /* arco/letrero de entrada al tramo */
+    var ax=x0+120-camara;
+    if(ax>-260&&ax<W+260){
+      ctx.save();
+      ctx.fillStyle="rgba(255,255,255,.94)"; rr(ax-118*s,H*.13,236*s,52*s,26*s); ctx.fill();
+      ctx.strokeStyle="#f472b6"; ctx.lineWidth=4*s; rr(ax-118*s,H*.13,236*s,52*s,26*s); ctx.stroke();
+      ctx.fillStyle="#9d174d"; ctx.font="900 "+(21*s)+"px system-ui"; ctx.textAlign="center";
+      ctx.fillText(d[0]+" "+d[1],ax,H*.13+34*s);
+      ctx.restore();
+      emoji(d[2],ax-132*s,gy-70*s+Math.sin(t*2+tr)*4,64*s,Math.sin(t*2+tr)*.06);
+    }
+    /* adornos únicos repartidos por el tramo (posiciones fijas del mundo) */
+    for(var i=0;i<4;i++){
+      var wx=x0+anchoTramo*(.22+i*.21)+((tr*137+i*89)%120);
+      var px=wx-camara; if(px<-120||px>W+120) continue;
+      var e=d[2+(i%3)];
+      if(i%2===0){ sombra(px,gy+8,44*s); emoji(e,px,gy-52*s+Math.sin(t*2.4+i+tr)*4,72*s,Math.sin(t*2+i)*.05); }
+      else emoji(e,px,H*(.24+((i+tr)%3)*.07)+Math.sin(t*1.8+i*2)*6,52*s,Math.sin(t*2.2+i)*.1);
+    }
+    /* banderines solo en el tramo central de cada zona: diseño distinto */
+    if(tr===1){
+      var cols=["#f472b6","#fbbf24","#4ade80","#38bdf8","#a78bfa"];
+      for(var b=0;b<9;b++){
+        var bx=x0+anchoTramo*(.08+b*.105)-camara; if(bx<-60||bx>W+60) continue;
+        var by=H*.07+Math.sin(b*.9)*14*s;
+        ctx.fillStyle=cols[(b+tr)%5]; ctx.beginPath();
+        ctx.moveTo(bx-16*s,by); ctx.lineTo(bx+16*s,by); ctx.lineTo(bx,by+34*s+Math.sin(t*3+b)*3); ctx.closePath(); ctx.fill();
+      }
+    }
+    /* destellos del rincón secreto */
+    if(tr===2){
+      for(var k=0;k<5;k++){
+        var sx=x0+anchoTramo*(.15+k*.18)-camara; if(sx<-40||sx>W+40) continue;
+        ctx.save(); ctx.globalAlpha=.55+.4*Math.sin(t*4+k*1.7);
+        emoji("✨",sx,H*(.3+((k*29)%40)/100)+Math.sin(t*3+k)*6,34*s); ctx.restore();
+      }
+    }
+  }
+};
+
+/* ---------- MÚSICA ORIGINAL libre de derechos (WebAudio) ----------
+   Temas compuestos para este juego: melodía + bajo + arpegio por zona,
+   variación cada 2 vueltas y capas según la acción. Sin canciones con copyright. */
+var TEMAS_MUSICA={
+ menu:      {tempo:112,raiz:261.63,onda:"triangle",mel:[0,4,7,12,7,4,2,4,0,4,7,9,7,4,2,0],bajo:[0,7,9,7],nombre:"Tema del menú"},
+ salon:     {tempo:124,raiz:293.66,onda:"triangle",mel:[0,4,7,4,9,7,4,2,0,4,7,12,9,7,4,2],bajo:[0,7,5,7],nombre:"Baño de burbujas"},
+ casa:      {tempo:96, raiz:246.94,onda:"sine",    mel:[0,2,4,7,4,2,0,-3,0,2,4,2,0,2,-3,0],bajo:[0,5,7,5],nombre:"Casa cálida"},
+ parque:    {tempo:132,raiz:329.63,onda:"triangle",mel:[0,7,4,7,12,7,9,7,0,7,4,7,9,12,9,7],bajo:[0,7,9,11],nombre:"Calle y parque"},
+ taller:    {tempo:118,raiz:277.18,onda:"square",  mel:[0,3,7,10,7,3,5,7,0,3,7,12,10,7,5,3],bajo:[0,10,7,10],nombre:"Taller de colores"},
+ fiesta:    {tempo:140,raiz:196.00,onda:"sawtooth",mel:[0,0,3,0,7,5,3,0,0,0,3,5,7,10,7,5],bajo:[0,0,10,7],nombre:"Gran Jefe Tío Héctor"},
+ alberca:   {tempo:108,raiz:349.23,onda:"sine",    mel:[0,4,9,7,4,9,12,9,7,4,2,4,0,4,7,4],bajo:[0,9,7,9],nombre:"Splash de la alberca"},
+ cumpleanos:{tempo:126,raiz:261.63,onda:"triangle",mel:[0,0,2,0,5,4,0,0,2,0,7,5,0,0,12,9],bajo:[0,7,5,7],nombre:"Cumpleaños de Aaron"},
+ noche:     {tempo:84, raiz:220.00,onda:"sine",    mel:[0,3,7,3,10,7,3,2,0,3,7,10,7,3,2,0],bajo:[0,3,10,7],nombre:"Noche de secretos"}
+};
+var pasoMusica=0, vueltaMusica=0;
+function temaMusicaActual(){
+  if(estado==="menu"||!nivel) return TEMAS_MUSICA.menu;
+  if(typeof esBossActivo==="function"&&esBossActivo()) return TEMAS_MUSICA.fiesta;
+  if(typeof esNoche==="function"&&esNoche()&&nivel.def.tema!=="alberca") return TEMAS_MUSICA.noche;
+  return TEMAS_MUSICA[nivel.def.tema]||TEMAS_MUSICA.menu;
+}
+function notaHz(raiz,semi){ return raiz*Math.pow(2,semi/12); }
+musicaLoop=function(){
+  detenerMusica();
+  if(!guardado.musica||!guardado.sonido) return;
+  function paso(){
+    if(!guardado.musica||!guardado.sonido) return;
+    var tema=temaMusicaActual();
+    var enJuego=(estado==="jugando"||estado==="cinematica"||estado==="menu");
+    if(enJuego){
+      var i=pasoMusica%16;
+      var variacion=(vueltaMusica%2===1)?2:0; /* variación: segunda vuelta sube un tono */
+      var semi=tema.mel[i];
+      var accion=(estado==="jugando"&&jugador.corriendo)||jugador.celebrando>0;
+      if(semi!==null&&semi!==undefined)
+        tono(notaHz(tema.raiz,semi+variacion),.30,tema.onda,estado==="menu"?.045:.055);
+      if(i%4===0) tono(notaHz(tema.raiz/2,tema.bajo[(i/4)%4]),.55,"sine",.075);
+      if(i%8===4) tono(notaHz(tema.raiz,tema.bajo[((i/4)|0)%4]+7),.4,"triangle",.035);
+      /* capa de acción: arpegio brillante cuando Aaron corre o celebra */
+      if(accion&&i%2===0) tono(notaHz(tema.raiz,semi+12+variacion),.16,"triangle",.028,.02);
+      if(jugador.celebrando>0&&i%4===2) tono(notaHz(tema.raiz,19),.2,"triangle",.04);
+      /* percusión suave propia (sin samples) */
+      if(estado==="jugando"&&i%4===2) tono(180,.05,"triangle",.018);
+      pasoMusica++;
+      if(pasoMusica%16===0) vueltaMusica++;
+    }
+    var ms=60000/tema.tempo/2; /* corcheas */
+    if(estado==="jugando"&&jugador.corriendo) ms*=.92;
+    musicaTimer=setTimeout(paso,ms);
+  }
+  paso();
+};
+/* música del menú desde el primer toque (los navegadores piden gesto) */
+document.addEventListener("pointerdown",function(){
+  if(estado==="menu"&&guardado.musica&&guardado.sonido&&!musicaTimer) musicaLoop();
+},{passive:true});
+/* nota en créditos */
+try{
+  var cred=document.querySelector("#creditos .tarjeta p");
+  if(cred&&cred.innerHTML.indexOf("libre de derechos")<0)
+    cred.innerHTML+="<br>🎵 <b>Música original libre de derechos © Héctor Valencia</b> — temas propios por zona, compuestos para este juego.";
+}catch(e){}
+
+/* ---------- MISIONES ONLINE familiares ---------- */
+guardado.online=guardado.online||{coop:{},diaria:{},pendientes:[]};
+if(!Array.isArray(guardado.online.pendientes)) guardado.online.pendientes=[];
+function codigoCoop(){ var t=torneoActual(); return "COOP-"+t.ano+"-"+(t.semana<10?"0":"")+t.semana; }
+function codigoDiaria(){ return "DIA-"+new Date().toISOString().slice(0,10); }
+var META_COOP=2000;
+function postOnline(codigo,tipo,resultado){
+  var fila={codigo:codigo,sala:salaTorneo(),apodo:apodoActual(),tipo:tipo,resultado:Math.round(resultado)};
+  if(!navigator.onLine||!servidorListo()){
+    guardado.online.pendientes.push(fila); guardar(); return Promise.resolve(false);
+  }
+  return servidorFetch("retos",{method:"POST",body:JSON.stringify(fila)})
+    .then(function(r){ if(!r.ok) throw new Error(r.status); return true; })
+    .catch(function(){ guardado.online.pendientes.push(fila); guardar(); return false; });
+}
+function reintentarPendientes(){
+  if(!guardado.online.pendientes.length||!navigator.onLine) return Promise.resolve(0);
+  var pend=guardado.online.pendientes.slice(); guardado.online.pendientes=[]; guardar();
+  var ok=0;
+  return pend.reduce(function(p,fila){
+    return p.then(function(){
+      return servidorFetch("retos",{method:"POST",body:JSON.stringify(fila)})
+        .then(function(r){ if(r.ok) ok++; else guardado.online.pendientes.push(fila); })
+        .catch(function(){ guardado.online.pendientes.push(fila); });
+    });
+  },Promise.resolve()).then(function(){ guardar(); return ok; });
+}
+window.addEventListener("online",function(){ reintentarPendientes().then(function(n){
+  if(n) aviso("🌐 ¡Internet de vuelta! Se subieron "+n+" aportes de la familia 💖",2600);
+});});
+function consultarOnline(codigo){
+  return servidorFetch("retos?select=apodo,resultado,creado&codigo=eq."+encodeURIComponent(codigo)+
+      "&sala=eq."+encodeURIComponent(salaTorneo())+"&order=resultado.desc&limit=200")
+    .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); });
+}
+function resumenCoop(filas){
+  var porJugador={}, total=0;
+  (filas||[]).forEach(function(f){ porJugador[f.apodo]=(porJugador[f.apodo]||0)+(f.resultado||0); total+=(f.resultado||0); });
+  var lista=Object.keys(porJugador).map(function(k){return {apodo:k,resultado:porJugador[k]};})
+    .sort(function(a,b){return b.resultado-a.resultado;});
+  return {total:total,lista:lista,lider:lista[0]||null};
+}
+function esc(txt){ return String(txt||"").replace(/[<>&"]/g,""); }
+/* pantalla online */
+if(!document.getElementById("online")){
+  var sec=document.createElement("section"); sec.className="pantalla"; sec.id="online";
+  sec.innerHTML='<div class="tarjeta" style="max-width:min(96vw,640px)">'+
+    '<h2>🌐 Misiones online en familia</h2>'+
+    '<p id="online-estado" class="estado-servidor"></p>'+
+    '<div class="cap-card" id="online-coop"></div>'+
+    '<div class="cap-card" id="online-diaria"></div>'+
+    '<div class="cap-card" id="online-lideres"></div>'+
+    '<div class="fila"><button class="btn dorado" onclick="abrirTorneo()">🏆 TORNEO</button>'+
+    '<button class="btn azul" onclick="abrirRetos()">👨‍👩‍👧 RETOS</button>'+
+    '<button class="btn rosa" onclick="abrirClasificaciones()">🏆 TABLA</button></div>'+
+    '<p style="font-size:14px">Solo se comparte tu apodo y tus puntos en tu sala familiar. Sin internet, todo se guarda en tu celular y se sube solo cuando vuelva la conexión. 💖</p>'+
+    '<button class="btn rosa" onclick="regresar()">◀ VOLVER</button></div>';
+  document.body.appendChild(sec);
+  if(PANTALLAS.indexOf("online")<0) PANTALLAS.push("online");
+}
+window.abrirOnline=function(){
+  mostrar("online"); pintarOnline();
+};
+function pintarOnline(){
+  var est=document.getElementById("online-estado");
+  var coopEl=document.getElementById("online-coop"), diaEl=document.getElementById("online-diaria"),
+      lidEl=document.getElementById("online-lideres");
+  var rd=retoDiario();
+  var localCoop=guardado.online.coop[codigoCoop()]||0;
+  var localDia=guardado.online.diaria[codigoDiaria()]||0;
+  function pintar(coop,dia,torneoFilas,enLinea){
+    est.textContent=enLinea
+      ? "🌐 En línea · sala "+salaTorneo()+" · compites como "+apodoActual()
+      : "📱 Modo local: sin internet por ahora. Tus aportes se guardan y se suben solos. 💖";
+    var pct=Math.min(100,Math.round(coop.total/META_COOP*100));
+    coopEl.innerHTML="<h3>🤝 Misión cooperativa de la semana</h3>"+
+      "<p>Entre toda la familia junten <b>⭐ "+META_COOP+"</b> puntos completando misiones. ¡Cada misión suma!</p>"+
+      "<p class='obj'>⭐ Llevan <b>"+coop.total+" / "+META_COOP+"</b> ("+pct+"%)"+
+      (coop.lider?"<br>👑 Mayor aporte: <b>"+esc(coop.lider.apodo)+"</b> con ⭐ "+coop.lider.resultado:"")+
+      (coop.lista.length?"<br>"+coop.lista.slice(0,5).map(function(f,i){
+        return (i===0?"🥇":i===1?"🥈":i===2?"🥉":"•")+" "+esc(f.apodo)+": ⭐ "+f.resultado;}).join("<br>"):"")+"</p>"+
+      '<div style="background:#fde7f3;border-radius:999px;height:18px;overflow:hidden"><div style="height:100%;width:'+pct+'%;background:linear-gradient(90deg,#f472b6,#fbbf24)"></div></div>';
+    var mejoresDia=mejoresPorJugador(dia);
+    diaEl.innerHTML="<h3>🎡 Misión diaria online</h3>"+
+      "<p>"+rd.e+" "+rd.txt+" · progreso: <b>"+Math.min(guardado.diaria.progreso,rd.meta)+"/"+rd.meta+"</b>"+
+      (guardado.diaria.hecha?" ✔️ ¡Cumplida hoy!":"")+"</p>"+
+      "<p class='obj'>"+(mejoresDia.length
+        ? "👑 Va ganando hoy: <b>"+esc(mejoresDia[0].apodo)+"</b> con ⭐ "+mejoresDia[0].resultado+"<br>"+
+          mejoresDia.slice(0,5).map(function(f,i){
+            return (i===0?"🥇":i===1?"🥈":i===2?"🥉":"•")+" "+esc(f.apodo)+": ⭐ "+f.resultado;}).join("<br>")
+        : "Todavía nadie suma hoy. ¡Completa el reto del día y sé el primero! 🎯")+"</p>";
+    var liderTorneo=(torneoFilas&&torneoFilas[0])||null;
+    lidEl.innerHTML="<h3>👑 ¿Quién va ganando?</h3><p class='obj'>"+
+      "🏆 Torneo semanal: "+(liderTorneo?"<b>"+esc(liderTorneo.apodo)+"</b> con ⭐ "+liderTorneo.resultado:"sin marcas todavía")+"<br>"+
+      "🤝 Cooperativa: "+(coop.lider?"<b>"+esc(coop.lider.apodo)+"</b> es el mayor aporte":"sin aportes todavía")+"<br>"+
+      "🎡 Hoy: "+(mejoresDia[0]?"<b>"+esc(mejoresDia[0].apodo)+"</b> va ganando":"sin marcas hoy")+"</p>";
+    var menuLinea=document.getElementById("online-menu");
+    if(menuLinea) menuLinea.textContent="🌐 Cooperativa familiar: ⭐ "+coop.total+"/"+META_COOP+
+      (coop.lider?" · 👑 "+coop.lider.apodo+" va ganando":"")+(enLinea?"":" · 📱 modo local");
+  }
+  var coopLocal=resumenCoop(localCoop?[{apodo:apodoActual(),resultado:localCoop}]:[]);
+  var diaLocal=localDia?[{apodo:apodoActual(),resultado:localDia}]:[];
+  pintar(coopLocal,diaLocal,filasTorneoLocal(torneoActual().codigo),false);
+  if(!navigator.onLine||!servidorListo()) return;
+  reintentarPendientes().then(function(){
+    return Promise.all([
+      consultarOnline(codigoCoop()).catch(function(){return null;}),
+      consultarOnline(codigoDiaria()).catch(function(){return null;}),
+      consultarTorneo(torneoActual().codigo,salaTorneo()).catch(function(){return null;})
+    ]);
+  }).then(function(res){
+    if(res[0]===null&&res[1]===null) return; /* sigue modo local */
+    var coop=resumenCoop(res[0]||[]);
+    if(localCoop&&coop.total<localCoop) coop=resumenCoop((res[0]||[]).concat([{apodo:apodoActual(),resultado:localCoop}]));
+    pintar(coop,res[1]||diaLocal,res[2]||[],true);
+  }).catch(function(){});
+}
+/* botón + línea en el menú */
+try{
+  var menuDer=document.querySelector(".menu-der");
+  if(menuDer&&!document.getElementById("btn-online")){
+    var fila=document.createElement("div"); fila.className="fila";
+    fila.innerHTML='<button class="btn azul" id="btn-online" onclick="abrirOnline()">🌐 MISIONES ONLINE</button>';
+    menuDer.appendChild(fila);
+    var linea=document.createElement("div"); linea.className="subtitulo"; linea.id="online-menu";
+    linea.textContent="🌐 Misión cooperativa familiar: junta ⭐ con tu familia";
+    menuDer.appendChild(linea);
+  }
+}catch(e){}
+/* aportes automáticos: al completar misión/boss suma a la cooperativa y a la diaria */
+var historiaBaseV41=historiaYRecord;
+historiaYRecord=function(zona){
+  historiaBaseV41(zona);
+  try{
+    var aporte=Math.max(10,puntos);
+    guardado.online.coop[codigoCoop()]=(guardado.online.coop[codigoCoop()]||0)+aporte;
+    guardar();
+    postOnline(codigoCoop(),"coop-semanal",aporte).then(function(ok){
+      if(ok) consultarOnline(codigoCoop()).then(function(filas){
+        var r=resumenCoop(filas);
+        aviso("🤝 Cooperativa familiar: ⭐ "+r.total+"/"+META_COOP+
+          (r.lider?" · 👑 "+r.lider.apodo+" va ganando":""),3200);
+      }).catch(function(){});
+      else aviso("🤝 Aporte guardado en tu celular: se sube cuando haya internet 📱",2600);
+    });
+  }catch(e){}
+};
+var avanceBaseV41=avanceDiario;
+avanceDiario=function(id,n){
+  var antes=guardado.diaria?guardado.diaria.hecha:false;
+  avanceBaseV41(id,n);
+  try{
+    if(!antes&&guardado.diaria&&guardado.diaria.hecha){
+      var marca=100+Math.max(0,puntos);
+      guardado.online.diaria[codigoDiaria()]=Math.max(guardado.online.diaria[codigoDiaria()]||0,marca);
+      guardar();
+      postOnline(codigoDiaria(),"diaria-online",marca).then(function(ok){
+        if(ok) consultarOnline(codigoDiaria()).then(function(filas){
+          var mejores=mejoresPorJugador(filas);
+          if(mejores[0]) aviso("🎡 Hoy va ganando 👑 "+mejores[0].apodo+" con ⭐ "+mejores[0].resultado,3200);
+        }).catch(function(){});
+      });
+    }
+  }catch(e){}
+};
+window.__V41__={logo:true,pasos:8,fondosPorTramo:Object.keys(TRAMOS).length,
+  musica:Object.keys(TEMAS_MUSICA),online:["coop","diaria","torneo","retos"]};
+})();
+</script>
+<style id="V41">
+.logo-app-menu{width:clamp(54px,11vh,92px);height:auto;border-radius:22%;box-shadow:0 12px 26px rgba(80,10,60,.45);animation:saltitoCine .9s ease-in-out infinite;position:relative;z-index:2}
+@media (orientation:landscape) and (max-height:560px){
+  .logo-app-menu{width:clamp(36px,8.5vh,52px)}
+  #menu .marco-foto img{height:clamp(38px,13vh,64px)}
+  #menu .familia-cine img{height:clamp(30px,10.5vh,48px)}
+  #menu .familia-cine img.cine-aaron{height:clamp(38px,13vh,60px)}
+}
+#online{background:rgba(43,16,85,.88)}
+@media (prefers-reduced-motion:reduce){.logo-app-menu{animation:none}}
+</style>
+
+
+<footer style="text-align:center;padding:14px 10px 22px;font-size:12px;opacity:.75">© 2026 Héctor Valencia. Todos los derechos reservados.</footer>
 </body>
 </html>

@@ -465,10 +465,9 @@ body.letras-grandes .ctrl{min-width:84px;min-height:84px}
     <p>⭐ <b>Aaron Valencia</b>, el travieso más alegre ⭐<br>
     👩 Su mamá: <b>Sandra Valencia</b>, dueña de <b>CONSENTIDOGS</b> 🐶<br>
     🎮 Hecho con cariño por su <b>tío Héctor</b>, en Tampico Altamira, Tamaulipas 🇲🇽<br>
-    💖 La familia: <b>Kimberly</b> (asistente de Sandra en ConsentiDogs), <b>tío Geraldine</b> (estilista independiente ✂️, en su Estética Geraldine del parque),
-    <b>tía Inés</b> 🥐, <b>tío Pepe</b> (técnico instalador de cable 🔌), <b>Cano</b> (el tío foráneo que viene de vez en cuando 🧳),
+    💖 La familia: <b>Kimberly</b> (asistente de Sandra en ConsentiDogs), <b>tío Pepe</b> (técnico instalador de cable 🔌), <b>Cano</b> (el tío foráneo que viene de vez en cuando 🧳),
     <b>abuelos Yayo y Chela</b> 👴👵<br>
-    👑 Y el <b>Gran Jefe Tío Héctor</b>, boss final de la fiesta 🎉<br>🏊 En la alberca: Sandra y Kimberly en camastros, los abuelos bajo la sombrilla, la tía Inés con aguas frescas y el tío Héctor de guardavidas travieso 🛟</p>
+    👑 Y el <b>Gran Jefe Tío Héctor</b>, boss final de la fiesta 🎉<br>🏊 En la alberca: Sandra y Kimberly en camastros, los abuelos bajo la sombrilla, el tío Cano con aguas frescas y el tío Héctor de guardavidas travieso 🛟</p>
     <button class="btn rosa" onclick="regresar()">◀ VOLVER</button>
   </div>
 </section>
@@ -753,10 +752,6 @@ body.letras-grandes .ctrl{min-width:84px;min-height:84px}
 <script src="img-29.js"></script>
 <script src="img-30.js"></script>
 <script src="img-31.js"></script>
-<script src="img-32.js"></script>
-<script src="img-33.js"></script>
-<script src="img-34.js"></script>
-<script src="img-35.js"></script>
 <script>
 "use strict";
 /* ============================================================
@@ -790,7 +785,7 @@ Object.keys(SPRITES).forEach(function(k){ var im=new Image(); im.src=SPRITES[k];
 Object.keys(FONDOS).forEach(function(k){ var im=new Image(); im.src=FONDOS[k]; imgFondos[k]=im; });
 document.getElementById("aaron-menu-run").src = SPRITES.correr;
 document.getElementById("gira-aaron").src = SPRITES.correr;
-var FAMILIA_IMG = {kimberly:window.__AARON_IMG[24],ines:window.__AARON_IMG[25],geraldine:window.__AARON_IMG[26],hector:window.__AARON_IMG[27],yayo:window.__AARON_IMG[28],pepe:window.__AARON_IMG[29],cano:window.__AARON_IMG[30],chela:window.__AARON_IMG[31]};
+var FAMILIA_IMG = {kimberly:window.__AARON_IMG[24],hector:window.__AARON_IMG[25],yayo:window.__AARON_IMG[26],pepe:window.__AARON_IMG[27],cano:window.__AARON_IMG[28],chela:window.__AARON_IMG[29]};
 var imgFamilia = {}; Object.keys(FAMILIA_IMG).forEach(function(k){ var im=new Image(); im.src=FAMILIA_IMG[k]; imgFamilia[k]=im; });
 
 document.getElementById("cine-sandra").src = SPRITES.sandra;
@@ -1013,8 +1008,8 @@ var CINE_FINAL = [
  {q:"hector",t:"👑 ¡Uf! ¡Gracias, Aaron! Ya me siento mejor. ¡Eres el campeón de la familia! 🏆"},
  {q:"sandra",t:"👩 ¡Mi travieso hermoso! ¡Te amo! 💖"},
  {q:"kimberly",t:"💖 ¡Aaron salvó la fiesta! 🎉"},
- {q:"ines",t:"🥐 ¡Pan dulce para todos! ¡A celebrar!"},
- {q:"geraldine",t:"✂️ ¡Y yo peino a todos para la foto familiar! 📸"},
+ {q:"chela",t:"🥐 ¡Pan dulce para todos! ¡A celebrar!"},
+ {q:"kimberly",t:"✂️ ¡Y yo peino a todos para la foto familiar! 📸"},
  {q:"yayo",t:"👴 Este cuento se lo contaremos siempre, ¿verdad, Chela?"},
  {q:"chela",t:"👵 ¡Claro! ¡Abrazo de familia! 💖"},
  {q:"pepe",t:"🔌 ¡Y yo conecto la tele para ver la repetición de la fiesta! 📺"},
@@ -1048,8 +1043,8 @@ var LOGROS = [
  {id:"velocista",e:"⚡",nombre:"Misión rápida: 3 estrellas contra reloj"},
  {id:"travieso",e:"🔥",nombre:"Campeón en modo TRAVIESO"},
  {id:"kimberly",e:"🎀",nombre:"Conociste a Kimberly"},
- {id:"ines",e:"🥐",nombre:"Pan dulce de la tía Inés"},
- {id:"geraldine",e:"✂️",nombre:"Peinado con el tío Geraldine"},
+ {id:"panDulce",e:"🥐",nombre:"Pan dulce de la abuela Chela"},
+ {id:"peinados",e:"✂️",nombre:"Peinados con Kimberly"},
  {id:"abuelos",e:"👴👵",nombre:"Abrazo de los abuelos"},
  {id:"pepe",e:"🔌",nombre:"Ayudaste al tío Pepe"},
  {id:"cano",e:"🧳",nombre:"Llegó el tío Cano"},
@@ -1168,8 +1163,8 @@ var puntos = 0, corazones = 3, puntosTotales = 0;
 var FAMILIA_ZONA = [
  [{id:"kimberly",nombre:"💖 Kimberly",x:1880,extra:"🎀",pitch:1.35}],
  [{id:"pepe",nombre:"🔌 Tío Pepe",x:760,extra:"🪜🔌",pitch:.92},
-  {id:"ines",nombre:"🥐 Tía Inés",x:1650,extra:"🥐",pitch:1.15}],
- [{id:"geraldine",nombre:"✂️ Tío Geraldine",x:620,extra:"✂️💨",pitch:1.05},
+  {id:"chela",nombre:"👵 Abuela Chela",x:1650,extra:"🥐",pitch:1.1}],
+ [{id:"kimberly",nombre:"✂️ Kimberly",x:620,extra:"✂️💨",pitch:1.35},
   {id:"yayo",nombre:"👴 Abuelo Yayo",x:1760,extra:"📖",pitch:.8},
   {id:"chela",nombre:"👵 Abuela Chela",x:1990,extra:"💖",pitch:1.1}],
  [],
@@ -1179,7 +1174,7 @@ var FAMILIA_ZONA = [
   {id:"sandra",nombre:"💖 Mamá Sandra",x:400,extra:"🕶️",pitch:1.0,sinPaseo:true},
   {id:"kimberly",nombre:"💖 Kimberly",x:545,extra:"🧴",pitch:1.35,sinPaseo:true},
   {id:"hector",nombre:"🛟 Tío Héctor",x:2420,extra:"📣",pitch:.7,sinPaseo:true,yBase:185},
-  {id:"ines",nombre:"🥤 Tía Inés",x:2550,extra:"🥤",pitch:1.15,sinPaseo:true}]
+  {id:"cano",nombre:"🥤 Tío Cano",x:2550,extra:"🥤🧳",pitch:.85,sinPaseo:true}]
 ];
 function nuevoNivel(i){
   var def = NIVELES[i];
@@ -1624,7 +1619,7 @@ function pintarCine(){
   var imgCine = document.getElementById("cine-sandra");
   imgCine.src = linea.q==="sandra" ? SPRITES.sandra : (FAMILIA_IMG[linea.q] || SPRITES.sandra);
   imgCine.className = "sandra-img" + (linea.q==="aaron" ? " apagado" : "");
-  var pitches = {aaron:1.7,sandra:1.0,kimberly:1.35,ines:1.15,geraldine:1.05,yayo:.8,chela:1.1,hector:.7,pepe:.92,cano:.85};
+  var pitches = {aaron:1.7,sandra:1.0,kimberly:1.35,yayo:.8,chela:1.1,hector:.7,pepe:.92,cano:.85};
   hablar(linea.t.replace(/[^\p{L}\p{N} ,.!?¿¡]/gu,""), pitches[linea.q] || 1.0);
 }
 function mostrarCineEspecial(lineas, cb){
@@ -1746,11 +1741,11 @@ function hablarFamilia(f){
     else if(f.id==="yayo") decirFamilia(f,"👴 En mis tiempos yo nadaba en el río, nieto 🏊");
     else if(f.id==="chela") decirFamilia(f,"👵 ¡Cuidado con el sol, mi amor! Toma agüita 💖");
     else if(f.id==="hector"){ sSilbato(); decirFamilia(f,"🛟 ¡Guardavidas Héctor a la orden! ¡Clavado en el aro, travieso! 🎯"); }
-    else if(f.id==="ines"){ corazones = 3; actualizarHUD(); sCorazon(); decirFamilia(f,"🥤 ¡Agua fresca de jamaica, mi amor! Energía llena 💖"); }
+    else if(f.id==="cano"){ corazones = 3; actualizarHUD(); sCorazon(); decirFamilia(f,"🥤 ¡Agua fresca de jamaica, travieso! Energía llena 💖"); }
     else decirFamilia(f,"💖 ¡A nadar, Aaron! 🏊");
     return;
   }
-  if(f.id==="kimberly"){
+  if(f.id==="kimberly" && nivelIdx!==2){
     if(guardado.familia.kimberly){ decirFamilia(f,"💖 ¡Hola, Aaron! Los perritos te adoran 🐶"); return; }
     if(!nivel.reto.activo.kimberly){
       nivel.reto.activo.kimberly = true;
@@ -1762,35 +1757,35 @@ function hablarFamilia(f){
       decirFamilia(f,"💖 ¡Gracias, Aaron! ¡Los perritos se verán preciosos! 🎀🐩");
       recompensaFamilia(60,"🎀 ¡Reto de Kimberly cumplido!");
     }else decirFamilia(f,"💖 Llevas " + nivel.reto.monos + " de 3 moños 🎀 ¡Tú puedes!");
-  }else if(f.id==="geraldine"){
-    if(guardado.familia.geraldine){ decirFamilia(f,"✂️ ¡Ese peinado quedó de revista, Aaron! 💨🐩"); return; }
-    if(!nivel.reto.activo.geraldine){
-      nivel.reto.activo.geraldine = true;
-      decirFamilia(f,"✂️ ¡Hola, Aaron! Soy tu tío Geraldine, estilista independiente. Esta es mi Estética Geraldine, aquí en el parque. Peina 3 perritos con el botón 💖 y elige sus moños 🎀");
+  }else if(f.id==="kimberly" && nivelIdx===2){
+    if(guardado.familia.peinados){ decirFamilia(f,"✂️ ¡Ese peinado quedó de revista, Aaron! 💨🐩"); return; }
+    if(!nivel.reto.activo.peinados){
+      nivel.reto.activo.peinados = true;
+      decirFamilia(f,"✂️ ¡Hola, Aaron! Soy Kimberly. En mi puesto de peinados del parque dejamos waupísimos a los perritos. Peina 3 con el botón 💖 y elige sus moños 🎀");
       aviso("✂️ Mini reto: peina 3 perritos (botón 💖 cerca de ellos)",2200);
     }else if(nivel.reto.peinados>=3){
-      guardado.familia.geraldine = true; guardar(); desbloquear("geraldine");
+      guardado.familia.peinados = true; guardar(); desbloquear("peinados");
       decirFamilia(f,"✂️ ¡Waupísimos! ¡Eres mi mejor ayudante de estilo! 💨✨");
-      recompensaFamilia(60,"✂️ ¡Reto del tío Geraldine cumplido!");
+      recompensaFamilia(60,"✂️ ¡Reto de peinados de Kimberly cumplido!");
     }else decirFamilia(f,"✂️ Llevas " + nivel.reto.peinados + " de 3 perritos peinados 🐩");
-  }else if(f.id==="ines"){
-    if(guardado.familia.ines){
+  }else if(f.id==="chela" && nivelIdx===1){
+    if(guardado.familia.panDulce){
       if(corazones<3){ corazones++; actualizarHUD(); decirFamilia(f,"🥐 Toma, mi amor, pan dulce para tu energía 💖"); sCorazon(); }
       else decirFamilia(f,"🥐 ¡Mi Aaron hermoso! ¿Quieres más pan dulce? 💖");
       return;
     }
-    if(!nivel.reto.activo.ines){
-      nivel.reto.activo.ines = true;
+    if(!nivel.reto.activo.panDulce){
+      nivel.reto.activo.panDulce = true;
       if(corazones<3) corazones++;
       [{e:"🥚",x:520},{e:"🥛",x:1180},{e:"🍓",x:2180}].forEach(function(o){
         nivel.objetos.push({e:o.e,x:o.x,y:110,tipo:"ingrediente",tomado:false,fase:Math.random()*6}); });
       decirFamilia(f,"🥐 ¡Mi Aaron! Toma pan dulce 💖 ¿Me ayudas juntando 3 ingredientes para hornear más?");
-      aviso("🥐 Mini reto: junta 🥚 🥛 🍓 para la tía Inés",2000); actualizarHUD();
+      aviso("🥐 Mini reto: junta 🥚 🥛 🍓 para la abuela Chela",2000); actualizarHUD();
     }else if(nivel.reto.ingredientes>=3){
-      guardado.familia.ines = true; guardar(); desbloquear("ines");
+      guardado.familia.panDulce = true; guardar(); desbloquear("panDulce");
       corazones = 3; actualizarHUD();
       decirFamilia(f,"🥐 ¡Gracias, mi amor! ¡Pan dulce calientito para todos! 💖");
-      recompensaFamilia(60,"🥐 ¡Reto de la tía Inés cumplido!");
+      recompensaFamilia(60,"🥐 ¡Reto de la abuela Chela cumplido!");
     }else decirFamilia(f,"🥐 Llevas " + nivel.reto.ingredientes + " de 3 ingredientes, mi amor 💖");
   }else if(f.id==="pepe"){
     if(guardado.familia.pepe){ decirFamilia(f,"🔌 ¡La tele quedó de lujo, Aaron! 📺 Caricaturas para todos 🎉"); return; }
@@ -1867,8 +1862,8 @@ function accion(){
   });
   var perroCerca = null, mejorP = 190;
   nivel.perros.forEach(function(p){ var d = Math.abs(p.x-jugador.x); if(d<mejorP){ mejorP=d; perroCerca=p; } });
-  /* peinando para Geraldine, el perrito manda sobre muebles cercanos */
-  if(nivel.reto && nivel.reto.activo.geraldine && perroCerca && !perroCerca.peinado) inter = null;
+  /* peinando para Kimberly, el perrito manda sobre muebles cercanos */
+  if(nivel.reto && nivel.reto.activo.peinados && perroCerca && !perroCerca.peinado) inter = null;
   if(fam && (!perroCerca || mejorF<=mejorP) && (!inter || mejorF<=mejorI)){ hablarFamilia(fam); return; }
   if(inter && (!perroCerca || mejorI<=mejorP)){ interactuar(inter); return; }
   var cerca = null, mejor = 190;
@@ -1876,10 +1871,10 @@ function accion(){
   if(cerca && cerca.espera<=0){
     if(cerca.estadoPerro==="dormir"){ cerca.estadoPerro = "jugar"; cerca.estadoT = 8; burbuja(cerca.x,210,"🐶 ¡Ya desperté! 💖"); }
     cerca.salto = 1; cerca.espera = 2.5; puntos += 15; avanceDiario("perritos"); sLadrido(); sCorazon(); expresar("😄",2);
-    if(nivel.reto && nivel.reto.activo.geraldine && !cerca.peinado && !guardado.familia.geraldine){
+    if(nivel.reto && nivel.reto.activo.peinados && !cerca.peinado && !guardado.familia.peinados){
       cerca.peinado = true; nivel.reto.peinados++; sCepillo();
       burbuja(cerca.x, 240, "✂️🎀 ¡Peinado listo! " + nivel.reto.peinados + "/3");
-      if(nivel.reto.peinados>=3) aviso("✂️ ¡Vuelve con el tío Geraldine! ◀️",2000);
+      if(nivel.reto.peinados>=3) aviso("✂️ ¡Vuelve con Kimberly! ◀️",2000);
     }
     for(var i=0;i<7;i++) particulas.push({x:cerca.x+(Math.random()*70-35),y:90+Math.random()*40,tipo:"corazon",vida:1.1,vy:60+Math.random()*50});
     burbuja(cerca.x, 190, "💖 ¡Guau guau!");
@@ -2030,7 +2025,7 @@ function actualizar(dt){
       else if(o.tipo==="conector"){ nivel.reto.conectores++; puntos += 10; aviso("🔌 Conector "+nivel.reto.conectores+" de 4",1100);
         if(nivel.reto.conectores>=4) aviso("🔌 ¡Llévaselos al tío Pepe! ◀️",1800); }
       else if(o.tipo==="ingrediente"){ nivel.reto.ingredientes++; puntos += 10; aviso(o.e+" Ingrediente "+nivel.reto.ingredientes+" de 3",1100);
-        if(nivel.reto.ingredientes>=3) aviso("🥐 ¡Vuelve con la tía Inés!",1800); }
+        if(nivel.reto.ingredientes>=3) aviso("🥐 ¡Vuelve con la abuela Chela!",1800); }
       else if(o.tipo==="temporada"){ recogerTemporada(o); }
       else if(o.tipo==="semana"){ recogerSemana(o); }
       else{
@@ -2912,14 +2907,14 @@ function letreroNombre(x,y,txt,s,color){
   ctx.fillStyle = "#9d174d"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
   ctx.fillText(txt,x,y+1);
 }
-function dibujarPuestoGeraldine(gy,s,t){
+function dibujarPuestoPeinados(gy,s,t){
   var x = 620-camara; if(x<-340||x>W+340) return;
   sombra(x,gy+8,150*s);
   ctx.save(); ctx.translate(x,gy); ctx.scale(s,s);
   ctx.fillStyle = "#fff"; rr(-170,-300,340,300,18); ctx.fill();
   ctx.fillStyle = "#f472b6"; rr(-186,-348,372,58,20); ctx.fill();
   ctx.fillStyle = "#fff"; ctx.font = "900 34px system-ui"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  ctx.fillText("✂️ Estética Geraldine",0,-318);
+  ctx.fillText("✂️ Peinados Kimberly",0,-318);
   ctx.fillStyle = "#e0f2fe"; rr(-150,-272,120,150,14); ctx.fill();
   ctx.strokeStyle = "#f59e0b"; ctx.lineWidth = 4; rr(-150,-272,120,150,14); ctx.stroke();
   ctx.fillStyle = "rgba(255,255,255,.75)";
@@ -3013,7 +3008,7 @@ function dibujarFamilia(f,gy,s,t){
 function dibujarBoss(gy,s,t){
   var b = nivel.boss;
   /* familia animando desde los lados */
-  var porra = [["sandra",180],["kimberly",350],["geraldine",520],["ines",690],["pepe",860],["cano",2180],["yayo",2350],["chela",2500]];
+  var porra = [["sandra",180],["kimberly",420],["pepe",660],["cano",2180],["yayo",2350],["chela",2500]];
   porra.forEach(function(p,i){
     var x = p[1]-camara; if(x<-180||x>W+180) return;
     var img = p[0]==="sandra" ? imgSprites.sandra : imgFamilia[p[0]];
@@ -3234,7 +3229,7 @@ function dibujar(t){
   (nivel.familia||[]).forEach(function(f){
     if(f.x-camara>-220 && f.x-camara<W+220) dibujarFamilia(f,gy,s,t);
   });
-  if(nivelIdx===2) dibujarPuestoGeraldine(gy,s,t);
+  if(nivelIdx===2) dibujarPuestoPeinados(gy,s,t);
   if(nivelIdx===1) dibujarCasaPepe(gy,s,t);
   dibujarCartelCano(gy,s,t);
   if(nivelIdx===4 && nivel.boss) dibujarBoss(gy,s,t);
@@ -3393,22 +3388,22 @@ var CAPITULOS = [
         {q:"kimberly",t:"💖 ¡Yo te ayudo, Aaron! Entre los tres lo dejamos waupísimo 🎀"},
         {q:"aaron",t:"👦 ¡A trabajar, equipo! ¡Aaron el Travieso a la orden! 🎪"}]},
  {zona:1, icono:"🏠", titulo:"Cap. 2 · La casa patas arriba",
-  texto:"De vuelta en casa, los juguetes se regaron por todos lados. La tía Inés hornea pan dulce y el tío Pepe trae su escalera de cable.",
+  texto:"De vuelta en casa, los juguetes se regaron por todos lados. La abuela Chela hornea pan dulce y el tío Pepe trae su escalera de cable.",
   objetivos:[
    {txt:"🧸 Recoge todos los juguetes de la casa", ok:function(){return guardado.completadas.indexOf(1)>=0;}},
-   {txt:"🥐 Junta los ingredientes de la tía Inés", ok:function(){return !!guardado.logros.ines;}},
+   {txt:"🥐 Junta los ingredientes de la abuela Chela", ok:function(){return !!guardado.logros.panDulce;}},
    {txt:"🔌 Ayuda al tío Pepe a conectar la tele", ok:function(){return !!guardado.logros.pepe;}}],
-  cine:[{q:"ines",t:"🥐 ¡Mi Aaron! Pan dulce calientito si me ayudas en la cocina 💖"},
+  cine:[{q:"chela",t:"🥐 ¡Mi Aaron! Pan dulce calientito si me ayudas en la cocina 💖"},
         {q:"pepe",t:"🔌 Y si me ayudas con el cable, vemos caricaturas en la tele 📺"},
         {q:"aaron",t:"👦 ¡Casa ordenada, pan dulce y caricaturas! ¡Manos a la obra! 💪"}]},
  {zona:2, icono:"🌳", titulo:"Cap. 3 · El parque y los abuelos",
-  texto:"Tarde de parque: un perrito se esconde entre los arbustos, el tío Geraldine peina en su estética independiente y los abuelos cuentan cuentos.",
+  texto:"Tarde de parque: un perrito se esconde entre los arbustos, Kimberly peina perritos en su puesto del parque y los abuelos cuentan cuentos.",
   objetivos:[
    {txt:"🐶 Encuentra al perrito escondido 3 veces", ok:function(){return guardado.completadas.indexOf(2)>=0;}},
-   {txt:"✂️ Peina 3 perritos con el tío Geraldine", ok:function(){return !!guardado.logros.geraldine;}},
+   {txt:"✂️ Peina 3 perritos con Kimberly", ok:function(){return !!guardado.logros.peinados;}},
    {txt:"👴👵 Abraza a los abuelos Yayo y Chela", ok:function(){return !!guardado.logros.abuelos;}}],
   cine:[{q:"yayo",t:"👴 En este parque jugaba tu mamá de niña, Aaron 🌳"},
-        {q:"geraldine",t:"✂️ ¡Y en mi Estética Geraldine todos salen de revista! 💨"},
+        {q:"kimberly",t:"✂️ ¡Y en mi puesto de peinados todos salen de revista! 💨"},
         {q:"aaron",t:"👦 ¡A buscar al perrito escondido! ¡Guau, guau! 🐶"}]},
  {zona:3, icono:"👟", titulo:"Cap. 4 · El taller de colores",
   texto:"En el taller se pintan zapatos a mano, uno por uno, con todos los colores del arcoíris. El perrito del taller espera su hueso.",
@@ -4642,8 +4637,8 @@ NIVELES[4].plataformas.push({x:2350,w:260,y:220},{x:2950,w:260,y:140},{x:3350,w:
 /* puntos de interés y letreros por zona */
 var LETREROS = [
  [[300,"🐶 Entrada ConsentiDogs"],[2900,"🛁 Zona de baños"],[4700,"🎀 Rincón secreto ↑"],[5600,"👩 ¡Mamá Sandra!"]],
- [[300,"🏠 Entrada"],[2900,"🧸 Cuarto de juegos"],[4700,"🛋️ Sala secreta ↑"],[5600,"🥐 Cocina de la tía Inés"]],
- [[300,"🌳 Entrada del parque"],[2900,"✂️ Estética Geraldine"],[4700,"👴👵 Banca de los abuelos"],[5600,"🌈 Mirador secreto ↑"]],
+ [[300,"🏠 Entrada"],[2900,"🧸 Cuarto de juegos"],[4700,"🛋️ Sala secreta ↑"],[5600,"🥐 Cocina de la abuela Chela"]],
+ [[300,"🌳 Entrada del parque"],[2900,"✂️ Peinados Kimberly"],[4700,"👴👵 Banca de los abuelos"],[5600,"🌈 Mirador secreto ↑"]],
  [[300,"👟 Taller"],[2900,"🎨 Mesa de colores"],[4700,"👠 Zapatera alta ↑"],[5600,"🐶 Perrito esperando"]],
  [[300,"🎉 Fiesta familiar"],[1900,"👑 ¡El Gran Jefe!"],[3200,"📦 Escondite seguro"]],
  [[330,"🏊 Entrada"],[1500,"🎯 Aro de clavados"],[2280,"🛝 Tobogán"]]
@@ -4987,7 +4982,7 @@ if(menuDer){
 }
 
 /* ---- VOCES REALES (TTS mexicano) + speechSynthesis mejorado ---- */
-var VOCES_REALES = {"sandra": window.__AARON_IMG[32], "hector": window.__AARON_IMG[33], "aaron": window.__AARON_IMG[34], "yayo": window.__AARON_IMG[35], "chela": window.__AARON_IMG[36], "kimberly": window.__AARON_IMG[37]};
+var VOCES_REALES = {"sandra": window.__AARON_IMG[30], "hector": window.__AARON_IMG[31], "aaron": window.__AARON_IMG[32], "yayo": window.__AARON_IMG[33], "chela": window.__AARON_IMG[34], "kimberly": window.__AARON_IMG[35]};
 var audioVoz=null;
 function reproducirVozReal(quien){
   if(!guardado.sonido || !VOCES_REALES[quien]) return false;
@@ -5100,8 +5095,7 @@ window.addEventListener("pagehide", guardar);
 /* ---------- Voces: leen exactamente las letras mostradas ---------- */
 var PERFILES_VOZ = {
   aaron:{pitch:1.65,rate:1.02,femenina:false}, sandra:{pitch:1.02,rate:.94,femenina:true},
-  kimberly:{pitch:1.28,rate:1.0,femenina:true}, ines:{pitch:1.12,rate:.92,femenina:true},
-  geraldine:{pitch:1.04,rate:.98,femenina:false}, pepe:{pitch:.9,rate:.95,femenina:false},
+  kimberly:{pitch:1.28,rate:1.0,femenina:true}, pepe:{pitch:.9,rate:.95,femenina:false},
   cano:{pitch:.84,rate:.94,femenina:false}, yayo:{pitch:.76,rate:.86,femenina:false},
   chela:{pitch:1.08,rate:.88,femenina:true}, hector:{pitch:.68,rate:.92,femenina:false},
   invitado:{pitch:1.08,rate:.95,femenina:true}, narrador:{pitch:1.08,rate:.96,femenina:true}
@@ -5109,7 +5103,7 @@ var PERFILES_VOZ = {
 /* Solo se usa un audio incrustado si su frase registrada coincide palabra por palabra.
    Sin coincidencia exacta, speechSynthesis lee el texto visible: nunca dice otra cosa. */
 var FRASES_AUDIO_EXACTO = {};
-var AUDIOS_DIALOGO_EXACTO = {"aaron|¡yo puedo! ¡aaron el travieso a la orden!":window.__AARON_IMG[38],"aaron|¡vamos, familia! ¡la aventura nos espera!":window.__AARON_IMG[39],"sandra|¡aaron, mi amor! tu sonrisa hace que todo consentidogs brille.":window.__AARON_IMG[40],"sandra|con paciencia y cariño, cada perrito sale waupísimo.":window.__AARON_IMG[41],"kimberly|¡hola, aaron! hoy traigo moños de todos los colores.":window.__AARON_IMG[42],"kimberly|los perritos se ponen felices cuando te ven llegar.":window.__AARON_IMG[43],"ines|¡mi aaron hermoso! la cocina huele a pan dulce.":window.__AARON_IMG[44],"ines|una probadita para el campeón y otra para compartir.":window.__AARON_IMG[45],"geraldine|¡aaron, ese estilo es de pasarela!":window.__AARON_IMG[46],"geraldine|en mi estética geraldine cada perrito sale de revista.":window.__AARON_IMG[47],"pepe|¡aaron! hoy el cable quedó derechito como regla.":window.__AARON_IMG[48],"pepe|un técnico revisa dos veces y trabaja con cuidado.":window.__AARON_IMG[49],"cano|¡aaron! cada viaje me hace extrañar más a la familia.":window.__AARON_IMG[50],"cano|te traje historias de lugares lejanos, travieso.":window.__AARON_IMG[51],"yayo|érase una vez un travieso valiente llamado aaron.":window.__AARON_IMG[52],"yayo|en mis tiempos jugábamos hasta que salían las estrellas.":window.__AARON_IMG[53],"chela|¡mi amor! ven por tu abrazo de abuela.":window.__AARON_IMG[54],"chela|con cariño y paciencia todo sale bien, aaron.":window.__AARON_IMG[55],"hector|¡aaron! el gran jefe también sabe jugar limpio.":window.__AARON_IMG[56],"hector|¡ese es mi sobrino! pero todavía no me ganas tan fácil.":window.__AARON_IMG[57]};
+var AUDIOS_DIALOGO_EXACTO = {"aaron|¡yo puedo! ¡aaron el travieso a la orden!":window.__AARON_IMG[36],"aaron|¡vamos, familia! ¡la aventura nos espera!":window.__AARON_IMG[37],"sandra|¡aaron, mi amor! tu sonrisa hace que todo consentidogs brille.":window.__AARON_IMG[38],"sandra|con paciencia y cariño, cada perrito sale waupísimo.":window.__AARON_IMG[39],"kimberly|¡hola, aaron! hoy traigo moños de todos los colores.":window.__AARON_IMG[40],"kimberly|los perritos se ponen felices cuando te ven llegar.":window.__AARON_IMG[41],"pepe|¡aaron! hoy el cable quedó derechito como regla.":window.__AARON_IMG[42],"pepe|un técnico revisa dos veces y trabaja con cuidado.":window.__AARON_IMG[43],"cano|¡aaron! cada viaje me hace extrañar más a la familia.":window.__AARON_IMG[44],"cano|te traje historias de lugares lejanos, travieso.":window.__AARON_IMG[45],"yayo|érase una vez un travieso valiente llamado aaron.":window.__AARON_IMG[46],"yayo|en mis tiempos jugábamos hasta que salían las estrellas.":window.__AARON_IMG[47],"chela|¡mi amor! ven por tu abrazo de abuela.":window.__AARON_IMG[48],"chela|con cariño y paciencia todo sale bien, aaron.":window.__AARON_IMG[49],"hector|¡aaron! el gran jefe también sabe jugar limpio.":window.__AARON_IMG[50],"hector|¡ese es mi sobrino! pero todavía no me ganas tan fácil.":window.__AARON_IMG[51]};
 
 var ultimoDialogo = null, temporizadorAaron = null, audioVoz22 = null;
 function textoParaVoz(txt){
@@ -5189,8 +5183,6 @@ hablar = function(txt, tonoVoz){
 var DIALOGOS22 = {
 sandra:["👩 ¡Aaron, mi amor! Tu sonrisa hace que todo ConsentiDogs brille 💖","👩 Con paciencia y cariño, cada perrito sale waupísimo 🐩","👩 ¿Ya tomaste agüita, travieso? Primero tú, luego la aventura 💧","👩 Me encanta cómo ayudas sin que te lo pidan, mi amor 💖","👩 Escucha a los perritos: ellos también te están hablando 🐾","👩 Si algo se pone difícil, respira y vuelve a intentarlo 🌈","👩 Hoy Tampico Altamira está precioso para jugar contigo ☀️","👩 Tu corazón es tu superpoder, Aaron 💖","👩 Gracias por cuidar a nuestra familia y a los perritos 🐶","👩 ¡Ese es mi travieso favorito! ¡Te amo! 💖"],
 kimberly:["💖 ¡Hola, Aaron! Hoy traigo moños de todos los colores 🎀","💖 Los perritos se ponen felices cuando te ven llegar 🐶","💖 ¿Me ayudas a cepillar con mucho cuidado? ✨","💖 Tu mamá y yo hacemos el mejor equipo de ConsentiDogs 🐩","💖 Ese peinado merece una foto, campeón 📸","💖 Si un perrito está nervioso, le hablamos suavecito 💖","💖 ¡Qué rápido aprendes, Aaron! 🎀","💖 Hoy huele a champú de fresa en todo el salón 🍓","💖 Cada moño que eliges hace sonreír a un perrito 🎀","💖 ¡Vamos por más estrellas, equipo! ⭐"],
-ines:["🥐 ¡Mi Aaron hermoso! La cocina huele a pan dulce 💖","🥐 Una probadita para el campeón y otra para compartir 🥐","🥐 Cuando cocinamos en familia, todo sabe mejor 💖","🥐 ¿Quieres ayudarme a contar los ingredientes? 🥚🥛🍓","🥐 Tu abuela estaría orgullosa de lo bueno que eres 💖","🥐 Come despacito, mi amor, que la aventura te espera 🥐","🥐 Hoy horneé con extra de cariño para ti 💖","🥐 Si ayudas a alguien, el día se vuelve más dulce 🌈","🥐 ¡Ese travieso tiene el corazón más grande! 💖","🥐 Ven, te limpio la carita y seguimos jugando 🥰"],
-geraldine:["✂️ ¡Aaron, ese estilo es de pasarela! 💨","✂️ En mi Estética Geraldine cada perrito sale de revista 🐩","✂️ Un buen peinado empieza con paciencia y una sonrisa ✨","✂️ ¿Moño rosa, dorado o de arcoíris? Tú eliges 🎀","✂️ La secadora hace música si la escuchas con imaginación 🎵","✂️ Ser independiente es trabajar con el corazón, sobrino 💖","✂️ Hoy todos van a decir: ¡waupísimo! 🐶","✂️ Tu creatividad es tu mejor tijera, Aaron ✂️","✂️ Antes de la foto familiar, yo peino a toda la familia 📸","✂️ ¡Ese travieso tiene ojo de estilista profesional! ✨"],
 pepe:["🔌 ¡Aaron! Hoy el cable quedó derechito como regla 📏","🔌 Un técnico revisa dos veces y trabaja con cuidado 🪜","🔌 Si la tele se ve borrosa, llamamos al tío Pepe 📺","🔌 Cada conector tiene su lugar, igual que cada juguete 🔌","🔌 ¿Escuchas? Ya se oyen las caricaturas 🎉","🔌 Mi escalera y yo hemos visto todo Tampico Altamira 🪜","🔌 Trabajo seguro, familia feliz, sobrino 💪","🔌 Tú serías un gran ayudante técnico, campeón 🔧","🔌 Cuando algo no funciona, lo revisamos paso a paso 🔌","🔌 ¡Señal perfecta para ver la aventura de Aaron! 📺"],
 cano:["🧳 ¡Aaron! Cada viaje me hace extrañar más a la familia 💖","🧳 Te traje historias de lugares lejanos, travieso 🌎","🧳 Aunque viva lejos, mi corazón siempre vuelve aquí 🏠","🧳 ¿Adivina qué traigo en la maleta? ¡Sorpresas! 🎁","🧳 La familia es el mejor destino del mundo 💖","🧳 Cuando crezcas, viajaremos juntos, campeón ✈️","🧳 Vine de lejos, pero llegué justo para la fiesta 🎉","🧳 Tu abrazo vale más que cualquier regalo, Aaron 💖","🧳 Cuéntame tus aventuras mientras descanso un rato 🧳","🧳 ¡Qué bonito es volver a casa! 🏠"],
 yayo:["👴 Érase una vez un travieso valiente llamado Aaron 📖","👴 En mis tiempos jugábamos hasta que salían las estrellas ⭐","👴 La paciencia es una llave que abre todas las puertas 🔑","👴 Tu mamá de niña también corría por este parque 🌳","👴 Un cuento al día mantiene el corazón contento 💖","👴 Si te caes, te levantas y sigues, como los campeones 💪","👴 La familia es nuestro tesoro más grande, nieto 👴","👴 Escucha el viento: trae historias de Tampico 🌊","👴 Estoy orgulloso de ti, Aaron, muy orgulloso 💖","👴 Ven, siéntate conmigo y te cuento otra historia 📖"],
@@ -5254,12 +5246,12 @@ hablarFamilia = function(f){
   expresar("😄",2);
   var completado = !!(guardado.familia && guardado.familia[f.id]);
   var variado = f.id==="sandra" || f.id==="hector" ||
-    ((f.id==="kimberly"||f.id==="geraldine"||f.id==="ines"||f.id==="pepe"||f.id==="cano") && completado) ||
-    ((f.id==="yayo"||f.id==="chela") && guardado.familia.yayo && guardado.familia.chela);
+    ((f.id==="kimberly" && nivelIdx!==2 || f.id==="pepe"||f.id==="cano") && completado) ||
+    ((f.id==="yayo"||f.id==="chela") && nivelIdx!==1 && guardado.familia.yayo && guardado.familia.chela);
   if(variado){
     avanceDiario("familia"); ganarXP(4);
     if(f.id==="hector" && nivelIdx===5 && typeof sSilbato==="function") sSilbato();
-    if(f.id==="ines" && corazones<3){ corazones=3; actualizarHUD(); sCorazon(); }
+    if(f.id==="chela" && nivelIdx===1 && corazones<3){ corazones=3; actualizarHUD(); sCorazon(); }
     decirFamilia(f,fraseVariada(f));
     return;
   }
@@ -5289,11 +5281,11 @@ hablarInvitado = function(){
 /* ---------- Cinemáticas alternas y voz exacta ---------- */
 var ALT_CINE = [
  [{q:"kimberly",t:"💖 ¡Yo preparo los moños, Aaron! 🎀"},{q:"sandra",t:"👩 Entre todos, ConsentiDogs queda waupísimo 🐩"}],
- [{q:"ines",t:"🥐 Si ordenas la casa, hay pan dulce calientito 💖"},{q:"pepe",t:"🔌 Y yo dejo la tele lista para caricaturas 📺"}],
+ [{q:"chela",t:"🥐 Si ordenas la casa, hay pan dulce calientito 💖"},{q:"pepe",t:"🔌 Y yo dejo la tele lista para caricaturas 📺"}],
  [{q:"chela",t:"👵 Escucha con atención, mi amor: el perrito está cerca 🐶"},{q:"yayo",t:"👴 Un buen explorador observa antes de correr 🌳"}],
- [{q:"geraldine",t:"✂️ ¡Esos zapatos combinan con un peinado de revista! 💨"},{q:"aaron",t:"👦 ¡Colores, colores y más colores! 🌈"}],
+ [{q:"kimberly",t:"✂️ ¡Esos zapatos combinan con un peinado de revista! 💨"},{q:"aaron",t:"👦 ¡Colores, colores y más colores! 🌈"}],
  [{q:"cano",t:"🧳 ¡Llegué justo para animarte, campeón! 🎉"},{q:"hector",t:"👑 ¡Pero el Gran Jefe no se rinde tan fácil! ¡Hic! 🫧"}],
- [{q:"kimberly",t:"💖 ¡Ese clavado merece diez de calificación! 🏊"},{q:"ines",t:"🥤 Después de nadar, agua fresca para todos 💖"}]
+ [{q:"kimberly",t:"💖 ¡Ese clavado merece diez de calificación! 🏊"},{q:"cano",t:"🥤 Después de nadar, agua fresca para todos 💖"}]
 ];
 guardado.cineVistas = guardado.cineVistas || {};
 function lineasConAlternas(lineas, clave, alternas){
@@ -5507,7 +5499,7 @@ function sumarPase(n,motivo){
 
 /* ---------- 4) NIVEL CUMPLEAÑOS 🎂 ---------- */
 TEMAS.cumpleanos={cielo:["#fff1f7","#ffd6ec","#f9a8d4"],piso:"#fbcfe8",piso2:"#db2777",pared:"#fff7fb"};
-FONDOS.cumpleanos=window.__AARON_IMG[58];
+FONDOS.cumpleanos=window.__AARON_IMG[52];
 (function(){ var im=new Image(); im.src=FONDOS.cumpleanos; imgFondos.cumpleanos=im; })();
 NIVELES.push({nombre:"¡Cumpleaños de Aaron!", icono:"🎂", tema:"cumpleanos",
   mision:"🎂 Rompe la piñata 🪅, junta 10 dulces 🍬 y explota 5 globos 🎈",

@@ -7171,6 +7171,473 @@ window.__V42_HIPER__={fondos2560:Object.keys(HIPER).length,grano:true,luces:2,
 })();
 </script>
 
+
+<script>
+/* ================= v4.4 ÉPICA: pies y manos según acción + diversión =================
+   Aaron mueve pies y manos según lo que hace (caminar/correr, saltar, caer,
+   celebrar aplaudiendo, nadar a brazadas, esconderse con manos en la cara)
+   con crossfade de poses y extremidades simuladas suaves, sin deformar rasgos.
+   Diversión: fuegos artificiales en combos, cofres sorpresa más frecuentes,
+   lluvia de estrellas relámpago 20s por zona, guardianes con patrón claro,
+   poderes combinables con aura, celebración grande y reto épico semanal.
+   Rendimiento moto e32: partículas con tope y cantidad según CALIDAD. */
+(function(){
+"use strict";
+function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
+function sonido44(f,d,tipo,vol,cuando){ try{ if(guardado.sonido) tono(f,d||.15,tipo||"triangle",vol||.06,cuando||0); }catch(e){} }
+
+/* ---------- FUEGOS ARTIFICIALES (tope según calidad) ---------- */
+var fuegos=[], colaFuegos=[], ultimoDibujo44=0;
+function lanzarFuego(x,y,grande){
+  var n=(typeof CALIDAD!=="undefined"&&CALIDAD>=2)?34:(typeof CALIDAD!=="undefined"&&CALIDAD===1)?22:12;
+  if(grande) n=Math.round(n*1.5);
+  var cols=["#f472b6","#fbbf24","#4ade80","#38bdf8","#a78bfa","#fb7185","#fff7cc"];
+  var c=cols[Math.floor(Math.random()*cols.length)];
+  for(var i=0;i<n;i++){
+    var a=(i/n)*Math.PI*2+Math.random()*.25, v=(120+Math.random()*190)*(grande?1.25:1);
+    fuegos.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-40,vida:.9+Math.random()*.5,c:c,s:2.4+Math.random()*2.6});
+  }
+  if(fuegos.length>240) fuegos.splice(0,fuegos.length-240);
+  sonido44(180+Math.random()*120,.22,"triangle",.05);
+  sonido44(880+Math.random()*500,.3,"sine",.035,.07);
+}
+function celebrarGrande44(motivo){
+  var ahora=Date.now();
+  if(celebrarGrande44._ultimo && ahora-celebrarGrande44._ultimo<2500) return;
+  celebrarGrande44._ultimo=ahora;
+  for(var i=0;i<5;i++) colaFuegos.push({at:ahora+i*380,x:.16+Math.random()*.68,y:.16+Math.random()*.3,grande:i===4});
+  try{ lanzarConfeti(); lanzarConfeti(); if(confeti.length>260) confeti.splice(0,confeti.length-260); }catch(e){}
+  try{ pulsoPantalla(); }catch(e){}
+  if(motivo) aviso(motivo,2200);
+  [523,659,784,1046,1318].forEach(function(f,i){ sonido44(f,.28,"triangle",.07,i*.11); });
+}
+
+/* ---------- AARON: pies y manos según acción ---------- */
+function accionAaron44(){
+  var enAgua = nivelIdx===5 && nivel && nivel.alberca && nivel.alberca.enAgua;
+  if(jugador.escondido || jugador.asustado>0) return "esconderse";
+  if(jugador.celebrando>0) return "celebrar";
+  if(enAgua) return jugador.corriendo ? "nadar" : "flotar";
+  if(nivelIdx===5 && nivel && nivel.alberca && nivel.alberca.modo==="tobogan") return "caer";
+  if(!jugador.enSuelo) return jugador.vy>60 ? "saltar" : "caer";
+  if(jugador.corriendo) return "correr";
+  return "parado";
+}
+function brazo44(x1,y1,x2,y2,s){
+  ctx.save(); ctx.lineCap="round";
+  ctx.strokeStyle="rgba(146,64,14,.55)"; ctx.lineWidth=16*s;
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+  ctx.strokeStyle="#f6b81f"; ctx.lineWidth=12*s;
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+  ctx.strokeStyle="rgba(255,255,255,.5)"; ctx.lineWidth=3.5*s;
+  ctx.beginPath(); ctx.moveTo(x1,y1-3*s); ctx.lineTo(x2,y2-3*s); ctx.stroke();
+  /* manita */
+  ctx.fillStyle="#ffd9b3"; ctx.strokeStyle="rgba(146,64,14,.65)"; ctx.lineWidth=2*s;
+  ctx.beginPath(); ctx.arc(x2,y2,9.5*s,0,7); ctx.fill(); ctx.stroke();
+  ctx.restore();
+}
+function pie44(x,y,s,dir,levantado){
+  ctx.save(); ctx.translate(x,y); ctx.rotate(dir*(levantado?-.35:.06));
+  ctx.fillStyle="rgba(70,20,50,.35)";
+  ctx.beginPath(); ctx.ellipse(0,5*s,17*s,5*s,0,0,7); ctx.fill();
+  ctx.fillStyle="#7c2d12";
+  ctx.beginPath(); ctx.ellipse(dir*4*s,0,16*s,8*s,0,0,7); ctx.fill();
+  ctx.fillStyle="#fff7ed";
+  ctx.beginPath(); ctx.ellipse(dir*4*s,5*s,16*s,3.6*s,0,0,7); ctx.fill();
+  ctx.restore();
+}
+function lineaMov44(x,y,dir,s,largo,alpha){
+  ctx.save(); ctx.globalAlpha=alpha; ctx.strokeStyle="#fff7cc"; ctx.lineCap="round"; ctx.lineWidth=3.4*s;
+  for(var i=0;i<3;i++){
+    ctx.beginPath();
+    ctx.moveTo(x-dir*(10+i*9)*s, y+(i-1)*11*s);
+    ctx.lineTo(x-dir*(10+i*9+largo)*s, y+(i-1)*11*s);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+var aaronBase44=dibujarAaron;
+dibujarAaron=function(gy,s,t){
+  var accion=accionAaron44();
+  var cx=jugador.x-camara, alto=196*s;
+  var rebote=jugador.corriendo&&jugador.enSuelo?Math.abs(Math.sin(jugador.cicloCamina*Math.PI))*8*s
+            :jugador.celebrando>0?Math.abs(Math.sin(t*9))*20*s:Math.sin(t*2.4)*3*s;
+  var yBase=gy-jugador.y-rebote, dir=jugador.dir||1;
+  var fase=jugador.cicloCamina*Math.PI; /* 0..: cada pi = un paso */
+  var velRel=clamp(Math.abs(jugador.vx)/(420*Math.max(.5,s)),0,1.4);
+
+  /* sombras por pie: el de apoyo marca fuerte, el que empuja se despega */
+  if(accion==="correr"||accion==="parado"){
+    var apoyo=Math.sin(fase);
+    [[-1,apoyo],[1,-apoyo]].forEach(function(p){
+      var fx=cx+dir*p[0]*(accion==="correr"?30:20)*s;
+      var fuerza=accion==="correr"?.16+.22*Math.max(0,p[1]):.24;
+      ctx.save(); ctx.fillStyle="rgba(60,20,50,"+fuerza+")";
+      ctx.beginPath(); ctx.ellipse(fx,gy+11*s,(24+10*Math.max(0,p[1]))*s,6.5*s,0,0,7); ctx.fill(); ctx.restore();
+    });
+  }
+  aaronBase44(gy,s,t);
+
+  /* crossfade de pose según acción (recortado bajo la cara: rasgos intactos) */
+  var pose=null, alphaPose=.15, rotPose=0, dxPose=0, dyPose=0;
+  if(accion==="correr"){ var op=((jugador.cuadroCamina||0)+4)%8; pose="paso"+(op+1); alphaPose=.14; dxPose=-dir*Math.sin(fase)*5*s; rotPose=Math.sin(fase)*.035; }
+  else if(accion==="saltar"){ pose="saltar"; alphaPose=.2; dyPose=-7*s; rotPose=-dir*.05; }
+  else if(accion==="caer"){ pose=nivelIdx===5?"clavado":"saltar"; alphaPose=.2; dyPose=6*s; rotPose=dir*.07; }
+  else if(accion==="celebrar"){ pose="reir"; alphaPose=.22; dyPose=-Math.abs(Math.sin(t*9))*8*s; rotPose=Math.sin(t*9)*.05; }
+  else if(accion==="esconderse"){ pose="esconderse"; alphaPose=.24; dyPose=4*s; }
+  else if(accion==="nadar"){ pose=Math.sin(t*7)>0?"nada":"salpica"; alphaPose=.2; rotPose=Math.sin(t*7)*.06; }
+  else if(accion==="flotar"){ pose="flota"; alphaPose=.16; dyPose=Math.sin(t*2.6)*4*s; }
+  var imgP=pose?imgSprites[pose]:null;
+  if(imgP&&imgP.complete&&imgP.naturalWidth){
+    var anchoP=alto*imgP.naturalWidth/imgP.naturalHeight;
+    ctx.save();
+    ctx.beginPath(); ctx.rect(cx-105*s,yBase-150*s,210*s,152*s); ctx.clip();
+    ctx.globalAlpha=alphaPose;
+    ctx.translate(cx+dxPose,yBase+dyPose); ctx.rotate(rotPose); ctx.scale(dir*1.015,1.015);
+    ctx.drawImage(imgP,-anchoP/2,-alto,anchoP,alto);
+    ctx.restore();
+  }
+
+  /* extremidades simuladas: manos y pies se mueven con la acción */
+  var hombroY=yBase-124*s, hombroX=30*s;
+  if(accion==="correr"){
+    /* brazos opuestos a los pies: pie derecho adelante = mano izquierda adelante */
+    var swing=Math.sin(fase)*(30+22*velRel)*s;
+    var levanta=Math.abs(Math.cos(fase))*10*s;
+    brazo44(cx-hombroX,hombroY,cx-hombroX+dir*swing*.85,yBase-72*s-levanta,s);
+    brazo44(cx+hombroX,hombroY,cx+hombroX-dir*swing*.85,yBase-72*s-(10*s-levanta),s);
+    pie44(cx+dir*Math.sin(fase)*38*s,yBase-4*s-Math.max(0,Math.cos(fase))*13*s,s,dir,Math.cos(fase)>0);
+    pie44(cx-dir*Math.sin(fase)*38*s,yBase-4*s-Math.max(0,-Math.cos(fase))*13*s,s,dir,Math.cos(fase)<0);
+    if(velRel>.55){ lineaMov44(cx-dir*56*s,yBase-96*s,dir,s,26,.5); lineaMov44(cx-dir*50*s,yBase-30*s,dir,s,20,.4); }
+  }else if(accion==="saltar"){
+    var sube=clamp(jugador.vy/(700*s),0,1);
+    brazo44(cx-hombroX,hombroY,cx-(58+14*sube)*s,yBase-(176+22*sube)*s,s);
+    brazo44(cx+hombroX,hombroY,cx+(58+14*sube)*s,yBase-(176+22*sube)*s,s);
+    pie44(cx-20*s,yBase-16*s,s,dir,true);
+    pie44(cx+24*s,yBase-6*s,s,dir,true);
+    lineaMov44(cx,yBase+16*s,dir,s,16,.35);
+  }else if(accion==="caer"){
+    var baja=clamp(-jugador.vy/(700*s),0,1);
+    brazo44(cx-hombroX,hombroY,cx+dir*62*s,yBase-(96-26*baja)*s,s);
+    brazo44(cx+hombroX,hombroY,cx+dir*74*s,yBase-(112-26*baja)*s,s);
+    var pataleo=Math.sin(t*16)*9*s;
+    pie44(cx-22*s,yBase-8*s+pataleo,s,dir,true);
+    pie44(cx+24*s,yBase-8*s-pataleo,s,dir,true);
+    lineaMov44(cx-dir*40*s,yBase-150*s,dir,s,22,.45);
+  }else if(accion==="celebrar"){
+    var aplauso=Math.abs(Math.sin(t*11));
+    var sep=(10+34*aplauso)*s, manosY=yBase-158*s-Math.abs(Math.sin(t*9))*10*s;
+    brazo44(cx-hombroX,hombroY,cx-sep,manosY,s);
+    brazo44(cx+hombroX,hombroY,cx+sep,manosY,s);
+    if(aplauso<.22) emoji("✨",cx,manosY-16*s,34*s,Math.sin(t*11)*.4);
+    pie44(cx-24*s,yBase-4*s,s,dir,false);
+    pie44(cx+26*s,yBase-4*s-Math.abs(Math.sin(t*9+1.5))*10*s,s,dir,true);
+  }else if(accion==="esconderse"){
+    var tiembla=Math.sin(t*22)*2.2*s;
+    brazo44(cx-hombroX,hombroY,cx-24*s+tiembla,yBase-158*s,s);
+    brazo44(cx+hombroX,hombroY,cx+24*s-tiembla,yBase-158*s,s);
+    pie44(cx-20*s,yBase-3*s,s,dir,false);
+    pie44(cx+22*s,yBase-3*s,s,dir,false);
+  }else if(accion==="nadar"||accion==="flotar"){
+    var brazada=accion==="nadar"?t*7:t*2.6;
+    var a1=Math.sin(brazada), a2=Math.sin(brazada+Math.PI);
+    brazo44(cx-hombroX,hombroY-6*s,cx-hombroX+dir*(34+30*a1)*s,yBase-(104+44*a1)*s,s);
+    brazo44(cx+hombroX,hombroY-6*s,cx+hombroX+dir*(34+30*a2)*s,yBase-(104+44*a2)*s,s);
+    var patada=Math.sin(brazada*1.6)*8*s;
+    pie44(cx-24*s,yBase-2*s+patada,s,dir,true);
+    pie44(cx+26*s,yBase-2*s-patada,s,dir,true);
+    if(accion==="nadar"&&Math.random()<.3) emoji("💦",cx-dir*58*s,yBase-58*s+Math.sin(t*9)*8*s,30*s);
+  }else{ /* parado: manos respiran suaves, pies firmes */
+    var respira=Math.sin(t*2.6)*5*s;
+    brazo44(cx-hombroX,hombroY,cx-50*s,yBase-70*s+respira,s);
+    brazo44(cx+hombroX,hombroY,cx+50*s,yBase-70*s-respira,s);
+    pie44(cx-20*s,yBase-3*s,s,dir,false);
+    pie44(cx+22*s,yBase-3*s,s,dir,false);
+  }
+};
+
+/* ---------- DIVERSIÓN: cofres, lluvia de estrellas, poderes, combos ---------- */
+var nivelVisto44=null, comboVisto44=0, poderKey44="", lluvia44={hasta:0,siguiente:0,spawn:0,estrellas:[]};
+function sembrarDiversion44(){
+  if(!nivel||nivel===nivelVisto44) return;
+  nivelVisto44=nivel;
+  /* cofres sorpresa más frecuentes: 3 extra por zona repartidos en la ruta */
+  if(nivel.objetos && !nivel._cofres44){
+    nivel._cofres44=true;
+    [.3,.62,.88].forEach(function(fr,i){
+      nivel.objetos.push({e:"🎁",x:Math.round(MUNDO*fr)+(nivelIdx*137+i*211)%240,
+        y:i%2?140:0,tipo:"cofre",tomado:false,fase:i*1.7});
+    });
+  }
+  lluvia44={hasta:0,siguiente:tiempo+14+Math.random()*8,spawn:0,estrellas:[]};
+}
+function poderesActivos44(){
+  var lista=[];
+  try{
+    if(EXP.escudo) lista.push({id:"escudo",e:"🛡️",c:"#38bdf8"});
+    if(EXP.imanT>0) lista.push({id:"iman",e:"🧲",c:"#f472b6"});
+    if(EXP.dobleT>0) lista.push({id:"doble",e:"🪽",c:"#fbbf24"});
+  }catch(e){}
+  return lista;
+}
+var actualizarBase44=actualizar;
+actualizar=function(dt){
+  actualizarBase44(dt);
+  /* topes de rendimiento: nada crece sin límite en el moto e32 */
+  if(particulas.length>220) particulas.splice(0,particulas.length-220);
+  if(flotantes.length>24) flotantes.splice(0,flotantes.length-24);
+  if(burbujas.length>6) burbujas.splice(0,burbujas.length-6);
+  /* control (gamepad) si la familia conecta uno */
+  try{
+    var gps=navigator.getGamepads?navigator.getGamepads():[];
+    for(var gi=0;gi<gps.length;gi++){ var gp=gps[gi]; if(!gp||!gp.connected) continue;
+      var ax=gp.axes&&gp.axes[0]?gp.axes[0]:0;
+      if(Math.abs(ax)>.35){ teclas.izq=ax<0; teclas.der=ax>0; }
+      var b0=gp.buttons&&gp.buttons[0]&&gp.buttons[0].pressed;
+      if(b0&&!actualizar._gpSalto) saltar();
+      if(!b0&&actualizar._gpSalto&&typeof soltarSalto==="function") soltarSalto();
+      actualizar._gpSalto=!!b0;
+      var b2=gp.buttons&&gp.buttons[2]&&gp.buttons[2].pressed;
+      if(b2&&!actualizar._gpAccion&&typeof accion==="function") accion();
+      actualizar._gpAccion=!!b2;
+      break;
+    }
+  }catch(e){}
+  if(estado!=="jugando"||!nivel) return;
+  sembrarDiversion44();
+
+  /* combos con fuegos artificiales */
+  if(combo>comboVisto44){
+    if(combo===3||combo===6||combo===10||(combo>10&&combo%5===0)){
+      lanzarFuego(jugador.x-camara,sueloY()-jugador.y-300*escala(),combo>=10);
+      if(combo>=6) lanzarFuego(jugador.x-camara-160*escala(),sueloY()-jugador.y-380*escala(),false);
+      expresar(combo>=10?"🤩":"🔥",1.6);
+    }
+  }
+  comboVisto44=combo;
+
+  /* mini evento relámpago: lluvia de estrellas 20s */
+  if(lluvia44.hasta>0 && tiempo>=lluvia44.hasta){
+    lluvia44.hasta=0; lluvia44.siguiente=tiempo+70;
+    aviso("🌠 ¡Fin de la lluvia de estrellas! ¡Bien juntadas, Aaron! ⭐",1800);
+  }
+  if(lluvia44.hasta===0 && tiempo>=lluvia44.siguiente && !nivel.terminado){
+    lluvia44.hasta=tiempo+20; lluvia44.spawn=0;
+    aviso("🌠⚡ ¡LLUVIA DE ESTRELLAS! Junta las que caen: 20 segundos ⭐",2200);
+    expresar("🤩",2); sonido44(1046,.25,"triangle",.07); sonido44(1318,.3,"triangle",.06,.12);
+  }
+  if(lluvia44.hasta>0){
+    lluvia44.spawn-=dt;
+    var maxEst=(typeof CALIDAD!=="undefined"&&CALIDAD>=2)?16:10;
+    if(lluvia44.spawn<=0&&lluvia44.estrellas.length<maxEst){
+      lluvia44.spawn=.45;
+      lluvia44.estrellas.push({x:camara+60+Math.random()*Math.max(200,W-120),
+        y:340+Math.random()*90,vy:95+Math.random()*55,vx:-24+Math.random()*48,
+        fase:Math.random()*6,vida:6});
+    }
+  }
+  for(var ei=lluvia44.estrellas.length-1;ei>=0;ei--){
+    var est=lluvia44.estrellas[ei];
+    est.y-=est.vy*dt; est.x+=est.vx*dt; est.vida-=dt;
+    if(est.y<26){ est.y=26; est.vy=0; }
+    if(Math.abs(est.x-jugador.x)<86&&Math.abs((est.y+30)-(jugador.y+80))<112){
+      lluvia44.estrellas.splice(ei,1);
+      puntos+=15; actualizarHUD();
+      try{ avanceDiario("estrellas"); }catch(e){}
+      flotante(est.x,est.y+70,"🌠 +15","#e11d78");
+      sonido44(1568,.18,"sine",.06);
+      continue;
+    }
+    if(est.vida<=0) lluvia44.estrellas.splice(ei,1);
+  }
+
+  /* poderes combinables: juntos duran más, dan bono y aura de colores */
+  var activos=poderesActivos44();
+  var key=activos.map(function(p){return p.id;}).join("+");
+  if(activos.length>=2&&key!==poderKey44){
+    try{
+      if(EXP.imanT>0&&EXP.imanT<9000) EXP.imanT=Math.min(45,EXP.imanT+6);
+      if(EXP.dobleT>0) EXP.dobleT=Math.min(45,EXP.dobleT+6);
+    }catch(e){}
+    puntos+=15; actualizarHUD();
+    aviso("✨ ¡PODERES COMBINADOS! "+activos.map(function(p){return p.e;}).join(" ")+" +15 ⭐ y duran más 💪",2200);
+    expresar("🤩",1.8);
+    [784,988,1175,1568].forEach(function(f,i){ sonido44(f,.2,"triangle",.06,i*.09); });
+    lanzarFuego(jugador.x-camara,sueloY()-jugador.y-280*escala(),false);
+  }
+  poderKey44=key;
+  /* imán combinado jala un poco más fuerte */
+  if(activos.length>=2){
+    try{
+      if(EXP.imanT>0) nivel.objetos.forEach(function(o){
+        if(!o.tomado&&o.tipo==="estrella"&&Math.abs(o.x-jugador.x)<420)
+          o.x+=Math.sign(jugador.x-o.x)*Math.min(Math.abs(jugador.x-o.x),260*dt);
+      });
+    }catch(e){}
+  }
+};
+
+/* celebración grande al completar misión o vencer al boss */
+var historiaBase44=historiaYRecord;
+historiaYRecord=function(zona){
+  historiaBase44(zona);
+  celebrarGrande44(zona===4?"👑🎆 ¡CAMPEÓN DE LA FAMILIA! ¡Celebración épica, Aaron! 🎆🏆"
+                          :"🎆 ¡Misión cumplida! ¡Celebración épica, Aaron! 🎉");
+};
+
+/* ---------- dibujo extra: guardianes claros, lluvia, fuegos, aura ---------- */
+var dibujarBase44=dibujar;
+dibujar=function(t){
+  dibujarBase44(t);
+  var dt=ultimoDibujo44?clamp(t-ultimoDibujo44,0,.05):.016; ultimoDibujo44=t;
+  var s=escala(), gy=sueloY();
+  /* volleys de celebración programados */
+  var ahora=Date.now();
+  for(var ci=colaFuegos.length-1;ci>=0;ci--){
+    if(ahora>=colaFuegos[ci].at){
+      lanzarFuego(colaFuegos[ci].x*W,colaFuegos[ci].y*H,colaFuegos[ci].grande);
+      colaFuegos.splice(ci,1);
+    }
+  }
+  /* fuegos artificiales */
+  for(var fi=fuegos.length-1;fi>=0;fi--){
+    var f=fuegos[fi]; f.vida-=dt; f.x+=f.vx*dt; f.y+=f.vy*dt; f.vy+=150*dt; f.vx*=.985;
+    if(f.vida<=0){ fuegos.splice(fi,1); continue; }
+    ctx.save(); ctx.globalAlpha=clamp(f.vida,0,1); ctx.fillStyle=f.c;
+    ctx.beginPath(); ctx.arc(f.x,f.y,f.s*s,0,7); ctx.fill();
+    ctx.globalAlpha=clamp(f.vida,0,1)*.45; ctx.strokeStyle=f.c; ctx.lineWidth=2*s;
+    ctx.beginPath(); ctx.moveTo(f.x,f.y); ctx.lineTo(f.x-f.vx*.07,f.y-f.vy*.07); ctx.stroke();
+    ctx.restore();
+  }
+  if(!nivel||estado==="menu") return;
+
+  /* guardianes: patrón clarísimo (patrulla / aviso con carril / embestida / descanso) */
+  try{
+    (EXP.guardianes||[]).forEach(function(g){
+      var gx=g.x-camara; if(gx<-340||gx>W+340) return;
+      var altoG=g.tipo==="nube"?250:40, gyG=gy-altoG*s;
+      if(g.estado==="patrulla"){
+        ctx.save(); ctx.globalAlpha=.35; ctx.strokeStyle="#fff"; ctx.lineWidth=3*s; ctx.setLineDash([8*s,10*s]);
+        ctx.beginPath(); ctx.moveTo(g.hogar-330-camara,gy+14*s); ctx.lineTo(g.hogar+330-camara,gy+14*s); ctx.stroke();
+        ctx.restore();
+        emoji("👀",gx,gyG-128*s+Math.sin(t*4+g.fase)*4,30*s);
+      }else if(g.estado==="aviso"){
+        var largo=320*s, x2=gx+g.dir*largo;
+        ctx.save();
+        ctx.fillStyle="rgba(220,38,38,"+(.16+.14*Math.abs(Math.sin(t*14)))+")";
+        rr(Math.min(gx,x2),gy-86*s,largo,86*s,18*s); ctx.fill();
+        ctx.strokeStyle="rgba(220,38,38,.8)"; ctx.lineWidth=3*s; ctx.setLineDash([10*s,8*s]);
+        rr(Math.min(gx,x2),gy-86*s,largo,86*s,18*s); ctx.stroke();
+        ctx.restore();
+        emoji(g.dir>0?"➡️":"⬅️",gx+g.dir*120*s,gy-52*s,44*s,Math.sin(t*14)*.15);
+        /* anillo de cuenta: cuando se llena, embiste */
+        ctx.save(); ctx.strokeStyle="#dc2626"; ctx.lineWidth=6*s; ctx.lineCap="round";
+        ctx.beginPath(); ctx.arc(gx,gyG-118*s,24*s,-Math.PI/2,-Math.PI/2+(1-clamp(g.t/.75,0,1))*Math.PI*2); ctx.stroke();
+        ctx.restore();
+        emoji("⚠️",gx,gyG-118*s,30*s);
+      }else if(g.estado==="embestida"){
+        lineaMov44(gx,gyG-30*s,g.dir,s,34,.65);
+        emoji("💨",gx-g.dir*70*s,gyG-24*s,38*s);
+      }else if(g.estado==="descanso"){
+        ctx.save();
+        ctx.fillStyle="rgba(22,163,74,.92)"; rr(gx-58*s,gyG-158*s,116*s,34*s,17*s); ctx.fill();
+        ctx.fillStyle="#fff"; ctx.font="900 "+Math.round(18*s)+"px system-ui"; ctx.textAlign="center";
+        ctx.fillText("💤 ¡Pásale!",gx,gyG-134*s);
+        ctx.restore();
+      }
+    });
+  }catch(e){}
+
+  /* lluvia de estrellas + cuenta regresiva */
+  lluvia44.estrellas.forEach(function(est){
+    var ex=est.x-camara; if(ex<-70||ex>W+70) return;
+    var ey=gy-est.y*s;
+    ctx.save(); ctx.globalAlpha=.55; ctx.strokeStyle="#fde68a"; ctx.lineWidth=3.4*s; ctx.lineCap="round";
+    ctx.beginPath(); ctx.moveTo(ex,ey-14*s); ctx.lineTo(ex-est.vx*.35*s,ey-(54+est.vy*.25)*s); ctx.stroke(); ctx.restore();
+    emoji("⭐",ex,ey,46*s,Math.sin(t*6+est.fase)*.35);
+  });
+  if(lluvia44.hasta>0&&estado==="jugando"){
+    var quedan=Math.max(0,Math.ceil(lluvia44.hasta-tiempo));
+    ctx.save();
+    ctx.fillStyle="rgba(43,16,85,.78)"; rr(W/2-150,54,300,40,20); ctx.fill();
+    ctx.strokeStyle="#fbbf24"; ctx.lineWidth=3; rr(W/2-150,54,300,40,20); ctx.stroke();
+    ctx.fillStyle="#fff"; ctx.font="900 19px system-ui"; ctx.textAlign="center";
+    ctx.fillText("🌠 LLUVIA DE ESTRELLAS · "+quedan+"s ⭐",W/2,80);
+    ctx.restore();
+  }
+
+  /* aura de poderes combinados alrededor de Aaron */
+  var activos=poderesActivos44();
+  if(activos.length>=2&&estado==="jugando"){
+    var ax=jugador.x-camara, ay=gy-jugador.y-98*s;
+    activos.forEach(function(p,i){
+      ctx.save(); ctx.strokeStyle=p.c; ctx.globalAlpha=.75; ctx.lineWidth=4.5*s;
+      ctx.setLineDash([16*s,12*s]); ctx.lineDashOffset=-t*(46+i*22)*(i%2?-1:1);
+      ctx.beginPath(); ctx.arc(ax,ay,(104+i*16)*s,0,7); ctx.stroke(); ctx.restore();
+      var ang=t*2.4+i*(Math.PI*2/activos.length);
+      emoji(p.e,ax+Math.cos(ang)*118*s,ay+Math.sin(ang)*104*s,36*s,Math.sin(t*5+i)*.2);
+    });
+  }
+};
+
+/* ---------- reto épico semanal destacado en el menú ---------- */
+try{
+  var menuDer44=document.querySelector(".menu-der");
+  if(menuDer44&&!document.getElementById("reto-epico-menu")){
+    var card=document.createElement("div");
+    card.id="reto-epico-menu"; card.className="reto-epico44";
+    var pintarReto44=function(){
+      try{
+        var tor=torneoActual(), v=tor.variante;
+        card.innerHTML="<div class='reto-epico-titulo'>🏆⚡ RETO ÉPICO DE LA SEMANA ⚡🏆</div>"+
+          "<div class='reto-epico-nombre'>"+v.icono+" "+v.nombre+"</div>"+
+          "<div class='reto-epico-desc'>"+v.desc+"</div>"+
+          "<div class='reto-epico-cuenta'>"+textoCuentaTorneo()+" · Sala: <b>"+salaTorneo()+"</b></div>"+
+          "<div class='fila'><button class='btn dorado' onclick='jugarTorneo()'>⚡ ¡JUGAR EL RETO!</button>"+
+          "<button class='btn azul' onclick='abrirTorneo()'>🏆 VER TABLA</button></div>";
+      }catch(e){}
+    };
+    pintarReto44();
+    var btnJugar=menuDer44.querySelector(".btn-jugar");
+    if(btnJugar&&btnJugar.nextSibling) menuDer44.insertBefore(card,btnJugar.nextSibling);
+    else menuDer44.appendChild(card);
+    setInterval(pintarReto44,30000);
+  }
+  var sub44=document.querySelector("#menu .subtitulo");
+  if(sub44) sub44.innerHTML="🎬 <b>¡v4.4 ÉPICA!</b> Manos y pies según la acción 👣🙌<br>🎆 Combos con fuegos · 🌠 Lluvia de estrellas · 🎁 Más cofres 🐶";
+}catch(e){}
+
+/* controles: ninguna tecla se queda pegada al salir/volver */
+function soltarTodo44(){ try{ Object.keys(teclas).forEach(function(k){ teclas[k]=false; }); }catch(e){} }
+window.addEventListener("blur",soltarTodo44);
+document.addEventListener("visibilitychange",function(){ if(document.hidden) soltarTodo44(); });
+document.addEventListener("contextmenu",function(e){ if(estado==="jugando") e.preventDefault(); },{passive:false});
+
+window.__V44_EPICA__={manosPies:["correr","saltar","caer","celebrar","nadar","esconderse"],
+  fuegosArtificiales:true,cofresExtra:3,lluviaEstrellasSeg:20,
+  guardianesPatronClaro:true,poderesCombinables:true,retoEpicoSemanal:true};
+})();
+</script>
+<style id="V44_EPICA">
+.reto-epico44{width:min(94%,520px);margin:6px auto;padding:10px 14px;border-radius:20px;text-align:center;
+ background:linear-gradient(160deg,#fff7cc,#fde68a 45%,#f59e0b);border:4px solid #fff;
+ box-shadow:0 10px 26px rgba(120,53,15,.45),0 0 26px rgba(251,191,36,.75);
+ animation:retoEpico44 1.6s ease-in-out infinite;color:#7c2d12}
+@keyframes retoEpico44{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}
+.reto-epico-titulo{font-weight:900;font-size:clamp(15px,2.6vh,19px);letter-spacing:.4px}
+.reto-epico-nombre{font-weight:900;font-size:clamp(18px,3.4vh,24px);color:#9d174d;margin:2px 0}
+.reto-epico-desc{font-weight:800;font-size:clamp(12px,2.2vh,15px);line-height:1.3}
+.reto-epico-cuenta{font-weight:900;font-size:clamp(12px,2.2vh,15px);margin:4px 0 6px}
+.reto-epico44 .fila{justify-content:center}
+.ctrl{touch-action:none;-webkit-user-select:none;user-select:none}
+.ctrl:active,.ctrl.pulsado{transform:scale(.93);filter:brightness(1.15)}
+@media (orientation:landscape) and (max-height:560px){
+ .reto-epico44{padding:6px 10px;margin:4px auto}
+ .reto-epico-desc{display:none}
+}
+@media (prefers-reduced-motion:reduce){.reto-epico44{animation:none}}
+</style>
+
 <footer style="text-align:center;padding:14px 10px 22px;font-size:12px;opacity:.75">© 2026 Héctor Valencia. Todos los derechos reservados.</footer>
 </body>
 </html>

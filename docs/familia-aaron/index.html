@@ -355,6 +355,34 @@ body.letras-grandes .ctrl{min-width:84px;min-height:84px}
 @media (max-height:560px){.ctrl{min-width:66px;min-height:66px}#btn-repetir-voz{bottom:calc(96px + env(safe-area-inset-bottom))}.pasos22{grid-template-columns:1fr 1fr}}
 @media (prefers-reduced-motion:reduce){#tutorial22,#celebracion22,.btn,.ctrl{transition:none!important;animation:none!important}}
 </style>
+<style id="V31_GRAFICOS">
+/* v3.1 gráficos premium: brillo y detalle; el filtro del lienzo se apaga solo si la calidad adaptativa baja a 0 */
+#lienzo{filter:saturate(1.09) contrast(1.035) brightness(1.02)}
+body[data-calidad="0"] #lienzo{filter:none}
+#vineta{background:radial-gradient(ellipse at center,transparent 58%,rgba(43,16,85,.34) 100%),
+ radial-gradient(120% 70% at 50% 0%,rgba(255,224,160,.20),transparent 55%)}
+.logo{filter:drop-shadow(0 3px 0 #7c2d5e) drop-shadow(0 6px 0 rgba(124,45,94,.55)) drop-shadow(0 14px 22px rgba(0,0,0,.42))}
+.btn{border:3px solid rgba(255,255,255,.85);text-shadow:0 2px 3px rgba(0,0,0,.28);
+ box-shadow:inset 0 2px 0 rgba(255,255,255,.65),inset 0 -6px 12px rgba(0,0,0,.18),0 7px 0 rgba(0,0,0,.28),0 16px 28px rgba(0,0,0,.34)}
+.btn.rosa{background:linear-gradient(180deg,#fbcfe8,#f472b6 45%,#db2777)}
+.btn.azul{background:linear-gradient(180deg,#bae6fd,#38bdf8 45%,#0284c7)}
+.btn.dorado{background:linear-gradient(180deg,#fef3c7,#fcd34d 45%,#f59e0b)}
+.btn-jugar{background:linear-gradient(180deg,#bbf7d0,#4ade80 45%,#16a34a)!important;
+ box-shadow:inset 0 2px 0 rgba(255,255,255,.8),inset 0 -8px 14px rgba(0,0,0,.18),0 8px 0 #14532d,0 0 34px rgba(74,222,128,.75),0 18px 32px rgba(0,0,0,.38)!important}
+.tarjeta,.cine-caja{background:linear-gradient(180deg,rgba(255,255,255,.98),rgba(255,247,237,.96));
+ box-shadow:inset 0 2px 0 #fff,0 24px 54px rgba(0,0,0,.45)}
+.chip{background:linear-gradient(180deg,rgba(43,16,85,.62),rgba(43,16,85,.42));border:2px solid rgba(255,255,255,.55);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 6px 16px rgba(0,0,0,.28);text-shadow:0 2px 3px rgba(0,0,0,.4)}
+#mision{background:linear-gradient(180deg,rgba(255,255,255,.97),rgba(255,241,247,.94));
+ box-shadow:inset 0 2px 0 #fff,0 10px 24px rgba(0,0,0,.3)}
+.ctrl{border:3px solid rgba(255,255,255,.8);text-shadow:0 2px 3px rgba(0,0,0,.3);
+ box-shadow:inset 0 3px 0 rgba(255,255,255,.6),inset 0 -8px 14px rgba(0,0,0,.2),0 6px 0 rgba(0,0,0,.3),0 14px 26px rgba(0,0,0,.36)}
+.icono-btn{border:3px solid rgba(255,255,255,.9);background:linear-gradient(180deg,#fff,#ffe4f1);
+ box-shadow:inset 0 2px 0 #fff,0 5px 0 rgba(0,0,0,.25),0 10px 20px rgba(0,0,0,.3)}
+.marco-foto{box-shadow:0 22px 46px rgba(80,10,60,.5),inset 0 2px 0 #fff}
+.marco-foto img{filter:saturate(1.08) contrast(1.03)}
+.familia-final img,.cine-personajes img{filter:saturate(1.08) contrast(1.03) drop-shadow(0 10px 12px rgba(0,0,0,.32))}
+</style>
 </head>
 <body>
 <canvas id="lienzo"></canvas>
@@ -742,16 +770,6 @@ body.letras-grandes .ctrl{min-width:84px;min-height:84px}
 <script src="img-19.js"></script>
 <script src="img-20.js"></script>
 <script src="img-21.js"></script>
-<script src="img-22.js"></script>
-<script src="img-23.js"></script>
-<script src="img-24.js"></script>
-<script src="img-25.js"></script>
-<script src="img-26.js"></script>
-<script src="img-27.js"></script>
-<script src="img-28.js"></script>
-<script src="img-29.js"></script>
-<script src="img-30.js"></script>
-<script src="img-31.js"></script>
 <script>
 "use strict";
 /* ============================================================
@@ -825,7 +843,7 @@ function easeInOut(t){ return t<.5 ? 4*t*t*t : 1-Math.pow(-2*t+2,3)/2; }
 function vibrar(ms){ try{ if(guardado.vibracion!==false && navigator.vibrate) navigator.vibrate(ms); }catch(e){} }
 var ES_GAMA_BAJA = (navigator.hardwareConcurrency && navigator.hardwareConcurrency<=4) || (navigator.deviceMemory && navigator.deviceMemory<=3);
 var CALIDAD = ES_GAMA_BAJA ? 1 : 2; /* 0 baja, 1 media, 2 alta; se ajusta sola según fps */
-var MAX_PARTICULAS = [60,130,260][CALIDAD];
+var MAX_PARTICULAS = [70,160,320][CALIDAD];
 function tonoEspacial(f,dur,tipo,vol,xMundo){
   if(!guardado.sonido) return; var ac=audio(); if(!ac) return;
   var pan = Math.max(-.85,Math.min(.85,((xMundo-camara)-W/2)/Math.max(1,W)));
@@ -898,12 +916,12 @@ function revisarOrientacion(){
 function ajustar(){
   W = window.innerWidth; H = window.innerHeight;
   /* Nitidez sin castigar el rendimiento: DPR hasta 2, menos en pantallas enormes */
-  DPR = Math.min(window.devicePixelRatio||1, [1,1.25,1.5][CALIDAD]);
+  DPR = Math.min(window.devicePixelRatio||1, [1.25,1.75,2][CALIDAD]); /* v3.1: imagen nítida siempre */
   cv.width = Math.round(W*DPR); cv.height = Math.round(H*DPR);
   cv.style.width = W+"px"; cv.style.height = H+"px";
   ctx.setTransform(DPR,0,0,DPR,0,0);
   ctx.imageSmoothingEnabled = true;
-  try{ ctx.imageSmoothingQuality = CALIDAD>=2 ? "high" : "medium"; }catch(e){}
+  try{ ctx.imageSmoothingQuality = "high"; }catch(e){}
   revisarOrientacion();
 }
 window.addEventListener("resize", ajustar);
@@ -2608,7 +2626,7 @@ function dibujarAguaFrente(gy,s,t){
 
 /* ================= Dibujo ================= */
 function rr(x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
-function sombra(x,y,ancho){ ctx.save(); ctx.fillStyle = "rgba(50,15,45,.42)"; ctx.beginPath(); ctx.ellipse(x,y,ancho,ancho*.22,0,0,7); ctx.fill(); ctx.restore(); }
+function sombra(x,y,ancho){ ctx.save(); ctx.translate(x,y); ctx.scale(1,.22); var g=ctx.createRadialGradient(0,0,ancho*.15,0,0,ancho); g.addColorStop(0,"rgba(50,15,45,.48)"); g.addColorStop(.7,"rgba(50,15,45,.28)"); g.addColorStop(1,"rgba(50,15,45,0)"); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(0,0,ancho,0,7); ctx.fill(); ctx.restore(); }
 function emoji(e,x,y,tam,rot){
   ctx.save(); ctx.translate(x,y); if(rot) ctx.rotate(rot);
   ctx.font = tam+"px 'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif";
@@ -2641,7 +2659,7 @@ function dibujarFondo(t){
     var fh = H*1.04, fw = fh * fondoImg.naturalWidth/fondoImg.naturalHeight, fy = H-fh;
     fondoEnMosaico(fondoImg, -(camara*.30), fy, fw, fh);
     /* niebla de profundidad: baja contraste/saturación percibida del fondo */
-    ctx.fillStyle = "rgba(255,248,252,.20)"; ctx.fillRect(0,0,W,gy);
+    ctx.fillStyle = "rgba(255,248,252,.10)"; ctx.fillRect(0,0,W,gy);
     if(!dibujarFondo._velo || dibujarFondo._h!==H){
       dibujarFondo._h = H;
       var v = ctx.createLinearGradient(0,0,0,H);
@@ -4579,8 +4597,8 @@ function bucle(ts){
     cuadrosCalidad = 0;
     var antes = CALIDAD;
     if(fpsEMA<42 && CALIDAD>0) CALIDAD--;
-    else if(fpsEMA>57 && CALIDAD<(ES_GAMA_BAJA?1:2)) CALIDAD++;
-    if(CALIDAD!==antes){ MAX_PARTICULAS = [60,130,260][CALIDAD]; ajustar(); }
+    else if(fpsEMA>57 && CALIDAD<2) CALIDAD++; /* v3.1: hasta el moto e32 puede subir si da los fps */
+    if(CALIDAD!==antes){ MAX_PARTICULAS = [70,160,320][CALIDAD]; document.body.dataset.calidad = CALIDAD; ajustar(); }
   }
   if(!girando){ actualizar(dt); actualizarExtra(dt); actualizarConfeti(dt); } /* en vertical todo espera */
   dibujar(ts/1000);
@@ -5730,7 +5748,7 @@ pintarNiveles=function(){
   pintarNivelesV3();
   var btns=document.querySelectorAll("#lista-niveles .nivel-btn");
   if(btns[6]){ btns[6].disabled=false;
-    btns[6].innerHTML="<b>🎂</b>¡Cumpleaños de Aaron!<br>🎂 ¡NUEVO v3.0! Abierto"; }
+    btns[6].innerHTML="<b>🎂</b>¡Cumpleaños de Aaron!<br>🎂 ¡Cumpleaños! Abierto"; }
 };
 
 /* ---------- 5) CARRERAS DE PERRITOS 🏁 ---------- */
@@ -5895,7 +5913,7 @@ if(menuIzq){
   luces.textContent="✨ 🎬 ✨ 🎪 ✨ 🎬 ✨";
   menuIzq.insertBefore(luces,menuIzq.firstChild);
   var sub=menuIzq.querySelector(".subtitulo");
-  if(sub) sub.innerHTML="🎬 <b>¡RENOVACIÓN v3.0!</b> Cumpleaños 🎂 · Carreras 🏁 · Pase familiar 🎟️<br>🐶 Aventura familiar para todas las edades 🎪";
+  if(sub) sub.innerHTML="🎬 <b>¡GRÁFICOS v3.1!</b> Cumpleaños 🎂 · Carreras 🏁 · Pase familiar 🎟️<br>🐶 Aventura familiar para todas las edades 🎪";
 }
 if(menuDer){
   var filaV3=document.createElement("div"); filaV3.className="fila";

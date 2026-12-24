@@ -7173,7 +7173,7 @@ window.__V42_HIPER__={fondos2560:Object.keys(HIPER).length,grano:true,luces:2,
 
 
 <script>
-/* ================= v4.4 ÉPICA: pies y manos según acción + diversión =================
+/* ================= v4.5 ÉPICA: poses reales de Aaron + diversión (v4.4) =================
    Aaron mueve pies y manos según lo que hace (caminar/correr, saltar, caer,
    celebrar aplaudiendo, nadar a brazadas, esconderse con manos en la cara)
    con crossfade de poses y extremidades simuladas suaves, sin deformar rasgos.
@@ -7223,39 +7223,6 @@ function accionAaron44(){
   if(jugador.corriendo) return "correr";
   return "parado";
 }
-function brazo44(x1,y1,x2,y2,s){
-  ctx.save(); ctx.lineCap="round";
-  ctx.strokeStyle="rgba(146,64,14,.55)"; ctx.lineWidth=16*s;
-  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
-  ctx.strokeStyle="#f6b81f"; ctx.lineWidth=12*s;
-  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
-  ctx.strokeStyle="rgba(255,255,255,.5)"; ctx.lineWidth=3.5*s;
-  ctx.beginPath(); ctx.moveTo(x1,y1-3*s); ctx.lineTo(x2,y2-3*s); ctx.stroke();
-  /* manita */
-  ctx.fillStyle="#ffd9b3"; ctx.strokeStyle="rgba(146,64,14,.65)"; ctx.lineWidth=2*s;
-  ctx.beginPath(); ctx.arc(x2,y2,9.5*s,0,7); ctx.fill(); ctx.stroke();
-  ctx.restore();
-}
-function pie44(x,y,s,dir,levantado){
-  ctx.save(); ctx.translate(x,y); ctx.rotate(dir*(levantado?-.35:.06));
-  ctx.fillStyle="rgba(70,20,50,.35)";
-  ctx.beginPath(); ctx.ellipse(0,5*s,17*s,5*s,0,0,7); ctx.fill();
-  ctx.fillStyle="#7c2d12";
-  ctx.beginPath(); ctx.ellipse(dir*4*s,0,16*s,8*s,0,0,7); ctx.fill();
-  ctx.fillStyle="#fff7ed";
-  ctx.beginPath(); ctx.ellipse(dir*4*s,5*s,16*s,3.6*s,0,0,7); ctx.fill();
-  ctx.restore();
-}
-function lineaMov44(x,y,dir,s,largo,alpha){
-  ctx.save(); ctx.globalAlpha=alpha; ctx.strokeStyle="#fff7cc"; ctx.lineCap="round"; ctx.lineWidth=3.4*s;
-  for(var i=0;i<3;i++){
-    ctx.beginPath();
-    ctx.moveTo(x-dir*(10+i*9)*s, y+(i-1)*11*s);
-    ctx.lineTo(x-dir*(10+i*9+largo)*s, y+(i-1)*11*s);
-    ctx.stroke();
-  }
-  ctx.restore();
-}
 var aaronBase44=dibujarAaron;
 dibujarAaron=function(gy,s,t){
   var accion=accionAaron44();
@@ -7298,62 +7265,11 @@ dibujarAaron=function(gy,s,t){
     ctx.restore();
   }
 
-  /* extremidades simuladas: manos y pies se mueven con la acción */
-  var hombroY=yBase-124*s, hombroX=30*s;
-  if(accion==="correr"){
-    /* brazos opuestos a los pies: pie derecho adelante = mano izquierda adelante */
-    var swing=Math.sin(fase)*(30+22*velRel)*s;
-    var levanta=Math.abs(Math.cos(fase))*10*s;
-    brazo44(cx-hombroX,hombroY,cx-hombroX+dir*swing*.85,yBase-72*s-levanta,s);
-    brazo44(cx+hombroX,hombroY,cx+hombroX-dir*swing*.85,yBase-72*s-(10*s-levanta),s);
-    pie44(cx+dir*Math.sin(fase)*38*s,yBase-4*s-Math.max(0,Math.cos(fase))*13*s,s,dir,Math.cos(fase)>0);
-    pie44(cx-dir*Math.sin(fase)*38*s,yBase-4*s-Math.max(0,-Math.cos(fase))*13*s,s,dir,Math.cos(fase)<0);
-    if(velRel>.55){ lineaMov44(cx-dir*56*s,yBase-96*s,dir,s,26,.5); lineaMov44(cx-dir*50*s,yBase-30*s,dir,s,20,.4); }
-  }else if(accion==="saltar"){
-    var sube=clamp(jugador.vy/(700*s),0,1);
-    brazo44(cx-hombroX,hombroY,cx-(58+14*sube)*s,yBase-(176+22*sube)*s,s);
-    brazo44(cx+hombroX,hombroY,cx+(58+14*sube)*s,yBase-(176+22*sube)*s,s);
-    pie44(cx-20*s,yBase-16*s,s,dir,true);
-    pie44(cx+24*s,yBase-6*s,s,dir,true);
-    lineaMov44(cx,yBase+16*s,dir,s,16,.35);
-  }else if(accion==="caer"){
-    var baja=clamp(-jugador.vy/(700*s),0,1);
-    brazo44(cx-hombroX,hombroY,cx+dir*62*s,yBase-(96-26*baja)*s,s);
-    brazo44(cx+hombroX,hombroY,cx+dir*74*s,yBase-(112-26*baja)*s,s);
-    var pataleo=Math.sin(t*16)*9*s;
-    pie44(cx-22*s,yBase-8*s+pataleo,s,dir,true);
-    pie44(cx+24*s,yBase-8*s-pataleo,s,dir,true);
-    lineaMov44(cx-dir*40*s,yBase-150*s,dir,s,22,.45);
-  }else if(accion==="celebrar"){
-    var aplauso=Math.abs(Math.sin(t*11));
-    var sep=(10+34*aplauso)*s, manosY=yBase-158*s-Math.abs(Math.sin(t*9))*10*s;
-    brazo44(cx-hombroX,hombroY,cx-sep,manosY,s);
-    brazo44(cx+hombroX,hombroY,cx+sep,manosY,s);
-    if(aplauso<.22) emoji("✨",cx,manosY-16*s,34*s,Math.sin(t*11)*.4);
-    pie44(cx-24*s,yBase-4*s,s,dir,false);
-    pie44(cx+26*s,yBase-4*s-Math.abs(Math.sin(t*9+1.5))*10*s,s,dir,true);
-  }else if(accion==="esconderse"){
-    var tiembla=Math.sin(t*22)*2.2*s;
-    brazo44(cx-hombroX,hombroY,cx-24*s+tiembla,yBase-158*s,s);
-    brazo44(cx+hombroX,hombroY,cx+24*s-tiembla,yBase-158*s,s);
-    pie44(cx-20*s,yBase-3*s,s,dir,false);
-    pie44(cx+22*s,yBase-3*s,s,dir,false);
-  }else if(accion==="nadar"||accion==="flotar"){
-    var brazada=accion==="nadar"?t*7:t*2.6;
-    var a1=Math.sin(brazada), a2=Math.sin(brazada+Math.PI);
-    brazo44(cx-hombroX,hombroY-6*s,cx-hombroX+dir*(34+30*a1)*s,yBase-(104+44*a1)*s,s);
-    brazo44(cx+hombroX,hombroY-6*s,cx+hombroX+dir*(34+30*a2)*s,yBase-(104+44*a2)*s,s);
-    var patada=Math.sin(brazada*1.6)*8*s;
-    pie44(cx-24*s,yBase-2*s+patada,s,dir,true);
-    pie44(cx+26*s,yBase-2*s-patada,s,dir,true);
-    if(accion==="nadar"&&Math.random()<.3) emoji("💦",cx-dir*58*s,yBase-58*s+Math.sin(t*9)*8*s,30*s);
-  }else{ /* parado: manos respiran suaves, pies firmes */
-    var respira=Math.sin(t*2.6)*5*s;
-    brazo44(cx-hombroX,hombroY,cx-50*s,yBase-70*s+respira,s);
-    brazo44(cx+hombroX,hombroY,cx+50*s,yBase-70*s-respira,s);
-    pie44(cx-20*s,yBase-3*s,s,dir,false);
-    pie44(cx+22*s,yBase-3*s,s,dir,false);
-  }
+  /* v4.5: sin extremidades dibujadas; solo poses reales + destellos suaves */
+  if(accion==="celebrar"&&Math.abs(Math.sin(t*11))<.22)
+    emoji("✨",cx,yBase-174*s-Math.abs(Math.sin(t*9))*10*s,34*s,Math.sin(t*11)*.4);
+  if(accion==="nadar"&&Math.random()<.3)
+    emoji("💦",cx-dir*58*s,yBase-58*s+Math.sin(t*9)*8*s,30*s);
 };
 
 /* ---------- DIVERSIÓN: cofres, lluvia de estrellas, poderes, combos ---------- */
@@ -7536,7 +7452,6 @@ dibujar=function(t){
         ctx.restore();
         emoji("⚠️",gx,gyG-118*s,30*s);
       }else if(g.estado==="embestida"){
-        lineaMov44(gx,gyG-30*s,g.dir,s,34,.65);
         emoji("💨",gx-g.dir*70*s,gyG-24*s,38*s);
       }else if(g.estado==="descanso"){
         ctx.save();
@@ -7604,7 +7519,7 @@ try{
     setInterval(pintarReto44,30000);
   }
   var sub44=document.querySelector("#menu .subtitulo");
-  if(sub44) sub44.innerHTML="🎬 <b>¡v4.4 ÉPICA!</b> Manos y pies según la acción 👣🙌<br>🎆 Combos con fuegos · 🌠 Lluvia de estrellas · 🎁 Más cofres 🐶";
+  if(sub44) sub44.innerHTML="🎬 <b>¡v4.5 ÉPICA!</b> Aaron con sus poses reales 🐶✨<br>🎆 Combos con fuegos · 🌠 Lluvia de estrellas · 🎁 Más cofres 🐶";
 }catch(e){}
 
 /* controles: ninguna tecla se queda pegada al salir/volver */
@@ -7613,7 +7528,7 @@ window.addEventListener("blur",soltarTodo44);
 document.addEventListener("visibilitychange",function(){ if(document.hidden) soltarTodo44(); });
 document.addEventListener("contextmenu",function(e){ if(estado==="jugando") e.preventDefault(); },{passive:false});
 
-window.__V44_EPICA__={manosPies:["correr","saltar","caer","celebrar","nadar","esconderse"],
+window.__V45_EPICA__={posesReales:["correr","saltar","caer","celebrar","nadar","esconderse"],sinPalos:true,
   fuegosArtificiales:true,cofresExtra:3,lluviaEstrellasSeg:20,
   guardianesPatronClaro:true,poderesCombinables:true,retoEpicoSemanal:true};
 })();

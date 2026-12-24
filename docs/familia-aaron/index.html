@@ -7554,5 +7554,56 @@ window.__V45_EPICA__={posesReales:["correr","saltar","caer","celebrar","nadar","
 </style>
 
 <footer style="text-align:center;padding:14px 10px 22px;font-size:12px;opacity:.75">© 2026 Héctor Valencia. Todos los derechos reservados.</footer>
+<script src="img-36.js"></script>
+<style id="V46_CONTRASTE">
+/* v4.6: mas contraste, fondo menos lavado, personajes y HUD destacan */
+#lienzo{filter:saturate(1.32) contrast(1.19) brightness(.965)}
+body[data-calidad="0"] #lienzo{filter:saturate(1.18) contrast(1.12)}
+#vineta{background:radial-gradient(ellipse at center,transparent 50%,rgba(35,8,55,.46) 100%)}
+#hud .chip,#mision{background:rgba(43,10,60,.78)!important;color:#fff!important;border:2px solid rgba(255,209,102,.9)!important;text-shadow:0 2px 3px rgba(0,0,0,.7);box-shadow:0 4px 14px rgba(0,0,0,.45)}
+#hud .icono-btn{background:rgba(255,255,255,.96)!important;border:3px solid #be185d!important;box-shadow:0 5px 14px rgba(0,0,0,.45)}
+.familia-cine img,.cine-personajes img,.familia-final img{filter:saturate(1.22) contrast(1.13) drop-shadow(0 12px 16px rgba(40,5,45,.6))}
+.ctrl{box-shadow:0 8px 0 rgba(90,10,60,.55),0 14px 24px rgba(0,0,0,.5)!important;border:4px solid rgba(255,255,255,.95)!important}
+</style>
+<script>
+/* v4.6: SIN palos amarillos (causa: la v4.4 instalada dibujaba extremidades
+   por codigo; desde v4.5 no existe ese codigo y los sprites estan limpios).
+   Mas contraste + voces TTS mexicanas nuevas por personaje, frases variadas
+   que se leen exactamente como dicen las letras, rotando sin repetir. */
+(function(){
+"use strict";
+var FRASES46={"aaron": ["👦 ¡Mira, mamá! ¡Hoy voy a juntar todas las estrellas! ⭐", "👦 ¡Corre, corre! ¡La aventura no espera a nadie! 🏃"], "sandra": ["👩 Aaron, mi amor, hoy el salón huele a burbujas y a alegría. 🫧", "👩 Con tu ayuda, cada perrito sale guapísimo y feliz. 🐶"], "hector": ["👑 ¡A ver, travieso! El Gran Jefe también sabe perder con estilo. 😄", "👑 Sombrero puesto y lentes brillando, ¡que empiece la fiesta! 🎉"], "kimberly": ["🎀 ¡Aaron! Te guardé un moño dorado para el perrito campeón. 🏆", "🎀 Hoy peinamos, bañamos y reímos, ¡todo en equipo! 💖"], "pollis": ["🍬 ¡Aaron! Si juntas los dulces, yo pongo la música de la fiesta. 🎵", "🍬 ¡Ese globo es mío! Bueno, mejor lo compartimos, travieso. 🎈"], "cris": ["🚩 ¡Firmes, Aaron! Con orden y sonrisa llegamos a la meta. 🏁", "🚩 Yo marco el camino y tú corres como campeón. 🏆"], "yaya": ["🌸 Mi Aaron hermoso, tu risa es la flor más bonita del parque. 🌼", "🌸 Ven, mi amor, que la Yaya siempre tiene un abrazo listo. 💖"], "sandraAlicia": ["🌹 Aaron, en esta familia el amor se hereda como un tesoro. 💖", "🌹 Tu mamá era igual de traviesa, y mira qué orgullosa estoy. 😄"], "pepe": ["🔌 ¡Aaron! Cable conectado, tele encendida y familia contenta. 📺", "🔌 Un buen técnico siempre trae sus herramientas y su sonrisa. 🛠️"], "cano": ["🧳 ¡Aaron! Vine de lejos solo para verte ganar, campeón. 🏆", "🧳 En mi maleta traigo historias, regalos y mucho cariño. 🎁"], "yayo": ["👴 Nieto, en mis tiempos la aventura empezaba al salir el sol. ☀️", "👴 Cada estrella que juntas es una historia para contar. 📖"], "chela": ["👵 Mi amor, come bien y juega fuerte, como te enseñó tu abuela. 🥰", "👵 Un abrazo de abuela cura cualquier travesura, Aaron. 💖"]};
+var AUDIOS46=window.__AARON_AUDIOS46||{};
+try{ Object.keys(AUDIOS46).forEach(function(k){ AUDIOS_DIALOGO_EXACTO[k]=AUDIOS46[k]; }); }catch(e){}
+var bolsas46={};
+function siguiente46(id){
+  if(!FRASES46[id]) return null;
+  if(!bolsas46[id]||!bolsas46[id].length){
+    bolsas46[id]=FRASES46[id].slice();
+    for(var i=bolsas46[id].length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=bolsas46[id][i];bolsas46[id][i]=bolsas46[id][j];bolsas46[id][j]=t;}
+  }
+  return bolsas46[id].pop();
+}
+var decirBase46=decirFamilia;
+decirFamilia=function(f,txt){
+  if(f&&FRASES46[f.id]&&Math.random()<.55){
+    var nueva=siguiente46(f.id);
+    if(nueva){ burbuja(f.x,300,nueva); hablarPersonaje(f.id,nueva); return; }
+  }
+  decirBase46(f,txt);
+};
+/* Aaron tambien estrena voz al celebrar mision */
+var historiaBase46=historiaYRecord;
+historiaYRecord=function(zona){
+  historiaBase46(zona);
+  setTimeout(function(){ var t=siguiente46("aaron"); if(t){ burbuja(jugador.x,jugador.y+190,t); hablarPersonaje("aaron",t);} },2600);
+};
+try{
+  var sub=document.querySelector("#menu .subtitulo");
+  if(sub) sub.innerHTML="🎬 <b>¡v4.6!</b> Sin palos · Más contraste 🎨<br>🎙️ Voces nuevas de toda la familia 🐶";
+}catch(e){}
+window.__V46__={sinPalos:true,contraste:true,vocesNuevas:Object.keys(AUDIOS46).length,personajes:Object.keys(FRASES46)};
+})();
+</script>
 </body>
 </html>

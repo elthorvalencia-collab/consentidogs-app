@@ -162,6 +162,10 @@
 .perfil-item{display:flex;align-items:center;gap:10px;background:#fff7fa;border:1px solid #ffd3e2;border-radius:14px;padding:11px;margin:9px 0}
 .perfil-item .datos{flex:1;min-width:0}.perfil-item small{display:block;color:#7a5a68}
 .btn.social-pronto{background:#f3f4f6;color:#6b7280;border:2px dashed #d1d5db}
+.btn.google{background:#fff;color:#3c4043;border:2px solid #dadce0}
+.google-boton{display:flex;justify-content:center;min-height:44px;margin:10px 0}
+.perfil-foto{width:44px;height:44px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:8px;border:2px solid #f7a8c4}
+.enlaces-legales{font-size:13px;text-align:center;margin-top:10px}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f7a8c4">
@@ -170,11 +174,12 @@
 <meta name="apple-mobile-web-app-title" content="ConsentiDogs">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
+<script src="https://accounts.google.com/gsi/client" async defer onload="if(window.iniciarBotonGoogle)iniciarBotonGoogle()"></script>
 </head>
 <body>
 <div class="aviso-actualizacion" id="aviso-actualizacion">
   <span id="aviso-actualizacion-texto">🐾 Hay una versión nueva de la app.</span>
-  <a id="aviso-actualizacion-enlace" href="https://github.com/elthorvalencia-collab/consentidogs-app/releases/download/v1.0/consentidogs.apk" target="_blank" rel="noopener">Actualizar</a>
+  <a id="aviso-actualizacion-enlace" href="https://github.com/elthorvalencia-collab/consentidogs-app/releases/download/v1.8/consentidogs.apk" target="_blank" rel="noopener">Actualizar</a>
   <button onclick="cerrarAvisoActualizacion()" aria-label="Cerrar aviso">✕</button>
 </div>
 <div class="aviso-navidad" id="aviso-navidad">🎄 Horario de Navidad: el 25 de diciembre y el 1 de enero permaneceremos cerrados. Agenda tu cita con tiempo por WhatsApp al 833 109 3572. ¡Felices fiestas! 🐾</div>
@@ -502,9 +507,11 @@
       <p class="discreto">Tu número solo se usa para tus citas y puntos. No se muestra a otros clientes.</p>
       <button class="btn whatsapp" onclick="entrarTelefono()">Entrar con mi número</button></div>
     <div class="tarjeta"><h2>Redes sociales</h2>
-      <button class="btn social-pronto" onclick="redSocialPronto('Google')">G&nbsp; Google · se enciende pronto</button>
-      <button class="btn social-pronto" onclick="redSocialPronto('Facebook')">f&nbsp; Facebook · se enciende pronto</button>
-      <p class="discreto">Estamos en registro de Google y Facebook. Por ahora entra como invitado, con tu usuario + PIN o con tu número.</p></div>
+      <div id="google-boton" class="google-boton"></div>
+      <p class="discreto" id="google-aviso">Cargando el botón de Google…</p>
+      <button class="btn social-pronto" onclick="redSocialPronto('Facebook')">f&nbsp; Facebook · en registro</button>
+      <p class="discreto">Facebook sigue en registro y todavía no está encendido. No te pedimos tu contraseña de Facebook.</p>
+      <p class="enlaces-legales"><a href="https://elthorvalencia-collab.github.io/consentidogs-app/privacidad.html" target="_blank" rel="noopener">Privacidad</a> · <a href="https://elthorvalencia-collab.github.io/consentidogs-app/terminos.html" target="_blank" rel="noopener">Términos</a></p></div>
     <div class="tarjeta"><h2>Perfiles en este teléfono</h2><div id="cuenta-lista"></div>
       <label class="campo" for="cuenta-pin-cambio">PIN para cambiar a un perfil con PIN</label>
       <input id="cuenta-pin-cambio" type="password" inputmode="numeric" maxlength="4" placeholder="••••">
@@ -545,8 +552,7 @@
           <input type="password" id="admin-clave" placeholder="Tu contraseña" autocomplete="current-password">
           <p class="error" id="admin-sesion-error"></p>
           <button class="btn" onclick="iniciarSesionAdmin()">Iniciar sesión</button>
-          <button class="btn secundario" onclick="crearCuentaAdmin()">Crear cuenta (primera vez)</button>
-          <p class="discreto">La primera vez crea tu cuenta con tu correo y una contraseña que solo tú sepas. Si te llega un correo de confirmación, confírmalo y luego inicia sesión.</p>
+<p class="discreto">🔐 Registro de administradora cerrado: solo entra la dueña con su correo y contraseña ya registrados.</p>
         </div>
         <button class="btn secundario" id="admin-sesion-salir" style="display:none;" onclick="cerrarSesionAdmin()">Cerrar sesión del servidor</button>
       </div>
@@ -625,7 +631,7 @@
 
 <script>
 "use strict";
-/* ================= ConsentiDogs Tampico v1.7 =================
+/* ================= ConsentiDogs Tampico v1.8 =================
    Precios, citas, puntos y reseñas se sincronizan con el
    servidor (Supabase) cuando hay conexión; todo sigue
    funcionando local sin red. La cita también llega al
@@ -1475,13 +1481,14 @@ function hashPINCliente(pin, sal){
 }
 function errorCuenta(msg){ var e=$("cuenta-error"); if(e){e.textContent=msg||"";e.style.display=msg?"block":"none";} if(msg) toast(msg); }
 function tipoPerfilTexto(p){
-  return p.tipo==="usuario" ? "Usuario + PIN" : p.tipo==="telefono" ? "Teléfono / WhatsApp" : "Invitado";
+  return p.tipo==="google" ? "Google" : p.tipo==="usuario" ? "Usuario + PIN" : p.tipo==="telefono" ? "Teléfono / WhatsApp" : "Invitado";
 }
 function pintarCuenta(){
   var activo=perfilActivo(), lista=perfilesCliente();
   var textoActivo = activo
-    ? '<span class="cuenta-chip">👤 '+esc(activo.nombre)+'</span><p>'+esc(tipoPerfilTexto(activo))
+    ? '<span class="cuenta-chip">'+(activo.foto?'<img class="perfil-foto" src="'+esc(activo.foto)+'" alt="">':'👤 ')+esc(activo.nombre)+'</span><p>'+esc(tipoPerfilTexto(activo))
       +(activo.usuario?' · @'+esc(activo.usuario):'')
+      +(activo.correo?' · '+esc(activo.correo):'')
       +(activo.telefono?' · Tel. '+esc(telefonoCorto(activo.telefono)):'')
       +'</p><p class="discreto">Su perrito, citas, puntos e historial están separados de los demás perfiles.</p>'
     : '<span class="cuenta-chip">🐾 Sin cuenta</span><p>Estás usando los datos guardados en este teléfono sin perfil. Entra con una opción de abajo para separar tus datos.</p>';
@@ -1492,8 +1499,8 @@ function pintarCuenta(){
   if($("cuenta-lista")) $("cuenta-lista").innerHTML=lista.length ? lista.map(function(p){
     var esActivo=activo&&activo.id===p.id;
     return '<div class="perfil-item"><div class="datos"><b>'+esc(p.nombre)+'</b><small>'+esc(tipoPerfilTexto(p))
-      +(p.usuario?' · @'+esc(p.usuario):'')+(p.telefono?' · Tel. '+esc(telefonoCorto(p.telefono)):'')+'</small></div>'
-      +(esActivo?'<b>Activo ✅</b>':'<button class="btn mini" onclick="cambiarPerfilCliente(\''+p.id+'\')">Entrar</button>')+'</div>';
+      +(p.usuario?' · @'+esc(p.usuario):'')+(p.correo?' · '+esc(p.correo):'')+(p.telefono?' · Tel. '+esc(telefonoCorto(p.telefono)):'')+'</small></div>'
+      +(esActivo?'<b>Activo ✅</b>':'<button class="btn mini" onclick="cambiarPerfilCliente(\''+p.id+'\')">'+(p.tipo==="google"?'Entrar con Google':'Entrar')+'</button>')+'</div>';
   }).join("") : '<p>Aún no hay perfiles en este teléfono.</p>';
 }
 function prellenarDatosCliente(){
@@ -1585,6 +1592,9 @@ function entrarUsuarioPIN(){
 function cambiarPerfilCliente(id){
   var p=buscarPerfil(function(x){return x.id===id;});
   if(!p) return;
+  if(p.tipo==="google"){
+    return errorCuenta("Para entrar a ese perfil toca el botón de Google de arriba y elige esa cuenta.");
+  }
   if(p.tipo==="usuario"){
     var pin=($("cuenta-pin-cambio")||{}).value||"";
     if(hashPINCliente(pin.trim(),p.pinSal)!==p.pinHash)
@@ -1593,11 +1603,84 @@ function cambiarPerfilCliente(id){
   activarPerfilCliente(p,false);
 }
 function salirPerfilCliente(){
+  try{ if(window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect(); }catch(e){}
   try{ localStorage.removeItem("cd_perfil_activo"); }catch(e){}
   pintarCuenta(); pintarPerrito(); toast("Estás usando la app sin cuenta 🐾"); irA("inicio");
 }
+
+/* ---------- Entrar con Google (Google Identity Services) ----------
+   El client_id es público. La credencial solo se lee en este
+   dispositivo para crear/activar el perfil local del cliente;
+   no se guarda el token ni se toca la cuenta administradora. */
+var GOOGLE_CLIENT_ID = "196798822627-4a9jb7cl8aaldlm9tdjk269l713qqale.apps.googleusercontent.com";
+var botonGoogleListo = false;
+function decodificarCredencialGoogle(credencial){
+  try{
+    var parte = String(credencial || "").split(".")[1];
+    if(!parte) return null;
+    parte = parte.replace(/-/g,"+").replace(/_/g,"/");
+    while(parte.length % 4) parte += "=";
+    var binario = atob(parte), bytes = new Uint8Array(binario.length);
+    for(var i=0;i<binario.length;i++) bytes[i] = binario.charCodeAt(i);
+    return JSON.parse(new TextDecoder("utf-8").decode(bytes));
+  }catch(e){ return null; }
+}
+function entrarConGoogleRespuesta(respuesta){
+  var datos = decodificarCredencialGoogle(respuesta && respuesta.credential);
+  var ahora = Math.floor(Date.now()/1000);
+  if(!datos || !datos.sub || datos.aud !== GOOGLE_CLIENT_ID ||
+     (datos.iss !== "https://accounts.google.com" && datos.iss !== "accounts.google.com") ||
+     (datos.exp && datos.exp < ahora)){
+    return errorCuenta("No pudimos confirmar tu entrada con Google. Inténtalo otra vez.");
+  }
+  var id = "google-" + datos.sub;
+  var p = buscarPerfil(function(x){ return x.id === id || (x.tipo === "google" && x.googleSub === datos.sub); });
+  var esNuevo = !p;
+  if(esNuevo) p = {id:id, tipo:"google", creado:new Date().toISOString()};
+  p.tipo = "google"; p.googleSub = datos.sub;
+  p.nombre = datos.name || datos.given_name || p.nombre || "Cliente ConsentiDogs";
+  p.correo = datos.email || p.correo || "";
+  p.foto = datos.picture || p.foto || "";
+  if(!esNuevo){
+    guardarPerfilesCliente(perfilesCliente().map(function(x){ return x.id === p.id ? p : x; }));
+  }
+  /* Si es el primer perfil, activarPerfilCliente hereda los datos
+     locales anteriores; si ya había otros, nace separado. */
+  activarPerfilCliente(p, esNuevo);
+}
+function iniciarBotonGoogle(){
+  var caja = $("google-boton"), aviso = $("google-aviso");
+  if(!caja || botonGoogleListo) return;
+  if(location.protocol === "file:"){
+    /* Google no permite iniciar sesión dentro de WebView/file://.
+       En Android se abre la versión web segura, donde el perfil
+       Google queda en el navegador; no se finge dentro del APK. */
+    caja.innerHTML = '<a class="btn google" href="https://elthorvalencia-collab.github.io/consentidogs-app/app/#cuenta">G&nbsp; Entrar con Google (versión web segura)</a>';
+    if(aviso) aviso.textContent = "En la app Android, Google se abre en la versión web segura para proteger tu cuenta. Tu perfil de Google quedará ahí; en esta app puedes seguir con invitado, usuario + PIN o tu número.";
+    botonGoogleListo = true;
+    return;
+  }
+  if(!(window.google && google.accounts && google.accounts.id)){
+    if(aviso) aviso.textContent = "Cargando el botón de Google… si no aparece, revisa tu internet y recarga.";
+    return;
+  }
+  google.accounts.id.initialize({
+    client_id: GOOGLE_CLIENT_ID,
+    callback: entrarConGoogleRespuesta,
+    auto_select: false,
+    cancel_on_tap_outside: true
+  });
+  caja.innerHTML = "";
+  google.accounts.id.renderButton(caja, {
+    type:"standard", theme:"outline", size:"large", text:"continue_with",
+    shape:"pill", logo_alignment:"left", locale:"es", width:320
+  });
+  if(aviso) aviso.textContent = "Al entrar con Google se crea o activa tu perfil separado con tu nombre, correo y foto si Google los comparte. Tu perrito, citas y puntos no se mezclan con otros perfiles.";
+  botonGoogleListo = true;
+}
+
 function redSocialPronto(red){
-  toast(red+" se enciende pronto: estamos en registro. Por ahora usa invitado, usuario + PIN o tu número 🐾");
+  toast(red+" sigue en registro y todavía no está encendido. Por ahora usa Google, invitado, usuario + PIN o tu número 🐾");
   errorCuenta(red+" todavía está en registro y no está encendido. No te pedimos tu contraseña de "+red+".");
 }
 
@@ -1748,29 +1831,7 @@ function iniciarSesionAdmin(){
   }).catch(function(){ errorSesion("Sin conexión. Inténtalo con internet."); });
 }
 function crearCuentaAdmin(){
-  if(!servidorActivo()) return errorSesion("El servidor aún no está conectado en esta versión.");
-  var d = datosSesionAdmin();
-  if(!d.correo || d.clave.length < 6)
-    return errorSesion("Escribe tu correo y una contraseña de al menos 6 caracteres.");
-  $("admin-sesion-error").style.display = "none";
-  fetch(SUPABASE_URL + "/auth/v1/signup", {
-    method: "POST",
-    headers: {"apikey": SUPABASE_ANON_KEY, "Content-Type": "application/json"},
-    body: JSON.stringify({email: d.correo, password: d.clave})
-  }).then(function(r){ return r.json().then(function(j){ return {ok:r.ok, j:j}; }); })
-  .then(function(res){
-    if(res.ok && res.j.access_token){
-      guardar("sesion_admin", {access_token: res.j.access_token,
-        refresh_token: res.j.refresh_token, correo: d.correo});
-      citasServidor = null;
-      toast("Cuenta creada y sesión iniciada ☁️🎉");
-      pintarPanelAdmin();
-    }else if(res.ok){
-      toast("Cuenta creada 📧 Confirma tu correo y luego inicia sesión.");
-    }else{
-      errorSesion("No se pudo crear la cuenta. Puede que ese correo ya tenga cuenta: inicia sesión.");
-    }
-  }).catch(function(){ errorSesion("Sin conexión. Inténtalo con internet."); });
+  return errorSesion("Registro de administradora cerrado. Solo entra la dueña con su correo y contraseña ya registrados.");
 }
 function cerrarSesionAdmin(){
   guardar("sesion_admin", null);
@@ -2095,9 +2156,11 @@ document.addEventListener("DOMContentLoaded", function(){
 
   pintarPromo();
   pintarCuenta();
+  iniciarBotonGoogle();
+  var intentosGoogle=0, relojGoogle=setInterval(function(){ iniciarBotonGoogle(); if(botonGoogleListo || ++intentosGoogle>20) clearInterval(relojGoogle); },500);
   pintarPerrito();
   prellenarDatosCliente();
-  irA("inicio");
+  irA(location.hash==="#cuenta" ? "cuenta" : "inicio");
   cargarDelServidor();
   revisarActualizacion();
 });
@@ -2117,8 +2180,8 @@ document.addEventListener("DOMContentLoaded", function(){
 })();
 
 /* ---------- aviso de actualización (solo app Android instalada) ---------- */
-var VERSION_APP = 8; /* versionCode de esta versión; subir junto con build.gradle y docs/version.json */
-var VERSION_NOMBRE = "1.7";
+var VERSION_APP = 9; /* versionCode de esta versión; subir junto con build.gradle y docs/version.json */
+var VERSION_NOMBRE = "1.8";
 var avisoVersionNueva = 0;
 function cerrarAvisoActualizacion(){
   guardar("avisoActualizacionCerrado", avisoVersionNueva);

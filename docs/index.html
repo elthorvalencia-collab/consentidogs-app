@@ -108,6 +108,7 @@
   .promo-temporada p{font-size:19px;font-weight:700;color:var(--tinta);}
   .aviso-navidad{display:none;background:#166534;color:#fff;padding:14px 16px;font-size:16px;line-height:1.45;text-align:center;font-weight:700;}
 </style>
+<script src="https://accounts.google.com/gsi/client" async defer onload="if(window.iniciarBotonGooglePagina)iniciarBotonGooglePagina()"></script>
 </head>
 <body>
 <div class="aviso-navidad" id="aviso-navidad">🎄 Horario de Navidad: el 25 de diciembre y el 1 de enero permaneceremos cerrados. Agenda tu cita con tiempo por WhatsApp al 833 109 3572. ¡Felices fiestas! 🐾</div>
@@ -136,7 +137,7 @@
     <p class="frase">“Tu peludito merece consentirse” 🐶✨</p>
     <span class="horario">🕙 Lunes a Sábado · 10:00 am – 5:00 pm</span>
     <div class="botones">
-      <a class="btn descargar" href="https://github.com/elthorvalencia-collab/consentidogs-app/releases/download/v1.0/consentidogs.apk">📲 Descargar la app gratis (Android)</a>
+      <a class="btn descargar" href="https://github.com/elthorvalencia-collab/consentidogs-app/releases/download/v1.8/consentidogs.apk">📲 Descargar la app gratis (Android)</a>
       <a class="btn secundario" href="app/">🍎 Instalar la app en iPhone</a>
       <a class="btn whatsapp" href="https://wa.me/528331093572?text=Hola%20ConsentiDogs%2C%20quiero%20agendar%20una%20cita%20para%20mi%20perrito%20%F0%9F%90%B6" target="_blank" rel="noopener">💬 Agendar por WhatsApp</a>
     </div>
@@ -153,7 +154,7 @@
   </div>
 
   <!-- ============ PROMOCIÓN DE TEMPORADA ============ -->
-  <section id="cuenta"><h2 class="titulo">Mi cuenta 🐾</h2><p class="subtitulo">En la app cada persona entra con su propio perfil: invitado, usuario + PIN o número de teléfono/WhatsApp. Su perrito, citas, puntos e historial quedan separados. Google y Facebook se encienden pronto; están en registro.</p><a class="btn secundario" href="app/">👤 Entrar a mi perfil en la app</a></section>
+  <section id="cuenta"><h2 class="titulo">Mi cuenta 🐾</h2><p class="subtitulo">Entra con Google o, en la app, como invitado, con usuario + PIN o con tu número de teléfono/WhatsApp. Cada persona guarda su perrito, citas, puntos e historial por separado.</p><div id="google-boton" style="display:flex;justify-content:center;min-height:44px;margin:12px 0"></div><p class="subtitulo" id="google-estado">Cargando el botón de Google…</p><button class="btn secundario" type="button" onclick="document.getElementById('google-estado').textContent='Facebook sigue en registro y todavía no está encendido. No te pedimos tu contraseña de Facebook.'">f&nbsp; Facebook · en registro</button><a class="btn secundario" href="app/">👤 Entrar a mi perfil en la app</a><p class="subtitulo"><a href="https://elthorvalencia-collab.github.io/consentidogs-app/privacidad.html">Privacidad</a> · <a href="https://elthorvalencia-collab.github.io/consentidogs-app/terminos.html">Términos</a></p></section>
 <section id="promo">
     <div class="tarjeta promo-temporada">
       <h2 class="titulo">🎉 Promoción de temporada</h2>
@@ -306,7 +307,7 @@
       <h2 class="titulo">📲 Descarga la app gratis</h2>
       <p class="subtitulo">Agenda citas, suma puntos y lleva el perfil de tu perrito desde tu celular Android o iPhone.</p>
       <div class="botones">
-        <a class="btn descargar" href="https://github.com/elthorvalencia-collab/consentidogs-app/releases/download/v1.0/consentidogs.apk">📲 Descargar la app (Android)</a>
+        <a class="btn descargar" href="https://github.com/elthorvalencia-collab/consentidogs-app/releases/download/v1.8/consentidogs.apk">📲 Descargar la app (Android)</a>
         <a class="btn secundario" href="app/">🍎 Instalar la app en iPhone</a>
       </div>
       <div class="pasos">
@@ -519,6 +520,77 @@ function cargarHorasOcupadas(){
   });
 }
 
+
+/* Entrar con Google en la página: comparte el perfil local con /app/
+   porque es el mismo sitio. No se guarda el token de Google. */
+var GOOGLE_CLIENT_ID = "196798822627-4a9jb7cl8aaldlm9tdjk269l713qqale.apps.googleusercontent.com";
+var botonGooglePaginaListo = false;
+function decodificarCredencialGooglePagina(credencial){
+  try{
+    var parte=String(credencial||"").split(".")[1]; if(!parte) return null;
+    parte=parte.replace(/-/g,"+").replace(/_/g,"/");
+    while(parte.length%4) parte+="=";
+    var binario=atob(parte), bytes=new Uint8Array(binario.length);
+    for(var i=0;i<binario.length;i++) bytes[i]=binario.charCodeAt(i);
+    return JSON.parse(new TextDecoder("utf-8").decode(bytes));
+  }catch(e){ return null; }
+}
+function pintarGooglePagina(p){
+  var estado=$("google-estado"); if(!estado) return;
+  if(p){
+    estado.innerHTML=(p.foto?'<img src="'+escapar(p.foto)+'" alt="" style="width:38px;height:38px;border-radius:50%;vertical-align:middle;margin-right:8px">':'')
+      +"Hola, <b>"+escapar(p.nombre)+"</b>"+(p.correo?" · "+escapar(p.correo):"")
+      +" 🐾 Tu perfil de Google está activo. En la app verás tu perrito, citas y puntos separados.";
+    if($("cita-dueno")) $("cita-dueno").value=p.nombre||"";
+  }
+}
+function entrarConGooglePagina(respuesta){
+  var datos=decodificarCredencialGooglePagina(respuesta&&respuesta.credential);
+  var ahora=Math.floor(Date.now()/1000);
+  if(!datos||!datos.sub||datos.aud!==GOOGLE_CLIENT_ID||
+     (datos.iss!=="https://accounts.google.com"&&datos.iss!=="accounts.google.com")||
+     (datos.exp&&datos.exp<ahora)){
+    $("google-estado").textContent="No pudimos confirmar tu entrada con Google. Inténtalo otra vez.";
+    return;
+  }
+  var lista=[]; try{ lista=JSON.parse(localStorage.getItem("cd_perfiles_cliente")||"[]"); }catch(e){}
+  var id="google-"+datos.sub, p=null;
+  lista.forEach(function(x){ if(x.id===id||(x.tipo==="google"&&x.googleSub===datos.sub)) p=x; });
+  var esNuevo=!p, primeraVez=lista.length===0;
+  if(esNuevo){ p={id:id,tipo:"google",creado:new Date().toISOString()}; lista.push(p); }
+  p.tipo="google"; p.googleSub=datos.sub;
+  p.nombre=datos.name||datos.given_name||p.nombre||"Cliente ConsentiDogs";
+  p.correo=datos.email||p.correo||""; p.foto=datos.picture||p.foto||"";
+  try{
+    localStorage.setItem("cd_perfiles_cliente",JSON.stringify(lista));
+    localStorage.setItem("cd_perfil_activo",p.id);
+    if(esNuevo&&primeraVez){
+      ["perfil","citas","puntos","canjes","telefono"].forEach(function(clave){
+        var viejo=localStorage.getItem("cd_"+clave), nueva="cd_u_"+p.id+"_"+clave;
+        if(viejo!==null&&localStorage.getItem(nueva)===null) localStorage.setItem(nueva,viejo);
+      });
+    }
+  }catch(e){}
+  pintarGooglePagina(p);
+}
+function iniciarBotonGooglePagina(){
+  var caja=$("google-boton"); if(!caja||botonGooglePaginaListo) return;
+  try{
+    var lista=JSON.parse(localStorage.getItem("cd_perfiles_cliente")||"[]");
+    var activoId=localStorage.getItem("cd_perfil_activo")||"";
+    lista.forEach(function(p){ if(p.id===activoId&&p.tipo==="google") pintarGooglePagina(p); });
+  }catch(e){}
+  if(!(window.google&&google.accounts&&google.accounts.id)) return;
+  google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:entrarConGooglePagina,auto_select:false,cancel_on_tap_outside:true});
+  caja.innerHTML="";
+  google.accounts.id.renderButton(caja,{type:"standard",theme:"outline",size:"large",text:"continue_with",shape:"pill",logo_alignment:"left",locale:"es",width:320});
+  if($("google-estado").textContent.indexOf("Cargando")===0)
+    $("google-estado").textContent="Al entrar con Google se crea o activa tu perfil separado con tu nombre, correo y foto si Google los comparte.";
+  botonGooglePaginaListo=true;
+}
+
+iniciarBotonGooglePagina();
+var intentosGooglePagina=0, relojGooglePagina=setInterval(function(){ iniciarBotonGooglePagina(); if(botonGooglePaginaListo||++intentosGooglePagina>20) clearInterval(relojGooglePagina); },500);
 pintarAvisoNavidad();
 pintarServicios();
 llenarFormulario();

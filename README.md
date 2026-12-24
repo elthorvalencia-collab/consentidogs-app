@@ -4,7 +4,7 @@ App de la estética canina **ConsentiDogs Tampico** (by Sandra Valencia), lista 
 descargar como APK directo, sin pasar todavía por Google Play.
 
 - 🌐 **Página web:** https://elthorvalencia-collab.github.io/consentidogs-app/
-- 📲 **Descarga directa de la app (Android):** https://github.com/elthorvalencia-collab/consentidogs-app/releases/download/v1.0/consentidogs.apk
+- 📲 **Descarga directa de la app (Android):** https://github.com/elthorvalencia-collab/consentidogs-app/releases/download/v1.8/consentidogs.apk
 
 - 📍 Av. Lázaro Cárdenas 607, colonia Tampico Altamira, Altamira, Tamaulipas
 - 🕙 Lunes a sábado, 10:00 am – 5:00 pm
@@ -34,6 +34,19 @@ descargar como APK directo, sin pasar todavía por Google Play.
   y datos de transferencia, ver citas, aprobar/rechazar pagos, marcar citas completadas
   (suma puntos), subir fotos y ver reseñas.
 
+## Cuentas de cliente (v1.8)
+
+- **Entrar con Google** real (Google Identity Services) en la página y en la
+  versión web/iPhone: crea o activa un perfil separado con nombre, correo y foto
+  si Google los comparte, sin mezclar perrito, citas ni puntos. En Android
+  WebView Google no permite iniciar sesión dentro de la app, así que el botón
+  abre la versión web segura; dentro del APK siguen invitado, usuario + PIN y
+  teléfono/WhatsApp.
+- **Facebook sigue en registro** (pendiente de Meta) y no está encendido.
+- Registro de administradora cerrado: solo entra la dueña ya registrada.
+- Privacidad: https://elthorvalencia-collab.github.io/consentidogs-app/privacidad.html
+  · Términos: https://elthorvalencia-collab.github.io/consentidogs-app/terminos.html
+
 ## Cómo compila
 
 Es un proyecto Android mínimo en **Java** (sin Kotlin): una `MainActivity` con WebView
@@ -51,14 +64,14 @@ La compilación se hace en **GitHub Actions** con el workflow
 `.github/workflows/build-apk.yml`: instala Java 17 y Gradle, corre
 `gradle assembleDebug` (no hay wrapper), sube el artefacto
 **`consentidogs-debug-apk`** y además **publica el APK como asset de la release
-pública `v1.0`** (`consentidogs.apk`), para que los clientes lo descarguen de un
+pública `v1.8`** (`consentidogs.apk`), para que los clientes lo descarguen de un
 toque desde la página web. En recompilaciones actualiza el asset con `--clobber`.
 
 ## Página web (GitHub Pages)
 
 En `docs/index.html` vive la página del negocio (una sola página HTML/CSS/JS sin
 CDN, responsive, con el logo embebido): portada con botón grande **“Descargar la
-app gratis”** (descarga directa del APK de la release v1.0, con los pasos de
+app gratis”** (descarga directa del APK de la release v1.8, con los pasos de
 instalación) y **“Agendar por WhatsApp”**, ¿por qué elegirnos?, servicios y
 paquetes (precios “por confirmar”), formulario de cita (solo lunes a sábado,
 10:00 am–4:00 pm) que envía el resumen por WhatsApp, galería antes/después,

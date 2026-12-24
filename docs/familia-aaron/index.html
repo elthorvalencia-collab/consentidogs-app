@@ -493,7 +493,7 @@ body[data-calidad="0"] #lienzo{filter:none}
     <p>⭐ <b>Aaron Valencia</b>, el travieso más alegre ⭐<br>
     👩 Su mamá: <b>Sandra Valencia</b>, dueña de <b>CONSENTIDOGS</b> 🐶<br>
     🎮 Hecho con cariño por su <b>tío Héctor</b>, en Tampico Altamira, Tamaulipas 🇲🇽<br>
-    💖 La familia: <b>Kimberly</b> (asistente de Sandra en ConsentiDogs), <b>tío Pepe</b> (técnico instalador de cable 🔌), <b>Cano</b> (el tío foráneo que viene de vez en cuando 🧳),
+    💖 La familia: <b>Kimberly</b> (asistente de Sandra en ConsentiDogs), <b>tío Pepe</b> (técnico instalador de cable 🔌), <b>Cano</b> (el tío foráneo que viene de vez en cuando 🧳), <b>Pollis</b> 🍬 y <b>Cris</b> 🚩 (hijos del tío Pepe, hermanos de Kimberly),
     <b>abuelos Yayo y Chela</b> 👴👵<br>
     👑 Y el <b>Gran Jefe Tío Héctor</b>, boss final de la fiesta 🎉<br>🏊 En la alberca: Sandra y Kimberly en camastros, los abuelos bajo la sombrilla, el tío Cano con aguas frescas y el tío Héctor de guardavidas travieso 🛟</p>
     <button class="btn rosa" onclick="regresar()">◀ VOLVER</button>
@@ -2049,6 +2049,10 @@ function actualizar(dt){
         if(nivel.reto.conectores>=4) aviso("🔌 ¡Llévaselos al tío Pepe! ◀️",1800); }
       else if(o.tipo==="ingrediente"){ nivel.reto.ingredientes++; puntos += 10; aviso(o.e+" Ingrediente "+nivel.reto.ingredientes+" de 3",1100);
         if(nivel.reto.ingredientes>=3) aviso("🥐 ¡Vuelve con la abuela Chela!",1800); }
+      else if(o.tipo==="dulcePollis"){ nivel.reto.dulcesPollis=(nivel.reto.dulcesPollis||0)+1; puntos += 10; aviso("🍬 Dulce "+nivel.reto.dulcesPollis+" de 3",1100);
+        if(nivel.reto.dulcesPollis>=3) aviso("🍬 ¡Llévaselos a Pollis!",1800); }
+      else if(o.tipo==="banderaCris"){ nivel.reto.banderasCris=(nivel.reto.banderasCris||0)+1; puntos += 10; aviso("🚩 Bandera "+nivel.reto.banderasCris+" de 3",1100);
+        if(nivel.reto.banderasCris>=3) aviso("🚩 ¡Vuelve con Cris!",1800); }
       else if(o.tipo==="temporada"){ recogerTemporada(o); }
       else if(o.tipo==="semana"){ recogerSemana(o); }
       else{
@@ -3031,7 +3035,7 @@ function dibujarFamilia(f,gy,s,t){
 function dibujarBoss(gy,s,t){
   var b = nivel.boss;
   /* familia animando desde los lados */
-  var porra = [["sandra",180],["kimberly",420],["pepe",660],["cano",2180],["yayo",2350],["chela",2500]];
+  var porra = [["sandra",180],["kimberly",420],["pepe",660],["pollis",900],["cris",1140],["cano",2180],["yayo",2350],["chela",2500]];
   porra.forEach(function(p,i){
     var x = p[1]-camara; if(x<-180||x>W+180) return;
     var img = p[0]==="sandra" ? imgSprites.sandra : imgFamilia[p[0]];
@@ -5785,6 +5789,8 @@ function pintarPista(){
   var filas=[{e:CARRERA.perrito,nombre:"Tú ("+apodoActual()+")",pos:CARRERA.pos.yo||0},
     {e:"🐶",nombre:"Sandra",pos:CARRERA.pos.sandra||0},
     {e:"🐕",nombre:"Tío Héctor",pos:CARRERA.pos.hector||0},
+    {e:"🍬",nombre:"Pollis",pos:CARRERA.pos.pollis||0},
+    {e:"🚩",nombre:"Cris",pos:CARRERA.pos.cris||0},
     {e:"👻",nombre:"Tu fantasma",pos:CARRERA.pos.fantasma||0}];
   document.getElementById("carrera-pista").innerHTML=filas.map(function(f){
     var pct=Math.min(100,f.pos);
@@ -5799,7 +5805,7 @@ function pintarPista(){
 window.correrPerrito=function(){
   audio();
   if(!CARRERA.activa){
-    CARRERA.activa=true; CARRERA.pos={yo:0,sandra:0,hector:0,fantasma:0};
+    CARRERA.activa=true; CARRERA.pos={yo:0,sandra:0,hector:0,pollis:0,cris:0,fantasma:0};
     CARRERA.t0=Date.now();
     document.getElementById("carrera-estado").textContent="🏁 ¡Corre, corre, corre!";
     clearInterval(CARRERA.timer);
@@ -5808,9 +5814,11 @@ window.correrPerrito=function(){
       var ritmo=guardado.carreraRecord?100/(guardado.carreraRecord*10):2.1;
       CARRERA.pos.sandra+=1.55+Math.random()*1.15;
       CARRERA.pos.hector+=1.35+Math.random()*1.45;
+      CARRERA.pos.pollis+=1.45+Math.random()*1.25;
+      CARRERA.pos.cris+=1.5+Math.random()*1.2;
       CARRERA.pos.fantasma+=ritmo*(0.92+Math.random()*.16);
       pintarPista();
-      var rivales=[["Sandra 🐶",CARRERA.pos.sandra],["el tío Héctor 🐕",CARRERA.pos.hector],["tu fantasma 👻",CARRERA.pos.fantasma]];
+      var rivales=[["Sandra 🐶",CARRERA.pos.sandra],["el tío Héctor 🐕",CARRERA.pos.hector],["Pollis 🍬",CARRERA.pos.pollis],["Cris 🚩",CARRERA.pos.cris],["tu fantasma 👻",CARRERA.pos.fantasma]];
       for(var i=0;i<rivales.length;i++) if(rivales[i][1]>=100){ terminarCarrera(false,rivales[i][0]); return; }
     },100);
     pintarPista(); return;
@@ -6972,6 +6980,196 @@ window.__V42_HIPER__={fondos2560:Object.keys(HIPER).length,grano:true,luces:2,
 .logo-app-menu{filter:saturate(1.12) contrast(1.05) drop-shadow(0 14px 22px rgba(80,10,60,.5))}
 </style>
 
+
+<script src="img-35.js"></script>
+<script>
+/* v4.3: Pollis y Cris, hijos del tio Pepe y hermanos de Kimberly, con
+   participacion real: retos, dialogos con voz, menu cine, creditos,
+   foto final, porra del boss, carreras y misiones online. */
+(function(){
+  var NUEVOS={pollis:__AARON_IMG[84],cris:__AARON_IMG[85]};
+  ["pollis","cris"].forEach(function(k){
+    FAMILIA_IMG[k]=NUEVOS[k]; imgFamilia[k]=new Image(); imgFamilia[k].src=NUEVOS[k];
+  });
+  guardado.familia=guardado.familia||{};
+  function agregar(zona,obj){
+    if(FAMILIA_ZONA[zona] && !FAMILIA_ZONA[zona].some(function(f){return f.id===obj.id;}))
+      FAMILIA_ZONA[zona].push(obj);
+  }
+  agregar(1,{id:"pollis",nombre:"🍬 Pollis",x:3050,extra:"🍬🎈",pitch:1.25});
+  agregar(2,{id:"cris",nombre:"🚩 Cris",x:3300,extra:"🚩🏁",pitch:1.05});
+  if(FAMILIA_ZONA[6]){
+    FAMILIA_ZONA[6].forEach(function(f){
+      if(f.id==="kimberly") f.x=800;
+      if(f.id==="yaya") f.x=1340;
+      if(f.id==="sandraAlicia") f.x=1700;
+    });
+    agregar(6,{id:"pollis",nombre:"🍬 Pollis",x:980,extra:"🎤🍬",pitch:1.25,sinPaseo:true});
+    agregar(6,{id:"cris",nombre:"🚩 Cris",x:1160,extra:"🎤🚩",pitch:1.05,sinPaseo:true});
+  }
+  if(!LOGROS.some(function(l){return l.id==="pollis";}))
+    LOGROS.push({id:"pollis",e:"🍬",nombre:"Dulces con Pollis"},
+      {id:"cris",e:"🚩",nombre:"Banderas con Cris"},
+      {id:"hermanos",e:"👨‍👧‍👦",nombre:"Los tres hermanos: Kimberly, Pollis y Cris"});
+  try{
+    CAPITULOS[1].objetivos.push({txt:"🍬 Junta 3 dulces con Pollis en casa",
+      ok:function(){return !!guardado.logros.pollis;}});
+    CAPITULOS[1].cine.splice(2,0,{q:"pollis",
+      t:"🍬 ¡Aaron! Soy Pollis, hijo del tío Pepe. ¿Me ayudas con los dulces de la fiesta? 🎈"});
+    CAPITULOS[2].objetivos.push({txt:"🚩 Coloca 3 banderas del recorrido con Cris",
+      ok:function(){return !!guardado.logros.cris;}});
+    CAPITULOS[2].cine.splice(2,0,{q:"cris",
+      t:"🚩 ¡Aaron! Soy Cris. Con orden y una sonrisa, ¡a marcar el recorrido del parque! 🏁"});
+    CINE_FINAL.splice(CINE_FINAL.length-1,0,
+      {q:"pollis",t:"🍬 ¡Aaron lo logró! ¡Dulces para celebrar, familia! 🎉"},
+      {q:"cris",t:"🚩 ¡Firmes y felices! ¡Campeón de la familia, Aaron! 🏆"});
+  }catch(e){}
+  var FRASES={
+    pollis:["🍬 ¡Aaron! Soy Pollis, hermano de Kimberly. ¡A jugar se ha dicho! 🎈",
+      "🍬 Mi papá Pepe dice que en equipo todo sale mejor 🔌",
+      "🍬 ¿Viste mis dulces? ¡Son para compartir con la familia! 🎉",
+      "🍬 Kimberly, Cris y yo somos el equipo de hermanos 👨‍👧‍👦",
+      "🍬 Si se riega algo, lo juntamos entre todos, travieso 💪",
+      "🍬 ¡Esa sonrisa tuya vale más que un dulce, Aaron! 😄",
+      "🍬 En el cumpleaños yo ayudo con los globos 🎈",
+      "🍬 Corre, Aaron, yo te echo porras desde aquí 🎉",
+      "🍬 La casa se pone alegre cuando llegas tú 🏠",
+      "🍬 ¡Vamos por más estrellas, campeón! ⭐"],
+    cris:["🚩 ¡Aaron! Soy Cris, hermano de Kimberly. ¡Firmes y a jugar! 🏁",
+      "🚩 Con orden y disciplina, cada misión sale bien 💪",
+      "🚩 Mi papá Pepe me enseñó a trabajar con cuidado 🔌",
+      "🚩 Kimberly, Pollis y yo cuidamos a la familia 👨‍👧‍👦",
+      "🚩 Una sonrisa amplia abre todas las puertas, travieso 😄",
+      "🚩 En el parque marcamos el recorrido con banderas 🚩",
+      "🚩 Si te cansas, respiras y sigues, como campeón 🏆",
+      "🚩 Yo te echo porras en la carrera, Aaron 🏁",
+      "🚩 La familia unida es nuestro mejor equipo 💖",
+      "🚩 ¡A celebrar el cumpleaños con orden y alegría! 🎂"]
+  };
+  var bolsas={},ultima={};
+  function fraseDe(id){
+    var bolsa=bolsas[id];
+    if(!bolsa||!bolsa.length){
+      bolsa=FRASES[id].slice();
+      for(var i=bolsa.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=bolsa[i];bolsa[i]=bolsa[j];bolsa[j]=t;}
+      if(bolsa.length>1&&bolsa[bolsa.length-1]===ultima[id]){var t2=bolsa[0];bolsa[0]=bolsa[bolsa.length-1];bolsa[bolsa.length-1]=t2;}
+    }
+    var f=bolsa.pop(); bolsas[id]=bolsa; ultima[id]=f; return f;
+  }
+  function decir43(f,txt){
+    burbuja(f.x,300,txt);
+    if(burbujas.length) burbujas[burbujas.length-1].vida=Math.max(3,Math.min(6.5,txt.length/18));
+    /* la voz lee exactamente las letras mostradas */
+    hablarPersonaje(f.id==="pollis"?"kimberly":"pepe",txt);
+  }
+  function aportarHermanos(pts){
+    try{
+      var hoy=new Date();
+      var fila={codigo:"HERMANOS-"+hoy.getFullYear()+"-"+(hoy.getMonth()+1),
+        sala:guardado.salaFamiliar||"global",apodo:apodoActual(),tipo:"hermanos",resultado:pts};
+      if(navigator.onLine && typeof servidorListo==="function" && servidorListo()){
+        servidorFetch("retos",{method:"POST",body:JSON.stringify(fila)})
+          .then(function(){ aviso("🌐 ¡Aporte de los hermanos subido a tu sala familiar! 👨‍👧‍👦",2400); })
+          .catch(function(){
+            if(guardado.online&&guardado.online.pendientes) guardado.online.pendientes.push(fila);
+            guardar();
+          });
+      }else if(guardado.online&&guardado.online.pendientes){
+        guardado.online.pendientes.push(fila); guardar();
+        aviso("📱 Aporte guardado: se sube cuando haya internet 🌐",2400);
+      }
+    }catch(e){}
+  }
+  function revisarHermanos(){
+    if(guardado.familia.pollis&&guardado.familia.cris&&guardado.familia.kimberly&&!guardado.logros.hermanos){
+      desbloquear("hermanos"); agregarColeccion("👨‍👧‍👦 Foto de los tres hermanos");
+      recompensaFamilia(100,"👨‍👧‍👦 ¡Kimberly, Pollis y Cris, equipo completo!");
+      aportarHermanos(100);
+    }
+  }
+  var hablarBase43=hablarFamilia;
+  hablarFamilia=function(f){
+    if(!f||(f.id!=="pollis"&&f.id!=="cris")){ hablarBase43(f); return; }
+    expresar("😄",2); avanceDiario("familia"); ganarXP(4);
+    nivel.reto=nivel.reto||{activo:{}}; nivel.reto.activo=nivel.reto.activo||{};
+    if(f.id==="pollis"&&nivelIdx===1){
+      if(guardado.familia.pollis){ decir43(f,fraseDe("pollis")); return; }
+      if(!nivel.reto.activo.pollis){
+        nivel.reto.activo.pollis=true; nivel.reto.dulcesPollis=nivel.reto.dulcesPollis||0;
+        [900,2100,3900].forEach(function(x){
+          nivel.objetos.push({e:"🍬",x:x,y:110,tipo:"dulcePollis",tomado:false,fase:Math.random()*6}); });
+        decir43(f,"🍬 ¡Hola, Aaron! Soy Pollis, hijo del tío Pepe y hermano de Kimberly. Se me regaron 3 dulces de la fiesta, ¿me ayudas a juntarlos? 🎈");
+        aviso("🍬 Mini reto: junta 3 dulces para Pollis",2200);
+      }else if((nivel.reto.dulcesPollis||0)>=3){
+        guardado.familia.pollis=true; guardar(); desbloquear("pollis");
+        decir43(f,"🍬 ¡Gracias, Aaron! ¡Ya tenemos dulces para toda la familia! 🎉");
+        recompensaFamilia(60,"🍬 ¡Reto de Pollis cumplido!");
+        agregarColeccion("🍬 Dulces de Pollis"); aportarHermanos(60); revisarHermanos();
+      }else decir43(f,"🍬 Llevas "+(nivel.reto.dulcesPollis||0)+" de 3 dulces, Aaron. ¡Tú puedes! 🎈");
+      return;
+    }
+    if(f.id==="cris"&&nivelIdx===2){
+      if(guardado.familia.cris){ decir43(f,fraseDe("cris")); return; }
+      if(!nivel.reto.activo.cris){
+        nivel.reto.activo.cris=true; nivel.reto.banderasCris=nivel.reto.banderasCris||0;
+        [1200,2600,4300].forEach(function(x){
+          nivel.objetos.push({e:"🚩",x:x,y:110,tipo:"banderaCris",tomado:false,fase:Math.random()*6}); });
+        decir43(f,"🚩 ¡Hola, Aaron! Soy Cris, hijo del tío Pepe y hermano de Kimberly. Con orden y una sonrisa marcamos el recorrido: junta 3 banderas del parque 🏁");
+        aviso("🚩 Mini reto: junta 3 banderas para Cris",2200);
+      }else if((nivel.reto.banderasCris||0)>=3){
+        guardado.familia.cris=true; guardar(); desbloquear("cris");
+        decir43(f,"🚩 ¡Recorrido marcado, Aaron! ¡Firmes, felices y en equipo! 🏆");
+        recompensaFamilia(70,"🚩 ¡Reto de Cris cumplido!");
+        agregarColeccion("🚩 Bandera de Cris"); aportarHermanos(70); revisarHermanos();
+      }else decir43(f,"🚩 Llevas "+(nivel.reto.banderasCris||0)+" de 3 banderas, Aaron. ¡Sigue así, campeón! 🏁");
+      return;
+    }
+    decir43(f,fraseDe(f.id));
+  };
+  /* menu cine: los tres hermanos juntos, Kimberly, Pollis y Cris */
+  var strip=document.querySelector(".familia-cine");
+  if(strip&&!strip.querySelector('img[alt="Pollis"]')){
+    var kim=strip.querySelector('img[alt="Kimberly"]');
+    var ip=document.createElement("img"); ip.src=NUEVOS.pollis; ip.alt="Pollis";
+    var ic=document.createElement("img"); ic.src=NUEVOS.cris; ic.alt="Cris";
+    if(kim){ kim.after(ip); ip.after(ic); }
+    else{ strip.appendChild(ip); strip.appendChild(ic); }
+  }
+  var sub=document.querySelector("#menu .subtitulo");
+  if(sub) sub.innerHTML="🎬 <b>¡v4.3!</b> Pollis 🍬 y Cris 🚩 se unen a la aventura 👨‍👧‍👦<br>🎵 Música original · 🌐 Misiones online en familia 🐶";
+  var cred=document.querySelector("#creditos .tarjeta p");
+  if(cred&&cred.innerHTML.indexOf("Pollis")<0)
+    cred.innerHTML+="<br>🍬 <b>Pollis</b> y 🚩 <b>Cris</b>, hijos del tío Pepe y hermanos de Kimberly 👨‍👧‍👦";
+  var fin=document.querySelector("#final .familia-final");
+  if(fin&&!document.getElementById("final-pollis")){
+    var i1=document.createElement("img"); i1.id="final-pollis"; i1.alt="Pollis"; i1.src=NUEVOS.pollis;
+    var i2=document.createElement("img"); i2.id="final-cris"; i2.alt="Cris"; i2.src=NUEVOS.cris;
+    fin.appendChild(i1); fin.appendChild(i2);
+  }
+  /* misiones online: tarjeta del reto de los tres hermanos */
+  var abrirBase43=window.abrirOnline;
+  if(abrirBase43) window.abrirOnline=function(){
+    abrirBase43();
+    try{
+      var cont=document.querySelector("#online .tarjeta"); if(!cont) return;
+      var card=document.getElementById("online-hermanos");
+      if(!card){
+        card=document.createElement("div"); card.className="cap-card"; card.id="online-hermanos";
+        var lid=document.getElementById("online-lideres");
+        if(lid) lid.after(card); else cont.appendChild(card);
+      }
+      var hechos=(guardado.familia.kimberly?1:0)+(guardado.familia.pollis?1:0)+(guardado.familia.cris?1:0);
+      card.innerHTML="<h3>👨‍👧‍👦 Reto online de los tres hermanos</h3>"+
+        "<p>Kimberly 🎀 · Pollis 🍬 · Cris 🚩<br>Completa sus retos y suma ⭐ a tu sala familiar.</p>"+
+        "<p class='obj'>Progreso: <b>"+hechos+"/3 hermanos</b> "+(hechos===3?"✔️ ¡Equipo completo!":"")+"</p>"+
+        '<div style="background:#fde7f3;border-radius:999px;height:18px;overflow:hidden">'+
+        '<div style="height:100%;width:'+(hechos/3*100)+'%;background:linear-gradient(90deg,#4ade80,#fbbf24)"></div></div>';
+    }catch(e){}
+  };
+  window.__V43_HERMANOS__={pollis:true,cris:true,frases:20,
+    zonas:{pollis:[1,6],cris:[2,6]}};
+})();
+</script>
 
 <footer style="text-align:center;padding:14px 10px 22px;font-size:12px;opacity:.75">© 2026 Héctor Valencia. Todos los derechos reservados.</footer>
 </body>

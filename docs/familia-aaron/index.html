@@ -770,6 +770,9 @@ body[data-calidad="0"] #lienzo{filter:none}
 <script src="img-19.js"></script>
 <script src="img-20.js"></script>
 <script src="img-21.js"></script>
+<script src="img-22.js"></script>
+<script src="img-23.js"></script>
+<script src="img-24.js"></script>
 <script>
 "use strict";
 /* ============================================================
@@ -6044,6 +6047,118 @@ requestAnimationFrame(bucle);
 /* v3.2: la columna de botones del menú es la zona deslizable del riel/flechas */
 (function(){var d=document.querySelector(".menu-der");if(d){d.classList.add("lista-scroll");d.scrollTop=0;}
  if(typeof actualizarPistaScroll==="function")setTimeout(actualizarPistaScroll,60);})();
+</script>
+
+<script>
+/* v3.2 familia real: Sandra, Pepe técnico y Cano con su parecido de foto;
+   Héctor de camisa roja en menú/cumpleaños (el boss conserva sombrero y lentes verdes);
+   Yaya y Sandra Alicia, abuela de Aaron, personajes nuevos con diálogos y voz. */
+(function(){
+  var NUEVOS={sandra:window.__AARON_IMG[53],pepe:window.__AARON_IMG[54],cano:window.__AARON_IMG[55],
+              hectorRojo:window.__AARON_IMG[56],yaya:window.__AARON_IMG[57],sandraAlicia:window.__AARON_IMG[58]};
+  SPRITES.sandra=NUEVOS.sandra;
+  imgSprites.sandra=new Image(); imgSprites.sandra.src=NUEVOS.sandra;
+  ["pepe","cano","hectorRojo","yaya","sandraAlicia"].forEach(function(k){
+    FAMILIA_IMG[k]=NUEVOS[k]; imgFamilia[k]=new Image(); imgFamilia[k].src=NUEVOS[k];
+  });
+  var fs=document.getElementById("final-sandra"); if(fs) fs.src=NUEVOS.sandra;
+  var cs=document.getElementById("cine-sandra"); if(cs) cs.src=NUEVOS.sandra;
+  /* menú cine con la familia de la foto */
+  var strip=document.querySelector(".familia-cine");
+  if(strip){
+    var orden=[[NUEVOS.hectorRojo,"Tío Héctor",""],[NUEVOS.sandra,"Sandra, mamá de Aaron",""],
+      [SPRITES.reir,"Aaron","cine-aaron"],[NUEVOS.yaya,"Yaya",""],
+      [NUEVOS.sandraAlicia,"Sandra Alicia, abuela de Aaron",""],
+      [FAMILIA_IMG.kimberly,"Kimberly",""],[FAMILIA_IMG.yayo,"Abuelo Yayo",""],[FAMILIA_IMG.chela,"Abuela Chela",""]];
+    strip.innerHTML=orden.map(function(o,i){
+      return '<img src="'+o[0]+'" alt="'+o[1]+'" class="'+o[2]+'" style="animation-delay:'+(i*.13)+'s">';
+    }).join("");
+  }
+  /* NPC nuevos: casa, parque y cumpleaños; Héctor rojo en el cumpleaños */
+  if(FAMILIA_ZONA[1] && !FAMILIA_ZONA[1].some(function(f){return f.id==="sandraAlicia";}))
+    FAMILIA_ZONA[1].push({id:"sandraAlicia",nombre:"🌹 Abuela Sandra Alicia",x:4300,extra:"🌹💖",pitch:1.05});
+  if(FAMILIA_ZONA[2] && !FAMILIA_ZONA[2].some(function(f){return f.id==="yaya";}))
+    FAMILIA_ZONA[2].push({id:"yaya",nombre:"🌸 Yaya",x:4700,extra:"🌸💖",pitch:1.15});
+  if(FAMILIA_ZONA[6]){
+    FAMILIA_ZONA[6].forEach(function(f){ if(f.id==="hector"){ f.id="hectorRojo"; } });
+    if(!FAMILIA_ZONA[6].some(function(f){return f.id==="yaya";})){
+      FAMILIA_ZONA[6].push({id:"yaya",nombre:"🌸 Yaya",x:1020,extra:"🎤🌸",pitch:1.15,sinPaseo:true});
+      FAMILIA_ZONA[6].push({id:"sandraAlicia",nombre:"🌹 Abuela Sandra Alicia",x:1240,extra:"🎤🌹",pitch:1.05,sinPaseo:true});
+    }
+  }
+  /* diálogos variados sin repetición; la voz lee exactamente las letras */
+  var FRASES={
+    yaya:["🌸 ¡Mi Aaron hermoso! Ven a darle un abrazo a tu Yaya 💖",
+      "🌸 Qué bonito día para jugar en familia, travieso ☀️",
+      "🌸 Tu sonrisa es mi flor favorita, Aaron 🌸",
+      "🌸 Con calma y cariño, todo se logra, mi amor 💖",
+      "🌸 ¿Ya comiste, travieso? La Yaya siempre pregunta 🥰",
+      "🌸 Eres la alegría de toda la familia, Aaron 🎉",
+      "🌸 Si te cansas, descansas conmigo un ratito 💖",
+      "🌸 Qué orgullosa estoy de ti, campeón 🏆",
+      "🌸 La familia unida es el mejor tesoro 💖",
+      "🌸 ¡A jugar, Aaron! Yo te echo porras desde aquí 🎉"],
+    sandraAlicia:["🌹 ¡Mi nieto hermoso! Ven con tu abuela Sandra Alicia 💖",
+      "🌹 Tu mamá Sandra era igual de traviesa de niña, Aaron 😄",
+      "🌹 En esta casa siempre hay un abrazo para ti, mi amor 🏠",
+      "🌹 Qué orgullosa estoy de mi hija y de mi nieto 💖",
+      "🌹 Con paciencia y amor, la familia crece fuerte 🌹",
+      "🌹 ¿Quieres que te cuente un cuento de cuando tu mamá era niña? 📖",
+      "🌹 Eres el tesoro de tu abuela, Aaron 💎",
+      "🌹 Cuida a los perritos como tu mamá te enseñó 🐶",
+      "🌹 Si algo se pone difícil, tu abuela cree en ti 💪",
+      "🌹 ¡Feliz de verte, campeón! Toda la familia te ama 🎉"],
+    hectorRojo:["👑 ¡Ese es mi sobrino! Hoy el tío Héctor viene de fiesta 🎉",
+      "👑 ¡A romper la piñata, Aaron! Yo te echo porras 🪅",
+      "👑 Hoy no hay boss, hoy hay pastel y dulces 🎂",
+      "👑 ¡Qué familia tan bonita tenemos, travieso! 💖",
+      "👑 Tú puedes con todo, campeón, tu tío lo sabe 💪",
+      "👑 ¡Feliz cumpleaños, Aaron! ¡A celebrar en grande! 🎈"]
+  };
+  var bolsas={},ultima={};
+  function fraseDe(id){
+    var bolsa=bolsas[id];
+    if(!bolsa||!bolsa.length){
+      bolsa=FRASES[id].slice();
+      for(var i=bolsa.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=bolsa[i];bolsa[i]=bolsa[j];bolsa[j]=t;}
+      if(bolsa.length>1&&bolsa[bolsa.length-1]===ultima[id]){var t2=bolsa[0];bolsa[0]=bolsa[bolsa.length-1];bolsa[bolsa.length-1]=t2;}
+    }
+    var f=bolsa.pop(); bolsas[id]=bolsa; ultima[id]=f; return f;
+  }
+  var hablarBaseV32=hablarFamilia;
+  hablarFamilia=function(f){
+    if(f&&FRASES[f.id]){
+      expresar("😄",2); avanceDiario("familia"); ganarXP(4);
+      var txt=fraseDe(f.id);
+      if(f.id==="hectorRojo"){ burbuja(f.x,300,txt); hablarPersonaje("hector",txt); }
+      else decirFamilia(f,txt);
+      return;
+    }
+    hablarBaseV32(f);
+  };
+  /* créditos y foto final con Yaya y Sandra Alicia */
+  var cred=document.querySelector("#creditos .tarjeta p");
+  if(cred&&cred.innerHTML.indexOf("Sandra Alicia")<0)
+    cred.innerHTML+="<br>🌸 <b>Yaya</b> y 🌹 <b>Sandra Alicia</b>, abuela de Aaron y mamá de Sandra 💖";
+  var fin=document.querySelector("#final .familia-final");
+  if(fin&&!document.getElementById("final-yaya")){
+    var i1=document.createElement("img"); i1.id="final-yaya"; i1.alt="Yaya"; i1.src=NUEVOS.yaya;
+    var i2=document.createElement("img"); i2.id="final-sandra-alicia"; i2.alt="Sandra Alicia, abuela de Aaron"; i2.src=NUEVOS.sandraAlicia;
+    fin.appendChild(i1); fin.appendChild(i2);
+  }
+  window.__V32_FAMILIA__={nuevos:Object.keys(NUEVOS),frases:Object.keys(FRASES).reduce(function(a,k){return a+FRASES[k].length;},0)};
+})();
+</script>
+
+<script>
+/* v3.2: Kimberly con su parecido de foto (muchacha de rosa) */
+(function(){
+  var K=window.__AARON_IMG[59];
+  FAMILIA_IMG.kimberly=K; imgFamilia.kimberly=new Image(); imgFamilia.kimberly.src=K;
+  var fk=document.getElementById("final-kimberly"); if(fk) fk.src=K;
+  document.querySelectorAll('.familia-cine img[alt="Kimberly"]').forEach(function(i){i.src=K;});
+  window.__V32_KIMBERLY__=true;
+})();
 </script>
 </body>
 </html>

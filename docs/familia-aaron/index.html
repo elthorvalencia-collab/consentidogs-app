@@ -773,8 +773,6 @@ body[data-calidad="0"] #lienzo{filter:none}
 <script src="img-22.js"></script>
 <script src="img-23.js"></script>
 <script src="img-24.js"></script>
-<script src="img-25.js"></script>
-<script src="img-26.js"></script>
 <script>
 "use strict";
 /* ============================================================
@@ -5120,7 +5118,7 @@ document.addEventListener("visibilitychange", function(){ if(document.hidden) gu
 window.addEventListener("pagehide", guardar);
 
 /* ---------- Voces: leen exactamente las letras mostradas ---------- */
-var PERFILES_VOZ = {
+var PERFILES_VOZ = window.PERFILES_VOZ = {
   aaron:{pitch:1.65,rate:1.02,femenina:false}, sandra:{pitch:1.02,rate:.94,femenina:true},
   kimberly:{pitch:1.28,rate:1.0,femenina:true}, pepe:{pitch:.9,rate:.95,femenina:false},
   cano:{pitch:.84,rate:.94,femenina:false}, yayo:{pitch:.76,rate:.86,femenina:false},
@@ -5130,7 +5128,7 @@ var PERFILES_VOZ = {
 /* Solo se usa un audio incrustado si su frase registrada coincide palabra por palabra.
    Sin coincidencia exacta, speechSynthesis lee el texto visible: nunca dice otra cosa. */
 var FRASES_AUDIO_EXACTO = {};
-var AUDIOS_DIALOGO_EXACTO = {"aaron|¡yo puedo! ¡aaron el travieso a la orden!":window.__AARON_IMG[36],"aaron|¡vamos, familia! ¡la aventura nos espera!":window.__AARON_IMG[37],"sandra|¡aaron, mi amor! tu sonrisa hace que todo consentidogs brille.":window.__AARON_IMG[38],"sandra|con paciencia y cariño, cada perrito sale waupísimo.":window.__AARON_IMG[39],"kimberly|¡hola, aaron! hoy traigo moños de todos los colores.":window.__AARON_IMG[40],"kimberly|los perritos se ponen felices cuando te ven llegar.":window.__AARON_IMG[41],"pepe|¡aaron! hoy el cable quedó derechito como regla.":window.__AARON_IMG[42],"pepe|un técnico revisa dos veces y trabaja con cuidado.":window.__AARON_IMG[43],"cano|¡aaron! cada viaje me hace extrañar más a la familia.":window.__AARON_IMG[44],"cano|te traje historias de lugares lejanos, travieso.":window.__AARON_IMG[45],"yayo|érase una vez un travieso valiente llamado aaron.":window.__AARON_IMG[46],"yayo|en mis tiempos jugábamos hasta que salían las estrellas.":window.__AARON_IMG[47],"chela|¡mi amor! ven por tu abrazo de abuela.":window.__AARON_IMG[48],"chela|con cariño y paciencia todo sale bien, aaron.":window.__AARON_IMG[49],"hector|¡aaron! el gran jefe también sabe jugar limpio.":window.__AARON_IMG[50],"hector|¡ese es mi sobrino! pero todavía no me ganas tan fácil.":window.__AARON_IMG[51]};
+var AUDIOS_DIALOGO_EXACTO = window.AUDIOS_DIALOGO_EXACTO = {"aaron|¡yo puedo! ¡aaron el travieso a la orden!":window.__AARON_IMG[36],"aaron|¡vamos, familia! ¡la aventura nos espera!":window.__AARON_IMG[37],"sandra|¡aaron, mi amor! tu sonrisa hace que todo consentidogs brille.":window.__AARON_IMG[38],"sandra|con paciencia y cariño, cada perrito sale waupísimo.":window.__AARON_IMG[39],"kimberly|¡hola, aaron! hoy traigo moños de todos los colores.":window.__AARON_IMG[40],"kimberly|los perritos se ponen felices cuando te ven llegar.":window.__AARON_IMG[41],"pepe|¡aaron! hoy el cable quedó derechito como regla.":window.__AARON_IMG[42],"pepe|un técnico revisa dos veces y trabaja con cuidado.":window.__AARON_IMG[43],"cano|¡aaron! cada viaje me hace extrañar más a la familia.":window.__AARON_IMG[44],"cano|te traje historias de lugares lejanos, travieso.":window.__AARON_IMG[45],"yayo|érase una vez un travieso valiente llamado aaron.":window.__AARON_IMG[46],"yayo|en mis tiempos jugábamos hasta que salían las estrellas.":window.__AARON_IMG[47],"chela|¡mi amor! ven por tu abrazo de abuela.":window.__AARON_IMG[48],"chela|con cariño y paciencia todo sale bien, aaron.":window.__AARON_IMG[49],"hector|¡aaron! el gran jefe también sabe jugar limpio.":window.__AARON_IMG[50],"hector|¡ese es mi sobrino! pero todavía no me ganas tan fácil.":window.__AARON_IMG[51]};
 
 var ultimoDialogo = null, temporizadorAaron = null, audioVoz22 = null;
 function textoParaVoz(txt){
@@ -6181,6 +6179,7 @@ requestAnimationFrame(bucle);
   window.__V32_YAYO__=true;
 })();
 </script>
+
 <script>
 /* v3.3: Aaron igualito a su foto (parado/correr/saltar/celebrar) + Sandra con su parecido real
    (cabello largo suelto, lentes grandes) + abrazo de mamá en menú cine, cinemática y foto final. */
@@ -6229,9 +6228,8 @@ requestAnimationFrame(bucle);
   window.__V33_AARON_IGUALITO__={poses:["parado","correr","saltar","reir"],sandraNueva:true,abrazo:true};
 })();
 </script>
-<script src="img-27.js"></script>
 <script>
-/* ================= v4.0 ÉPICA =================
+/* ================= v4.1 =================
    Guías de juegos aplicadas sin perder nada de v3.3:
    - 3 capas parallax con perspectiva atmosférica (lejos con niebla cálida,
      medio nítido, primer plano suave que pasa rápido)
@@ -6479,13 +6477,14 @@ window.__V4_EPICA__={capas:3,fondosNuevos:["parque","casa"],ambiente:true,reacci
 #menu{background:radial-gradient(130% 95% at 50% 0%,#fff3d6 0%,#ffd6ec 34%,#f472b6 64%,#5b21b6 100%)}
 @media (prefers-reduced-motion:reduce){.familia-cine img{animation:none}}
 </style>
-<script src="img-28.js"></script><script>
+
+<script>
 /* ================= v4.1: logo nuevo, caminata real, fondos únicos por tramo,
    música original libre de derechos y misiones online familiares ================= */
 (function(){
 "use strict";
 /* ---------- LOGO NUEVO ---------- */
-var LOGO_APP=window.__AARON_IMG[68];
+var LOGO_APP=window.__AARON_IMG[69];
 try{
   document.querySelectorAll('link[rel="icon"],link[rel="apple-touch-icon"]').forEach(function(l){ l.href=LOGO_APP; });
   var izq=document.querySelector("#menu .menu-izq");
@@ -6499,7 +6498,7 @@ try{
 }catch(e){}
 
 /* ---------- CAMINATA REAL: 8 cuadros, pies alternando ---------- */
-var PASOS=[window.__AARON_IMG[69],window.__AARON_IMG[70],window.__AARON_IMG[71],window.__AARON_IMG[72],window.__AARON_IMG[73],window.__AARON_IMG[74],window.__AARON_IMG[75],window.__AARON_IMG[76]];
+var PASOS=[window.__AARON_IMG[70],window.__AARON_IMG[71],window.__AARON_IMG[72],window.__AARON_IMG[73],window.__AARON_IMG[74],window.__AARON_IMG[75],window.__AARON_IMG[76],window.__AARON_IMG[77]];
 PASOS.forEach(function(src,i){
   SPRITES["paso"+(i+1)]=src;
   var im=new Image(); im.src=src; imgSprites["paso"+(i+1)]=im;
@@ -6553,7 +6552,7 @@ dibujarAaron=function(gy,s,t){
 };
 
 /* ---------- FONDOS ÚNICOS: taller nuevo + diseño por tramo ---------- */
-FONDOS.taller=window.__AARON_IMG[77];
+FONDOS.taller=window.__AARON_IMG[78];
 (function(){ var im=new Image(); im.src=FONDOS.taller; imgFondos.taller=im; })();
 /* Cada zona: 3 tramos (inicio/centro/secreto) con decoración, luz y letrero propios.
    Nada se repite igual: los adornos viven en posiciones del mundo, no en mosaico. */
@@ -6865,7 +6864,7 @@ window.__V41__={logo:true,pasos:8,fondosPorTramo:Object.keys(TRAMOS).length,
 </style>
 
 
-<script src="img-29.js"></script><script src="img-30.js"></script><script src="img-31.js"></script><script src="img-32.js"></script><script src="img-33.js"></script><script src="img-34.js"></script><script>
+<script>
 /* ================= v4.2 HIPERREALISTA (máximo en este formato) =================
    Fondos 2560px con detalle/textura reforzados, luz cinematográfica, sombras
    de contacto y ambientales, reflejos en piso/agua, grano de película sutil,
@@ -6873,8 +6872,8 @@ window.__V41__={logo:true,pasos:8,fondosPorTramo:Object.keys(TRAMOS).length,
    reales: en moto e32 baja efectos (no la imagen) para no trabarse. */
 (function(){
 "use strict";
-var HIPER={salon:window.__AARON_IMG[78],casa:window.__AARON_IMG[79],parque:window.__AARON_IMG[80],taller:window.__AARON_IMG[81],
-           alberca:window.__AARON_IMG[82],cumpleanos:window.__AARON_IMG[83],fiesta:window.__AARON_IMG[80]};
+var HIPER={salon:window.__AARON_IMG[79],casa:window.__AARON_IMG[80],parque:window.__AARON_IMG[81],taller:window.__AARON_IMG[82],
+           alberca:window.__AARON_IMG[83],cumpleanos:window.__AARON_IMG[84],fiesta:window.__AARON_IMG[85]};
 Object.keys(HIPER).forEach(function(k){
   FONDOS[k]=HIPER[k]; var im=new Image(); im.src=HIPER[k]; imgFondos[k]=im;
 });
@@ -6981,13 +6980,12 @@ window.__V42_HIPER__={fondos2560:Object.keys(HIPER).length,grano:true,luces:2,
 </style>
 
 
-<script src="img-35.js"></script>
 <script>
 /* v4.3: Pollis y Cris, hijos del tio Pepe y hermanos de Kimberly, con
    participacion real: retos, dialogos con voz, menu cine, creditos,
    foto final, porra del boss, carreras y misiones online. */
 (function(){
-  var NUEVOS={pollis:__AARON_IMG[84],cris:__AARON_IMG[85]};
+  var NUEVOS={pollis:window.__AARON_IMG[86],cris:window.__AARON_IMG[87]};
   ["pollis","cris"].forEach(function(k){
     FAMILIA_IMG[k]=NUEVOS[k]; imgFamilia[k]=new Image(); imgFamilia[k].src=NUEVOS[k];
   });
@@ -7554,10 +7552,7 @@ window.__V45_EPICA__={posesReales:["correr","saltar","caer","celebrar","nadar","
 </style>
 
 <footer style="text-align:center;padding:14px 10px 22px;font-size:12px;opacity:.75">© 2026 Héctor Valencia. Todos los derechos reservados.</footer>
-<script src="img-36.js"></script>
-<script src="img-37.js"></script>
-<script src="img-38.js"></script>
-<script src="img-39.js"></script>
+
 <style id="V46_CONTRASTE">
 /* v4.6: mas contraste, fondo menos lavado, personajes y HUD destacan */
 #lienzo{filter:saturate(1.32) contrast(1.19) brightness(.965)}
@@ -7576,7 +7571,7 @@ body[data-calidad="0"] #lienzo{filter:saturate(1.18) contrast(1.12)}
 (function(){
 "use strict";
 var FRASES46={"aaron": ["👦 ¡Mira, mamá! ¡Hoy voy a juntar todas las estrellas! ⭐", "👦 ¡Corre, corre! ¡La aventura no espera a nadie! 🏃"], "sandra": ["👩 Aaron, mi amor, hoy el salón huele a burbujas y a alegría. 🫧", "👩 Con tu ayuda, cada perrito sale guapísimo y feliz. 🐶"], "hector": ["👑 ¡A ver, travieso! El Gran Jefe también sabe perder con estilo. 😄", "👑 Sombrero puesto y lentes brillando, ¡que empiece la fiesta! 🎉"], "kimberly": ["🎀 ¡Aaron! Te guardé un moño dorado para el perrito campeón. 🏆", "🎀 Hoy peinamos, bañamos y reímos, ¡todo en equipo! 💖"], "pollis": ["🍬 ¡Aaron! Si juntas los dulces, yo pongo la música de la fiesta. 🎵", "🍬 ¡Ese globo es mío! Bueno, mejor lo compartimos, travieso. 🎈"], "cris": ["🚩 ¡Firmes, Aaron! Con orden y sonrisa llegamos a la meta. 🏁", "🚩 Yo marco el camino y tú corres como campeón. 🏆"], "yaya": ["🌸 Mi Aaron hermoso, tu risa es la flor más bonita del parque. 🌼", "🌸 Ven, mi amor, que la Yaya siempre tiene un abrazo listo. 💖"], "sandraAlicia": ["🌹 Aaron, en esta familia el amor se hereda como un tesoro. 💖", "🌹 Tu mamá era igual de traviesa, y mira qué orgullosa estoy. 😄"], "pepe": ["🔌 ¡Aaron! Cable conectado, tele encendida y familia contenta. 📺", "🔌 Un buen técnico siempre trae sus herramientas y su sonrisa. 🛠️"], "cano": ["🧳 ¡Aaron! Vine de lejos solo para verte ganar, campeón. 🏆", "🧳 En mi maleta traigo historias, regalos y mucho cariño. 🎁"], "yayo": ["👴 Nieto, en mis tiempos la aventura empezaba al salir el sol. ☀️", "👴 Cada estrella que juntas es una historia para contar. 📖"], "chela": ["👵 Mi amor, come bien y juega fuerte, como te enseñó tu abuela. 🥰", "👵 Un abrazo de abuela cura cualquier travesura, Aaron. 💖"]};
-var AUDIOS46=window.__AARON_AUDIOS46||{};
+var AUDIOS46={"aaron|\u00a1mira, mam\u00e1! \u00a1hoy voy a juntar todas las estrellas! \u2b50": window.__AARON_IMG[88], "aaron|\u00a1corre, corre! \u00a1la aventura no espera a nadie!": window.__AARON_IMG[89], "sandra|aaron, mi amor, hoy el sal\u00f3n huele a burbujas y a alegr\u00eda.": window.__AARON_IMG[90], "sandra|con tu ayuda, cada perrito sale guap\u00edsimo y feliz.": window.__AARON_IMG[91], "hector|\u00a1a ver, travieso! el gran jefe tambi\u00e9n sabe perder con estilo.": window.__AARON_IMG[92], "hector|sombrero puesto y lentes brillando, \u00a1que empiece la fiesta!": window.__AARON_IMG[93], "kimberly|\u00a1aaron! te guard\u00e9 un mo\u00f1o dorado para el perrito campe\u00f3n.": window.__AARON_IMG[94], "kimberly|hoy peinamos, ba\u00f1amos y re\u00edmos, \u00a1todo en equipo!": window.__AARON_IMG[95], "pollis|\u00a1aaron! si juntas los dulces, yo pongo la m\u00fasica de la fiesta.": window.__AARON_IMG[96], "pollis|\u00a1ese globo es m\u00edo! bueno, mejor lo compartimos, travieso.": window.__AARON_IMG[97], "cris|\u00a1firmes, aaron! con orden y sonrisa llegamos a la meta.": window.__AARON_IMG[98], "cris|yo marco el camino y t\u00fa corres como campe\u00f3n.": window.__AARON_IMG[99], "yaya|mi aaron hermoso, tu risa es la flor m\u00e1s bonita del parque.": window.__AARON_IMG[100], "yaya|ven, mi amor, que la yaya siempre tiene un abrazo listo.": window.__AARON_IMG[101], "sandraAlicia|aaron, en esta familia el amor se hereda como un tesoro.": window.__AARON_IMG[102], "sandraAlicia|tu mam\u00e1 era igual de traviesa, y mira qu\u00e9 orgullosa estoy.": window.__AARON_IMG[103], "pepe|\u00a1aaron! cable conectado, tele encendida y familia contenta.": window.__AARON_IMG[104], "pepe|un buen t\u00e9cnico siempre trae sus herramientas y su sonrisa.": window.__AARON_IMG[105], "cano|\u00a1aaron! vine de lejos solo para verte ganar, campe\u00f3n.": window.__AARON_IMG[106], "cano|en mi maleta traigo historias, regalos y mucho cari\u00f1o.": window.__AARON_IMG[107], "yayo|nieto, en mis tiempos la aventura empezaba al salir el sol.": window.__AARON_IMG[108], "yayo|cada estrella que juntas es una historia para contar.": window.__AARON_IMG[109], "chela|mi amor, come bien y juega fuerte, como te ense\u00f1\u00f3 tu abuela.": window.__AARON_IMG[110], "chela|un abrazo de abuela cura cualquier travesura, aaron.": window.__AARON_IMG[111]};
 try{ Object.keys(AUDIOS46).forEach(function(k){ AUDIOS_DIALOGO_EXACTO[k]=AUDIOS46[k]; }); }catch(e){}
 var bolsas46={};
 function siguiente46(id){
@@ -7609,17 +7604,22 @@ window.__V46__={sinPalos:true,contraste:true,vocesNuevas:Object.keys(AUDIOS46).l
 })();
 </script>
 <script>
-/* v4.7: voces con acento mexicano creadas por Muse (TTS es-MX Dalia/Jorge). */
+/* v4.7: voces con acento mexicano creadas por Muse (TTS es-MX Dalia/Jorge,
+   tono y ritmo por personaje). 48 frases nuevas + audios exactos de todos
+   los dialogos familiares: leen exactamente las letras. Si el celular no
+   tiene voz es-MX, NO se usa voz extranjera/robot: mandan los audios. */
 (function(){
 "use strict";
 var FRASES47={"aaron": ["👦 ¡Órale! ¡Hoy sí voy a ganar todas las estrellas, mamá! ⭐", "👦 ¡Ándale, perrito! ¡Corre conmigo, no te quedes atrás! 🐶", "👦 ¡Qué padre! ¡La fiesta ya empezó y yo soy el travieso! 🎉", "👦 ¡Mira, tío Héctor! ¡Ya casi te alcanzo, jefe! 👑"], "sandra": ["👩 Órale, mi amor, ponte derechito que hoy vas a brillar. ✨", "👩 Ándale, Aaron, ayúdame con los perritos y luego jugamos. 🐶", "👩 Qué bonito es verte reír, mi travieso hermoso. 💖", "👩 Con calma y cariño, todo sale bien, mi amor. 🌈"], "hector": ["👑 ¡Órale, sobrino! El Gran Jefe llegó con todo el estilo. 😄", "👑 Ándale, travieso, a ver si hoy me ganas la fiesta. 🎉", "👑 Sombrero, lentes y porras: así manda el tío Héctor. 👑", "👑 ¡Ese es mi sobrino! ¡Puro orgullo de Tampico Altamira! 🏆"], "kimberly": ["🎀 ¡Órale, Aaron! Hoy traigo moños padrísimos para todos. 🎀", "🎀 Ándale, campeón, ayúdame a peinar a este perrito. 🐶", "🎀 Qué padre quedó ese corte, ¿verdad, travieso? ✨", "🎀 En equipo, Sandra, tú y yo hacemos magia. 💖"], "pollis": ["🍬 ¡Órale, Aaron! Traje dulces para compartir con todos. 🍬", "🍬 Ándale, travieso, agarra un globo y a jugar. 🎈", "🍬 Qué padre es ser hermanos: Kimberly, Cris y yo te cuidamos. 💖", "🍬 Si me ayudas, te echo porras bien fuerte, campeón. 🎉"], "cris": ["🚩 ¡Órale, Aaron! Firmes y con sonrisa, como debe ser. 🏁", "🚩 Ándale, campeón, paso a paso llegamos a la meta. 🏆", "🚩 Qué padre es jugar en familia, travieso. 💖", "🚩 Yo marco el camino y tú corres con todo. 🚩"], "yaya": ["🌸 Órale, mi Aaron hermoso, ven a darme un abrazo. 💖", "🌸 Ándale, mi amor, cuéntame qué jugaste hoy. 🌼", "🌸 Qué padre es verte crecer, mi travieso. ✨", "🌸 La Yaya siempre te guarda un lugarcito en su corazón. 💖"], "sandraAlicia": ["🌹 Órale, mi nieto hermoso, qué guapo te ves hoy. 💖", "🌹 Ándale, Aaron, ven a contarme tus aventuras. 📖", "🌹 Qué padre es tener a toda la familia junta. 🎉", "🌹 Tu abuela Sandra Alicia está orgullosísima de ti. 🏆"], "pepe": ["🔌 ¡Órale, Aaron! Ya quedó la tele, a ver caricaturas. 📺", "🔌 Ándale, campeón, pásame esa herramienta con cuidado. 🛠️", "🔌 Qué padre es trabajar y luego jugar en familia. 💪", "🔌 Cable derechito y familia contenta, así mero. 🔌"], "cano": ["🧳 ¡Órale, Aaron! Ya llegué, y traje sorpresas. 🎁", "🧳 Ándale, campeón, cuéntame todo lo que ha pasado. 📖", "🧳 Qué padre es volver a casa con la familia. 🏠", "🧳 Aunque ande lejos, siempre pienso en ustedes. 💖"], "yayo": ["👴 Órale, nieto, siéntate que te cuento una historia. 📖", "👴 Ándale, Aaron, con paciencia se llega lejos. ⭐", "👴 Qué padre es verte jugar como en mis tiempos. 🌳", "👴 Cada día contigo es un tesoro, mi campeón. 💖"], "chela": ["👵 Órale, mi amor, ven a comer algo rico. 🥰", "👵 Ándale, Aaron, un abrazo de abuela y a jugar. 💖", "👵 Qué padre es tener a la familia cerquita. 🏠", "👵 Come bien, juega fuerte y ríe mucho, mi amor. ✨"]};
-var AUDIOS47=window.__AARON_AUDIOS47||{};
+var AUDIOS47={"aaron|¡guau! ¡esto está buenísimo!": window.__AARON_IMG[112], "aaron|¡uno, dos, tres… y a jugar!": window.__AARON_IMG[113], "aaron|¡te amo, mamá!": window.__AARON_IMG[114], "aaron|¡soy rápido, valiente y travieso!": window.__AARON_IMG[115], "aaron|¡a juntar estrellas para todos!": window.__AARON_IMG[116], "aaron|¡jaja! ¡otra vez, otra vez!": window.__AARON_IMG[117], "aaron|¡ayudar a la familia es mi superpoder!": window.__AARON_IMG[118], "aaron|¡aaron lo logró!": window.__AARON_IMG[119], "aaron|¡órale! ¡hoy sí voy a ganar todas las estrellas, mamá!": window.__AARON_IMG[120], "aaron|¡ándale, perrito! ¡corre conmigo, no te quedes atrás!": window.__AARON_IMG[121], "aaron|¡qué padre! ¡la fiesta ya empezó y yo soy el travieso!": window.__AARON_IMG[122], "aaron|¡mira, tío héctor! ¡ya casi te alcanzo, jefe!": window.__AARON_IMG[123], "cano|¡aaron! cada viaje me hace extrañar más a la familia": window.__AARON_IMG[124], "cano|¡qué bonito es volver a casa!": window.__AARON_IMG[125], "cano|te traje historias de lugares lejanos, travieso": window.__AARON_IMG[126], "cano|aunque viva lejos, mi corazón siempre vuelve aquí": window.__AARON_IMG[127], "cano|¿adivina qué traigo en la maleta? ¡sorpresas!": window.__AARON_IMG[128], "cano|la familia es el mejor destino del mundo": window.__AARON_IMG[129], "cano|cuando crezcas, viajaremos juntos, campeón": window.__AARON_IMG[130], "cano|vine de lejos, pero llegué justo para la fiesta": window.__AARON_IMG[131], "cano|tu abrazo vale más que cualquier regalo, aaron": window.__AARON_IMG[132], "cano|cuéntame tus aventuras mientras descanso un rato": window.__AARON_IMG[133], "cano|¡órale, aaron! ya llegué, y traje sorpresas.": window.__AARON_IMG[134], "cano|ándale, campeón, cuéntame todo lo que ha pasado.": window.__AARON_IMG[135], "cano|qué padre es volver a casa con la familia.": window.__AARON_IMG[136], "cano|aunque ande lejos, siempre pienso en ustedes.": window.__AARON_IMG[137], "chela|¡mi amor! ven por tu abrazo de abuela": window.__AARON_IMG[138], "chela|¡abrazo de familia, siempre!": window.__AARON_IMG[139], "chela|con cariño y paciencia todo sale bien, aaron": window.__AARON_IMG[140], "chela|¿ya comiste? una abuela siempre pregunta eso": window.__AARON_IMG[141], "chela|tu risa es la música más bonita de la casa": window.__AARON_IMG[142], "chela|cuida a los perritos como ellos te cuidan a ti": window.__AARON_IMG[143], "chela|cada día contigo es una fiesta en mi corazón": window.__AARON_IMG[144], "chela|si estás cansado, descansa en mis brazos, mi amor": window.__AARON_IMG[145], "chela|las flores crecen mejor cuando se les habla bonito": window.__AARON_IMG[146], "chela|eres mi travieso favorito, no se lo digas a nadie": window.__AARON_IMG[147], "chela|órale, mi amor, ven a comer algo rico.": window.__AARON_IMG[148], "chela|ándale, aaron, un abrazo de abuela y a jugar.": window.__AARON_IMG[149], "chela|qué padre es tener a la familia cerquita.": window.__AARON_IMG[150], "chela|come bien, juega fuerte y ríe mucho, mi amor.": window.__AARON_IMG[151], "cris|¡aaron! soy cris, hermano de kimberly. ¡firmes y a jugar!": window.__AARON_IMG[152], "cris|¡a celebrar el cumpleaños con orden y alegría!": window.__AARON_IMG[153], "cris|con orden y disciplina, cada misión sale bien": window.__AARON_IMG[154], "cris|mi papá pepe me enseñó a trabajar con cuidado": window.__AARON_IMG[155], "cris|kimberly, pollis y yo cuidamos a la familia ‍ ‍": window.__AARON_IMG[156], "cris|una sonrisa amplia abre todas las puertas, travieso": window.__AARON_IMG[157], "cris|en el parque marcamos el recorrido con banderas": window.__AARON_IMG[158], "cris|si te cansas, respiras y sigues, como campeón": window.__AARON_IMG[159], "cris|yo te echo porras en la carrera, aaron": window.__AARON_IMG[160], "cris|la familia unida es nuestro mejor equipo": window.__AARON_IMG[161], "cris|¡órale, aaron! firmes y con sonrisa, como debe ser.": window.__AARON_IMG[162], "cris|ándale, campeón, paso a paso llegamos a la meta.": window.__AARON_IMG[163], "cris|qué padre es jugar en familia, travieso.": window.__AARON_IMG[164], "cris|yo marco el camino y tú corres con todo.": window.__AARON_IMG[165], "hector|¡aaron! el gran jefe también sabe jugar limpio": window.__AARON_IMG[166], "hector|¡pulgar arriba para el mejor sobrino del mundo!": window.__AARON_IMG[167], "hector|¡ese es mi sobrino! hoy el tío héctor viene de fiesta": window.__AARON_IMG[168], "hector|¡a romper la piñata, aaron! yo te echo porras": window.__AARON_IMG[169], "hector|hoy no hay boss, hoy hay pastel y dulces": window.__AARON_IMG[170], "hector|¡qué familia tan bonita tenemos, travieso!": window.__AARON_IMG[171], "hector|tú puedes con todo, campeón, tu tío lo sabe": window.__AARON_IMG[172], "hector|¡feliz cumpleaños, aaron! ¡a celebrar en grande!": window.__AARON_IMG[173], "hector|¡ese es mi sobrino! pero todavía no me ganas tan fácil": window.__AARON_IMG[174], "hector|sombrero puesto, lentes brillando… ¡a la aventura!": window.__AARON_IMG[175], "hector|un campeón ayuda a su familia y luego celebra": window.__AARON_IMG[176], "hector|¡hic! cuidado con mis burbujas traviesas": window.__AARON_IMG[177], "hector|si me llevas un taco, negociamos como caballeros": window.__AARON_IMG[178], "hector|tu tío héctor siempre estará en tu equipo, campeón": window.__AARON_IMG[179], "hector|¡a ver quién llega primero, travieso!": window.__AARON_IMG[180], "hector|la fiesta no empieza hasta que llega aaron": window.__AARON_IMG[181], "hector|¡órale, sobrino! el gran jefe llegó con todo el estilo.": window.__AARON_IMG[182], "hector|ándale, travieso, a ver si hoy me ganas la fiesta.": window.__AARON_IMG[183], "hector|sombrero, lentes y porras: así manda el tío héctor.": window.__AARON_IMG[184], "hector|¡ese es mi sobrino! ¡puro orgullo de tampico altamira!": window.__AARON_IMG[185], "kimberly|¡hola, aaron! hoy traigo moños de todos los colores": window.__AARON_IMG[186], "kimberly|¡vamos por más estrellas, equipo!": window.__AARON_IMG[187], "kimberly|los perritos se ponen felices cuando te ven llegar": window.__AARON_IMG[188], "kimberly|¿me ayudas a cepillar con mucho cuidado?": window.__AARON_IMG[189], "kimberly|tu mamá y yo hacemos el mejor equipo de consentidogs": window.__AARON_IMG[190], "kimberly|ese peinado merece una foto, campeón": window.__AARON_IMG[191], "kimberly|si un perrito está nervioso, le hablamos suavecito": window.__AARON_IMG[192], "kimberly|¡qué rápido aprendes, aaron!": window.__AARON_IMG[193], "kimberly|hoy huele a champú de fresa en todo el salón": window.__AARON_IMG[194], "kimberly|cada moño que eliges hace sonreír a un perrito": window.__AARON_IMG[195], "kimberly|¡órale, aaron! hoy traigo moños padrísimos para todos.": window.__AARON_IMG[196], "kimberly|ándale, campeón, ayúdame a peinar a este perrito.": window.__AARON_IMG[197], "kimberly|qué padre quedó ese corte, ¿verdad, travieso?": window.__AARON_IMG[198], "kimberly|en equipo, sandra, tú y yo hacemos magia.": window.__AARON_IMG[199], "pepe|¡aaron! hoy el cable quedó derechito como regla": window.__AARON_IMG[200], "pepe|¡señal perfecta para ver la aventura de aaron!": window.__AARON_IMG[201], "pepe|un técnico revisa dos veces y trabaja con cuidado": window.__AARON_IMG[202], "pepe|si la tele se ve borrosa, llamamos al tío pepe": window.__AARON_IMG[203], "pepe|cada conector tiene su lugar, igual que cada juguete": window.__AARON_IMG[204], "pepe|¿escuchas? ya se oyen las caricaturas": window.__AARON_IMG[205], "pepe|mi escalera y yo hemos visto todo tampico altamira": window.__AARON_IMG[206], "pepe|trabajo seguro, familia feliz, sobrino": window.__AARON_IMG[207], "pepe|tú serías un gran ayudante técnico, campeón": window.__AARON_IMG[208], "pepe|cuando algo no funciona, lo revisamos paso a paso": window.__AARON_IMG[209], "pepe|¡órale, aaron! ya quedó la tele, a ver caricaturas.": window.__AARON_IMG[210], "pepe|ándale, campeón, pásame esa herramienta con cuidado.": window.__AARON_IMG[211], "pepe|qué padre es trabajar y luego jugar en familia.": window.__AARON_IMG[212], "pepe|cable derechito y familia contenta, así mero.": window.__AARON_IMG[213], "pollis|¡aaron! soy pollis, hermano de kimberly. ¡a jugar se ha dicho!": window.__AARON_IMG[214], "pollis|¡vamos por más estrellas, campeón!": window.__AARON_IMG[215], "pollis|mi papá pepe dice que en equipo todo sale mejor": window.__AARON_IMG[216], "pollis|¿viste mis dulces? ¡son para compartir con la familia!": window.__AARON_IMG[217], "pollis|kimberly, cris y yo somos el equipo de hermanos ‍ ‍": window.__AARON_IMG[218], "pollis|si se riega algo, lo juntamos entre todos, travieso": window.__AARON_IMG[219], "pollis|¡esa sonrisa tuya vale más que un dulce, aaron!": window.__AARON_IMG[220], "pollis|en el cumpleaños yo ayudo con los globos": window.__AARON_IMG[221], "pollis|corre, aaron, yo te echo porras desde aquí": window.__AARON_IMG[222], "pollis|la casa se pone alegre cuando llegas tú": window.__AARON_IMG[223], "pollis|¡órale, aaron! traje dulces para compartir con todos.": window.__AARON_IMG[224], "pollis|ándale, travieso, agarra un globo y a jugar.": window.__AARON_IMG[225], "pollis|qué padre es ser hermanos: kimberly, cris y yo te cuidamos.": window.__AARON_IMG[226], "pollis|si me ayudas, te echo porras bien fuerte, campeón.": window.__AARON_IMG[227], "sandra|¡aaron, mi amor! tu sonrisa hace que todo consentidogs brille": window.__AARON_IMG[228], "sandra|¡ese es mi travieso favorito! ¡te amo!": window.__AARON_IMG[229], "sandra|con paciencia y cariño, cada perrito sale waupísimo": window.__AARON_IMG[230], "sandra|¿ya tomaste agüita, travieso? primero tú, luego la aventura": window.__AARON_IMG[231], "sandra|me encanta cómo ayudas sin que te lo pidan, mi amor": window.__AARON_IMG[232], "sandra|escucha a los perritos: ellos también te están hablando": window.__AARON_IMG[233], "sandra|si algo se pone difícil, respira y vuelve a intentarlo": window.__AARON_IMG[234], "sandra|hoy tampico altamira está precioso para jugar contigo": window.__AARON_IMG[235], "sandra|tu corazón es tu superpoder, aaron": window.__AARON_IMG[236], "sandra|gracias por cuidar a nuestra familia y a los perritos": window.__AARON_IMG[237], "sandra|órale, mi amor, ponte derechito que hoy vas a brillar.": window.__AARON_IMG[238], "sandra|ándale, aaron, ayúdame con los perritos y luego jugamos.": window.__AARON_IMG[239], "sandra|qué bonito es verte reír, mi travieso hermoso.": window.__AARON_IMG[240], "sandra|con calma y cariño, todo sale bien, mi amor.": window.__AARON_IMG[241], "sandraAlicia|¡mi nieto hermoso! ven con tu abuela sandra alicia": window.__AARON_IMG[242], "sandraAlicia|¡feliz de verte, campeón! toda la familia te ama": window.__AARON_IMG[243], "sandraAlicia|tu mamá sandra era igual de traviesa de niña, aaron": window.__AARON_IMG[244], "sandraAlicia|en esta casa siempre hay un abrazo para ti, mi amor": window.__AARON_IMG[245], "sandraAlicia|qué orgullosa estoy de mi hija y de mi nieto": window.__AARON_IMG[246], "sandraAlicia|con paciencia y amor, la familia crece fuerte": window.__AARON_IMG[247], "sandraAlicia|¿quieres que te cuente un cuento de cuando tu mamá era niña?": window.__AARON_IMG[248], "sandraAlicia|eres el tesoro de tu abuela, aaron": window.__AARON_IMG[249], "sandraAlicia|cuida a los perritos como tu mamá te enseñó": window.__AARON_IMG[250], "sandraAlicia|si algo se pone difícil, tu abuela cree en ti": window.__AARON_IMG[251], "sandraAlicia|órale, mi nieto hermoso, qué guapo te ves hoy.": window.__AARON_IMG[252], "sandraAlicia|ándale, aaron, ven a contarme tus aventuras.": window.__AARON_IMG[253], "sandraAlicia|qué padre es tener a toda la familia junta.": window.__AARON_IMG[254], "sandraAlicia|tu abuela sandra alicia está orgullosísima de ti.": window.__AARON_IMG[255], "yaya|¡mi aaron hermoso! ven a darle un abrazo a tu yaya": window.__AARON_IMG[256], "yaya|¡a jugar, aaron! yo te echo porras desde aquí": window.__AARON_IMG[257], "yaya|qué bonito día para jugar en familia, travieso": window.__AARON_IMG[258], "yaya|tu sonrisa es mi flor favorita, aaron": window.__AARON_IMG[259], "yaya|con calma y cariño, todo se logra, mi amor": window.__AARON_IMG[260], "yaya|¿ya comiste, travieso? la yaya siempre pregunta": window.__AARON_IMG[261], "yaya|eres la alegría de toda la familia, aaron": window.__AARON_IMG[262], "yaya|si te cansas, descansas conmigo un ratito": window.__AARON_IMG[263], "yaya|qué orgullosa estoy de ti, campeón": window.__AARON_IMG[264], "yaya|la familia unida es el mejor tesoro": window.__AARON_IMG[265], "yaya|órale, mi aaron hermoso, ven a darme un abrazo.": window.__AARON_IMG[266], "yaya|ándale, mi amor, cuéntame qué jugaste hoy.": window.__AARON_IMG[267], "yaya|qué padre es verte crecer, mi travieso.": window.__AARON_IMG[268], "yaya|la yaya siempre te guarda un lugarcito en su corazón.": window.__AARON_IMG[269], "yayo|érase una vez un travieso valiente llamado aaron": window.__AARON_IMG[270], "yayo|ven, siéntate conmigo y te cuento otra historia": window.__AARON_IMG[271], "yayo|en mis tiempos jugábamos hasta que salían las estrellas": window.__AARON_IMG[272], "yayo|la paciencia es una llave que abre todas las puertas": window.__AARON_IMG[273], "yayo|tu mamá de niña también corría por este parque": window.__AARON_IMG[274], "yayo|un cuento al día mantiene el corazón contento": window.__AARON_IMG[275], "yayo|si te caes, te levantas y sigues, como los campeones": window.__AARON_IMG[276], "yayo|la familia es nuestro tesoro más grande, nieto": window.__AARON_IMG[277], "yayo|escucha el viento: trae historias de tampico": window.__AARON_IMG[278], "yayo|estoy orgulloso de ti, aaron, muy orgulloso": window.__AARON_IMG[279], "yayo|órale, nieto, siéntate que te cuento una historia.": window.__AARON_IMG[280], "yayo|ándale, aaron, con paciencia se llega lejos.": window.__AARON_IMG[281], "yayo|qué padre es verte jugar como en mis tiempos.": window.__AARON_IMG[282], "yayo|cada día contigo es un tesoro, mi campeón.": window.__AARON_IMG[283]};
 try{ Object.keys(AUDIOS47).forEach(function(k){ AUDIOS_DIALOGO_EXACTO[k]=AUDIOS47[k]; }); }catch(e){}
 try{
   PERFILES_VOZ.pollis={pitch:1.25,rate:1.02,femenina:false};
   PERFILES_VOZ.cris={pitch:1.05,rate:.98,femenina:false};
   PERFILES_VOZ.yaya={pitch:1.0,rate:.86,femenina:true};
   PERFILES_VOZ.sandraAlicia={pitch:1.04,rate:.9,femenina:true};
+  PERFILES_VOZ.aaron={pitch:1.65,rate:1.04,femenina:false};
+  PERFILES_VOZ.hector={pitch:.68,rate:.94,femenina:false};
 }catch(e){}
 var bolsas47={};
 function siguiente47(id){
@@ -7643,6 +7643,90 @@ try{
   if(sub) sub.innerHTML="🎬 <b>¡v4.7!</b> Voces con acento mexicano 🎙️🇲🇽<br>Toda la familia habla como en Tampico Altamira 🐶";
 }catch(e){}
 window.__V47__={vocesMexicanas:Object.keys(AUDIOS47).length,personajes:Object.keys(FRASES47),soloEsMX:true};
+})();
+</script>
+
+<style id="V48_VOCES_BOTON">
+@media (max-height:540px){
+ #tutorial22,#celebracion22{padding:6px;align-items:center}
+ #tutorial22 .caja22,#celebracion22 .caja22{max-height:calc(100dvh - 12px);padding:8px 14px;overflow-y:auto}
+ #tutorial22 .caja22 h2{font-size:clamp(20px,6vh,28px);margin:0 0 4px}
+ #tutorial22 .caja22 p{font-size:clamp(13px,3.8vh,16px);line-height:1.25;margin:4px 0}
+ #tutorial22 .pasos22{gap:6px;margin:6px 0}
+ #tutorial22 .pasos22 div{padding:6px;font-size:13px}
+ #tutorial22 .btn-jugar,#celebracion22 .btn{position:sticky;bottom:0;z-index:5;min-height:52px;padding:10px 34px;font-size:22px;margin:6px auto 2px;display:block}
+ #menu.activa{align-content:start}
+ .menu-der{justify-content:flex-start!important;overflow-y:auto;max-height:calc(100dvh - 12px);padding-top:4px}
+ .menu-der .btn-jugar{position:sticky;top:0;z-index:8;min-height:54px;flex:none}
+ .cine-caja{max-height:calc(100dvh - 12px);overflow-y:auto}
+ .cine-caja .btn{position:sticky;bottom:0;z-index:5;min-height:50px}
+}
+</style>
+<script>
+/* v4.8: voces que SI se escuchan + boton inicial visible.
+   Causa v4.7: AUDIOS_DIALOGO_EXACTO/PERFILES_VOZ vivian dentro de una
+   funcion cerrada; los audios v4.6/v4.7 nunca se conectaban y todo caia
+   a speechSynthesis, que en WebView/moto e32 puede no tener voz es-MX. */
+(function(){
+"use strict";
+try{
+  if(!guardado.voces48){ guardado.voces=true; guardado.sonido=true; guardado.voces48=true; if(typeof guardar==="function")guardar(); }
+}catch(e){}
+var elAudio=null, desbloqueado=false, ultimo={quien:"aaron",texto:""};
+function limpiar(t){return String(t||"").replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\uFE0F]/gu," ").replace(/\s+/g," ").trim();}
+function desbloquear(){
+  try{
+    var AC=window.AudioContext||window.webkitAudioContext;
+    if(AC){ if(!window.__ctxVoz48)window.__ctxVoz48=new AC(); if(window.__ctxVoz48.state==="suspended")window.__ctxVoz48.resume(); }
+    if(!elAudio){ elAudio=new Audio(); elAudio.preload="auto"; elAudio.volume=1; }
+    desbloqueado=true;
+  }catch(e){}
+}
+["pointerdown","touchstart","click","keydown"].forEach(function(ev){
+  document.addEventListener(ev,desbloquear,{passive:true,capture:true});
+});
+function hablarTTS(quien,texto){
+  try{
+    if(!window.speechSynthesis)return false;
+    speechSynthesis.cancel();
+    var u=new SpeechSynthesisUtterance(texto); u.lang="es-MX"; u.volume=1;
+    var voces=speechSynthesis.getVoices()||[];
+    var v=voces.filter(function(x){return /^es[-_]mx/i.test(x.lang);})[0]
+        ||voces.filter(function(x){return /^es/i.test(x.lang);})[0]||null;
+    if(v)u.voice=v;
+    var p=(window.PERFILES_VOZ&&PERFILES_VOZ[quien])||{pitch:1.1,rate:1};
+    u.pitch=p.pitch; u.rate=p.rate;
+    speechSynthesis.speak(u); return true;
+  }catch(e){return false;}
+}
+window.hablarPersonaje=function(quien,textoVisible){
+  var texto=limpiar(textoVisible); ultimo={quien:quien||"aaron",texto:String(textoVisible||"")};
+  var b=document.getElementById("btn-repetir-voz");
+  if(b)b.classList.add("visible");
+  if(!texto)return false;
+  try{ if(window.speechSynthesis)speechSynthesis.cancel(); }catch(e){}
+  var mapa=window.AUDIOS_DIALOGO_EXACTO||{};
+  var src=mapa[(quien||"aaron")+"|"+texto.toLowerCase()];
+  if(src){
+    desbloquear();
+    try{
+      if(!elAudio)elAudio=new Audio();
+      elAudio.pause(); elAudio.src=src; elAudio.volume=1; elAudio.muted=false;
+      var pr=elAudio.play();
+      if(pr&&pr.catch)pr.catch(function(){ hablarTTS(quien,texto); });
+      window.__ultimaVoz48={quien:quien,texto:texto,fuente:"audio",desbloqueado:desbloqueado};
+      return true;
+    }catch(e){ return hablarTTS(quien,texto); }
+  }
+  window.__ultimaVoz48={quien:quien,texto:texto,fuente:"tts",desbloqueado:desbloqueado};
+  return hablarTTS(quien,texto);
+};
+window.repetirVoz=function(){ desbloquear(); return window.hablarPersonaje(ultimo.quien,ultimo.texto); };
+window.__V48__={voces:Object.keys(window.AUDIOS_DIALOGO_EXACTO||{}).length,desbloquear:desbloquear};
+try{
+  var sub=document.querySelector("#menu .subtitulo");
+  if(sub)sub.innerHTML="🎬 <b>¡v4.8!</b> Voces mexicanas que sí se escuchan 🎙️🇲🇽<br>Botón JUGAR bien visible 🐶";
+}catch(e){}
 })();
 </script>
 </body>

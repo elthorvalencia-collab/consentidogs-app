@@ -6857,6 +6857,122 @@ window.__V41__={logo:true,pasos:8,fondosPorTramo:Object.keys(TRAMOS).length,
 </style>
 
 
+<script src="img-29.js"></script><script src="img-30.js"></script><script src="img-31.js"></script><script src="img-32.js"></script><script src="img-33.js"></script><script src="img-34.js"></script><script>
+/* ================= v4.2 HIPERREALISTA (máximo en este formato) =================
+   Fondos 2560px con detalle/textura reforzados, luz cinematográfica, sombras
+   de contacto y ambientales, reflejos en piso/agua, grano de película sutil,
+   color por zona y profundidad de campo suave. Calidad adaptativa por fps
+   reales: en moto e32 baja efectos (no la imagen) para no trabarse. */
+(function(){
+"use strict";
+var HIPER={salon:window.__AARON_IMG[78],casa:window.__AARON_IMG[79],parque:window.__AARON_IMG[80],taller:window.__AARON_IMG[81],
+           alberca:window.__AARON_IMG[82],cumpleanos:window.__AARON_IMG[83],fiesta:window.__AARON_IMG[80]};
+Object.keys(HIPER).forEach(function(k){
+  FONDOS[k]=HIPER[k]; var im=new Image(); im.src=HIPER[k]; imgFondos[k]=im;
+});
+try{ var sub=document.querySelector("#menu .subtitulo");
+  if(sub) sub.innerHTML="🎬 <b>¡v4.2 HIPERREALISTA!</b> Luz, sombras y detalle de cine ✨<br>🎵 Música original · 🌐 Misiones online en familia 🐶";
+}catch(e){}
+/* textura/grano pre-renderizado una sola vez (cero costo de creación por cuadro) */
+var grano=document.createElement("canvas"); grano.width=grano.height=180;
+(function(){ var g=grano.getContext("2d"), id=g.createImageData(180,180);
+  for(var i=0;i<id.data.length;i+=4){ var v=118+Math.random()*90;
+    id.data[i]=v; id.data[i+1]=v; id.data[i+2]=v; id.data[i+3]=255; }
+  g.putImageData(id,0,0); })();
+var patronGrano=null;
+/* color cinematográfico por zona */
+var GRADO={salon:"rgba(255,170,210,.07)",casa:"rgba(255,190,120,.08)",parque:"rgba(255,205,140,.07)",
+  taller:"rgba(255,180,130,.08)",fiesta:"rgba(255,200,130,.09)",alberca:"rgba(140,220,255,.08)",
+  cumpleanos:"rgba(255,180,220,.08)"};
+/* monitor de fps: ajusta CALIDAD y efectos sin tocar la calidad de imagen */
+var fpsAcum=0,fpsN=0,fpsT=0, nivelEfectos=2;
+var dibujarBaseV42=dibujar;
+dibujar=function(t){
+  dibujarBaseV42(t);
+  if(!nivel||estado==="menu") return;
+  var gy=sueloY(), s=escala(), tema=nivel.def.tema;
+  /* fps reales -> nivel de efectos */
+  if(fpsT){ var dt=t-fpsT; if(dt>0&&dt<.2){ fpsAcum+=1/dt; fpsN++; } }
+  fpsT=t;
+  if(fpsN>=45){
+    var fps=fpsAcum/fpsN; fpsAcum=0; fpsN=0;
+    if(fps<24&&nivelEfectos>0){ nivelEfectos--; if(typeof CALIDAD!=="undefined") CALIDAD=Math.max(0,CALIDAD-1); }
+    else if(fps>52&&nivelEfectos<2){ nivelEfectos++; if(typeof CALIDAD!=="undefined") CALIDAD=Math.min(2,CALIDAD+1); }
+  }
+  /* oclusión ambiental: sombra suave donde pared y piso se encuentran */
+  var ao=ctx.createLinearGradient(0,gy-90*s,0,gy+6);
+  ao.addColorStop(0,"rgba(50,20,50,0)"); ao.addColorStop(1,"rgba(50,20,50,.28)");
+  ctx.fillStyle=ao; ctx.fillRect(0,gy-90*s,W,90*s+6);
+  /* reflejo especular del piso (brillo que se mueve con la cámara) */
+  ctx.save(); ctx.globalCompositeOperation="lighter";
+  var ref=ctx.createLinearGradient(0,gy,0,H);
+  ref.addColorStop(0,"rgba(255,240,215,.20)"); ref.addColorStop(.4,"rgba(255,240,215,.05)");
+  ref.addColorStop(1,"rgba(255,240,215,0)");
+  ctx.fillStyle=ref; ctx.fillRect(0,gy,W,H-gy);
+  if(nivelEfectos>=1){
+    /* destello especular viajando por el piso */
+    var sx=((t*.07)%1.4-.2)*W;
+    var esp=ctx.createRadialGradient(sx,gy+16*s,4,sx,gy+16*s,190*s);
+    esp.addColorStop(0,"rgba(255,250,230,.34)"); esp.addColorStop(1,"rgba(255,250,230,0)");
+    ctx.fillStyle=esp; ctx.beginPath(); ctx.ellipse(sx,gy+16*s,190*s,26*s,0,0,7); ctx.fill();
+  }
+  ctx.restore();
+  /* luz principal cálida + relleno frío (iluminación de cine en 2 puntos) */
+  ctx.save(); ctx.globalCompositeOperation="soft-light";
+  var luz1=ctx.createRadialGradient(W*.82,H*.08,10,W*.82,H*.08,W*.85);
+  luz1.addColorStop(0,"rgba(255,205,140,.95)"); luz1.addColorStop(1,"rgba(255,205,140,0)");
+  ctx.fillStyle=luz1; ctx.fillRect(0,0,W,H);
+  var luz2=ctx.createRadialGradient(W*.08,H*.9,10,W*.08,H*.9,W*.7);
+  luz2.addColorStop(0,"rgba(150,180,255,.55)"); luz2.addColorStop(1,"rgba(150,180,255,0)");
+  ctx.fillStyle=luz2; ctx.fillRect(0,0,W,H);
+  ctx.restore();
+  /* grado de color por zona */
+  ctx.fillStyle=GRADO[tema]||"rgba(255,200,150,.06)"; ctx.fillRect(0,0,W,H);
+  /* grano de película sutil (solo calidad media/alta) */
+  if(nivelEfectos>=1){
+    if(!patronGrano) patronGrano=ctx.createPattern(grano,"repeat");
+    ctx.save(); ctx.globalAlpha=nivelEfectos>=2?.055:.035;
+    ctx.globalCompositeOperation="overlay";
+    ctx.translate(-((t*37)%180),-((t*53)%180));
+    ctx.fillStyle=patronGrano; ctx.fillRect(0,0,W+180,H+180);
+    ctx.restore();
+  }
+  /* profundidad de campo: bordes suaves que enfocan el centro */
+  if(nivelEfectos>=2){
+    var dof=ctx.createRadialGradient(W/2,H*.48,Math.min(W,H)*.42,W/2,H*.5,Math.max(W,H)*.82);
+    dof.addColorStop(0,"rgba(0,0,0,0)"); dof.addColorStop(1,"rgba(35,12,55,.30)");
+    ctx.fillStyle=dof; ctx.fillRect(0,0,W,H);
+  }
+};
+/* personajes: luz de borde (rim light) y sombra de contacto más realista */
+var aaronBaseV42=dibujarAaron;
+dibujarAaron=function(gy,s,t){
+  var x=jugador.x-camara;
+  /* sombra proyectada según la luz (hacia la izquierda, suave) */
+  ctx.save();
+  var sh=ctx.createRadialGradient(x-26*s,gy+12*s,4,x-26*s,gy+12*s,86*s);
+  sh.addColorStop(0,"rgba(45,15,45,.42)"); sh.addColorStop(1,"rgba(45,15,45,0)");
+  ctx.fillStyle=sh; ctx.beginPath(); ctx.ellipse(x-26*s,gy+12*s,86*s,17*s,0,0,7); ctx.fill();
+  /* halo cálido de luz de borde */
+  ctx.globalCompositeOperation="lighter";
+  var rim=ctx.createRadialGradient(x+30*s,gy-jugador.y-150*s,6,x+30*s,gy-jugador.y-150*s,120*s);
+  rim.addColorStop(0,"rgba(255,215,160,.30)"); rim.addColorStop(1,"rgba(255,215,160,0)");
+  ctx.fillStyle=rim; ctx.beginPath(); ctx.arc(x+30*s,gy-jugador.y-150*s,120*s,0,7); ctx.fill();
+  ctx.restore();
+  aaronBaseV42(gy,s,t);
+};
+window.__V42_HIPER__={fondos2560:Object.keys(HIPER).length,grano:true,luces:2,
+  reflejos:true,adaptativa:true,nivelEfectos:function(){return nivelEfectos;}};
+})();
+</script>
+<style id="V42_HIPER">
+/* nitidez y color de cine en el lienzo (compositor, sin costo por cuadro) */
+#lienzo{filter:saturate(1.14) contrast(1.06) brightness(1.02)}
+.familia-cine img{filter:drop-shadow(0 14px 18px rgba(60,10,50,.55)) saturate(1.1) contrast(1.04)}
+.logo-app-menu{filter:saturate(1.12) contrast(1.05) drop-shadow(0 14px 22px rgba(80,10,60,.5))}
+</style>
+
+
 <footer style="text-align:center;padding:14px 10px 22px;font-size:12px;opacity:.75">© 2026 Héctor Valencia. Todos los derechos reservados.</footer>
 </body>
 </html>

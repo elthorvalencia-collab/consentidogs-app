@@ -774,6 +774,7 @@ body[data-calidad="0"] #lienzo{filter:none}
 <script src="img-23.js"></script>
 <script src="img-24.js"></script>
 <script src="img-25.js"></script>
+<script src="img-26.js"></script>
 <script>
 "use strict";
 /* ============================================================
@@ -1096,7 +1097,7 @@ var luzEncendida = true, desorden = 0, quietoT = 0, luciernagas = [], estrellaFu
 
 /* ================= Estado ================= */
 var estado = "menu", nivelIdx = 0, nivel = null, camara = 0, tiempo = 0, ultimo = 0;
-var jugador = {x:140,y:0,vy:0,vx:0,dir:1,corriendo:false,escondido:false,enSuelo:true,rebote:0,pasoT:0,invulnerable:0,expresion:'😄',exprT:0,coyote:0,bufferSalto:0,aplastado:0,celebrando:0,asustado:0,estadoSprite:"reir",spriteAnterior:"reir",spriteFade:1,anticipacion:0,cicloCamina:0,cuadroCamina:0};
+var jugador = {x:140,y:0,vy:0,vx:0,dir:1,corriendo:false,escondido:false,enSuelo:true,rebote:0,pasoT:0,invulnerable:0,expresion:'😄',exprT:0,coyote:0,bufferSalto:0,aplastado:0,celebrando:0,asustado:0,estadoSprite:"parado",spriteAnterior:"parado",spriteFade:1,anticipacion:0,cicloCamina:0,cuadroCamina:0};
 var zoomSuave = 1, sacudida = 0, sandraAbrazo = 0;
 var flotantes = [], combo = 0, comboT = 0, ultimoPuntos = 0, aplicandoBono = false, slowmoT = 0;
 function multCombo(){ return combo>=10 ? 5 : combo>=6 ? 3 : combo>=3 ? 2 : 1; }
@@ -2014,7 +2015,7 @@ function actualizar(dt){
   var nuevoSprite = jugador.escondido || jugador.asustado>0 ? "esconderse"
     : jugador.celebrando>0 ? "reir"
     : !jugador.enSuelo ? "saltar"
-    : jugador.corriendo ? "camina"+(jugador.cuadroCamina+1) : "reir";
+    : jugador.corriendo ? "camina"+(jugador.cuadroCamina+1) : "parado";
   if(nuevoSprite!==jugador.estadoSprite){ jugador.spriteAnterior = jugador.estadoSprite; jugador.estadoSprite = nuevoSprite; jugador.spriteFade = 0; }
   if(jugador.spriteFade<1) jugador.spriteFade = Math.min(1,jugador.spriteFade+dt*(jugador.estadoSprite.indexOf("camina")===0?16:7));
   if(jugador.anticipacion>0) jugador.anticipacion = Math.max(0,jugador.anticipacion-dt*6);
@@ -2437,7 +2438,7 @@ function actualizarAlberca(dt){
     : a.modo==="tobogan" || (!a.enAgua && !jugador.enSuelo && jugador.vy<-60) ? "clavado"
     : a.enAgua ? (jugador.corriendo ? "nada" : "flota")
     : !jugador.enSuelo ? "saltar"
-    : jugador.corriendo ? "camina"+(jugador.cuadroCamina+1) : "reir";
+    : jugador.corriendo ? "camina"+(jugador.cuadroCamina+1) : "parado";
   if(nuevoSprite!==jugador.estadoSprite){ jugador.spriteAnterior = jugador.estadoSprite; jugador.estadoSprite = nuevoSprite; jugador.spriteFade = 0; }
   if(jugador.spriteFade<1) jugador.spriteFade = Math.min(1,jugador.spriteFade+dt*10);
   var destinoCam = Math.max(0,Math.min(MUNDO-W,jugador.x-W*0.42+jugador.vx*.38));
@@ -2840,7 +2841,7 @@ function dibujarAaron(gy,s,t){
   ctx.beginPath(); ctx.ellipse(x,gy+10,sombraAncho,sombraAncho*.22,0,0,7); ctx.fill(); ctx.restore();
   var estira = !jugador.enSuelo ? Math.max(-.14, Math.min(.2, jugador.vy/5200)) : 0;
   var aplasta = jugador.aplastado*.24;
-  var respira = jugador.estadoSprite==="reir" && jugador.enSuelo && !jugador.corriendo ? Math.sin(t*2.6)*.018 : 0;
+  var respira = jugador.estadoSprite==="parado" && jugador.enSuelo && !jugador.corriendo ? Math.sin(t*2.6)*.018 : 0;
   var escY = (jugador.escondido ? .8 : 1) * (1+estira-aplasta+respira);
   var escX = (jugador.escondido ? 1.06 : 1) * (1-estira*.55+aplasta*.8);
   ctx.save();
@@ -5917,7 +5918,7 @@ if(menuIzq){
   luces.textContent="✨ 🎬 ✨ 🎪 ✨ 🎬 ✨";
   menuIzq.insertBefore(luces,menuIzq.firstChild);
   var sub=menuIzq.querySelector(".subtitulo");
-  if(sub) sub.innerHTML="🎬 <b>¡MENÚ v3.2!</b> Cumpleaños 🎂 · Carreras 🏁 · Pase familiar 🎟️<br>🐶 Aventura familiar para todas las edades 🎪";
+  if(sub) sub.innerHTML="🎬 <b>¡MENÚ v3.3!</b> Cumpleaños 🎂 · Carreras 🏁 · Pase familiar 🎟️<br>🐶 Aventura familiar para todas las edades 🎪";
 }
 if(menuDer){
   var filaV3=document.createElement("div"); filaV3.className="fila";
@@ -6170,6 +6171,54 @@ requestAnimationFrame(bucle);
   var fy=document.getElementById("final-yayo"); if(fy) fy.src=Y;
   document.querySelectorAll('.familia-cine img[alt="Abuelo Yayo"]').forEach(function(i){i.src=Y;});
   window.__V32_YAYO__=true;
+})();
+</script>
+<script>
+/* v3.3: Aaron igualito a su foto (parado/correr/saltar/celebrar) + Sandra con su parecido real
+   (cabello largo suelto, lentes grandes) + abrazo de mamá en menú cine, cinemática y foto final. */
+(function(){
+  var A={parado:window.__AARON_IMG[61],correr:window.__AARON_IMG[62],saltar:window.__AARON_IMG[63],reir:window.__AARON_IMG[64],sandra:window.__AARON_IMG[65],abrazo:window.__AARON_IMG[66]};
+  ["parado","correr","saltar","reir","sandra"].forEach(function(k){
+    SPRITES[k]=A[k]; imgSprites[k]=new Image(); imgSprites[k].src=A[k];
+  });
+  var imgAbrazo=new Image(); imgAbrazo.src=A.abrazo;
+  var mr=document.getElementById("aaron-menu-run"); if(mr) mr.src=A.correr;
+  var ga=document.getElementById("gira-aaron"); if(ga) ga.src=A.correr;
+  ["avatar-victoria","avatar-final","cine-aaron"].forEach(function(id){
+    var e=document.getElementById(id); if(e) e.src=A.reir;
+  });
+  var fs=document.getElementById("final-sandra");
+  if(fs){ fs.src=A.abrazo; fs.alt="Sandra abrazando a Aaron"; fs.style.height="118px"; }
+  var cs=document.getElementById("cine-sandra"); if(cs) cs.src=A.sandra;
+  /* menú cine: el abrazo mamá+Aaron al centro, sin duplicar a Sandra */
+  var strip=document.querySelector(".familia-cine");
+  if(strip){
+    var imS=strip.querySelector('img[alt^="Sandra,"]');
+    var imA=strip.querySelector('img.cine-aaron');
+    if(imA){ imA.src=A.abrazo; imA.alt="Sandra abrazando a Aaron"; }
+    if(imS) imS.remove();
+  }
+  /* cinemática: cuando habla Sandra se ve el abrazo con Aaron */
+  var pintarBase=pintarCine;
+  pintarCine=function(){
+    pintarBase();
+    try{
+      var linea=cineLineas[cineIdx];
+      if(linea && linea.q==="sandra"){
+        var e=document.getElementById("cine-sandra"); if(e) e.src=A.abrazo;
+      }
+    }catch(err){}
+  };
+  /* en el juego: al completar misión, Sandra abraza a Aaron de verdad */
+  var abrazando=false;
+  setInterval(function(){
+    var debe=(typeof sandraAbrazo!=="undefined" && sandraAbrazo>0);
+    if(debe!==abrazando){
+      abrazando=debe;
+      imgSprites.sandra=debe?imgAbrazo:(function(){var i=new Image();i.src=A.sandra;return i;})();
+    }
+  },180);
+  window.__V33_AARON_IGUALITO__={poses:["parado","correr","saltar","reir"],sandraNueva:true,abrazo:true};
 })();
 </script>
 </body>

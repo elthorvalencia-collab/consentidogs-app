@@ -6221,5 +6221,255 @@ requestAnimationFrame(bucle);
   window.__V33_AARON_IGUALITO__={poses:["parado","correr","saltar","reir"],sandraNueva:true,abrazo:true};
 })();
 </script>
+<script src="img-27.js"></script>
+<script>
+/* ================= v4.0 ÉPICA =================
+   Guías de juegos aplicadas sin perder nada de v3.3:
+   - 3 capas parallax con perspectiva atmosférica (lejos con niebla cálida,
+     medio nítido, primer plano suave que pasa rápido)
+   - Personajes con vida: reaccionan a Aaron (saltito, corazones, saludo),
+     perros con polvo en las patitas y ladrido, Aaron con estela y polvo al caer
+   - Lugares vivos: hojas/pétalos al viento, pájaros cruzando, motas de polvo
+     en los rayos de sol, destellos en el agua, rayos de luz cálidos
+   - Fondos nuevos ultra detallados: calle del barrio (parque) y casa familiar
+   Todo barato para moto e32: gradientes cacheados, partículas fijas reutilizadas,
+   cantidad según CALIDAD adaptativa. */
+(function(){
+"use strict";
+/* ---- fondos nuevos realistas ---- */
+var FP=window.__AARON_IMG[67], FC=window.__AARON_IMG[68];
+FONDOS.parque=FP; FONDOS.casa=FC;
+[["parque",FP],["casa",FC]].forEach(function(p){
+  var im=new Image(); im.src=p[1]; imgFondos[p[0]]=im;
+});
+/* ---- guardado robusto: saves viejos no rompen el juego ---- */
+try{
+  guardado.historia=guardado.historia||{cap:0,diario:[]};
+  guardado.historia.diario=guardado.historia.diario||[];
+  guardado.torneo=guardado.torneo||{marcas:{},premios:{},participado:{}};
+  guardado.eventos=guardado.eventos||{};
+  guardado.fantasma=guardado.fantasma||{};
+  guardado.estrellasZonas=guardado.estrellasZonas||{};
+  ["logros","familia"].forEach(function(k){ guardado[k]=guardado[k]||{}; });
+  ["coleccionables","fotos","secretos","zonasVisitadas","completadas","clasLocal","retosFam","tabla"].forEach(function(k){
+    if(!Array.isArray(guardado[k])) guardado[k]=[];
+  });
+}catch(e){}
+
+/* ---- partículas ambientales fijas (sin crear objetos por cuadro) ---- */
+var N=90, amb=[];
+for(var i=0;i<N;i++) amb.push({x:Math.random(),y:Math.random(),v:.3+Math.random()*.9,f:Math.random()*7,tam:8+Math.random()*16});
+var polvo=[]; for(var j=0;j<40;j++) polvo.push({x:0,y:0,vx:0,vy:0,vida:0,tam:0});
+var polvoIdx=0;
+function soltarPolvo(x,y,n,fuerza){
+  for(var k=0;k<n;k++){ var p=polvo[polvoIdx++%polvo.length];
+    p.x=x+(Math.random()-.5)*30; p.y=y-Math.random()*6;
+    p.vx=(Math.random()-.5)*90*(fuerza||1); p.vy=-20-Math.random()*55*(fuerza||1);
+    p.vida=.55+Math.random()*.4; p.tam=7+Math.random()*13; }
+}
+var estela=[]; for(var e2=0;e2<26;e2++) estela.push({x:0,y:0,vida:0});
+var estelaIdx=0, ultimoT=0;
+
+/* ---- FONDO en 3 capas ---- */
+var fondoBase=dibujarFondo;
+dibujarFondo=function(t){
+  if(!nivel){ fondoBase(t); return; }
+  var tema=nivel.def.tema, img=imgFondos[tema], gy=sueloY();
+  if(!img||!img.complete||!img.naturalWidth){ fondoBase(t); return; }
+  var ratio=img.naturalWidth/img.naturalHeight;
+  /* capa LEJANA: más grande, lenta, con niebla atmosférica cálida */
+  var fhL=H*1.22, fwL=fhL*ratio;
+  ctx.save(); ctx.globalAlpha=.85;
+  fondoEnMosaico(img,-(camara*.10),H-fhL-H*.06,fwL,fhL);
+  ctx.restore();
+  if(!dibujarFondo._niebla||dibujarFondo._h!==H){
+    dibujarFondo._h=H;
+    var ng=ctx.createLinearGradient(0,0,0,H);
+    ng.addColorStop(0,"rgba(255,205,150,.30)");
+    ng.addColorStop(.55,"rgba(255,225,190,.16)");
+    ng.addColorStop(1,"rgba(255,240,220,.05)");
+    dibujarFondo._niebla=ng;
+    var vg=ctx.createRadialGradient(W/2,H*.46,Math.min(W,H)*.34,W/2,H*.52,Math.max(W,H)*.78);
+    vg.addColorStop(0,"rgba(0,0,0,0)"); vg.addColorStop(1,"rgba(45,15,60,.34)");
+    dibujarFondo._vineta=vg;
+    var bl=ctx.createRadialGradient(W*.82,H*.10,8,W*.82,H*.10,W*.62);
+    bl.addColorStop(0,"rgba(255,226,160,.42)"); bl.addColorStop(.5,"rgba(255,200,130,.14)"); bl.addColorStop(1,"rgba(255,200,130,0)");
+    dibujarFondo._bloom=bl;
+  }
+  ctx.fillStyle=dibujarFondo._niebla; ctx.fillRect(0,0,W,gy);
+  /* capa MEDIA nítida: el lugar realista */
+  var fh=H*1.05, fw=fh*ratio;
+  fondoEnMosaico(img,-(camara*.30),H-fh,fw,fh);
+  /* velo cálido suave (sin apagar el detalle) */
+  ctx.fillStyle="rgba(255,246,235,.06)"; ctx.fillRect(0,0,W,gy);
+  /* rayos de luz diagonales que respiran */
+  if(CALIDAD>=1){
+    ctx.save(); ctx.globalCompositeOperation="lighter";
+    var alfa=.05+.025*Math.sin(t*.7);
+    ctx.fillStyle="rgba(255,220,150,"+alfa+")";
+    for(var r=0;r<3;r++){
+      var rx=W*(.55+r*.17)+Math.sin(t*.4+r)*14;
+      ctx.beginPath();
+      ctx.moveTo(rx,0); ctx.lineTo(rx+W*.07,0);
+      ctx.lineTo(rx-W*.16,gy); ctx.lineTo(rx-W*.27,gy);
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+  }
+  /* piso jugable separado, con sombra de contacto y textura en movimiento */
+  var temaDef=TEMAS[tema]||{};
+  ctx.save(); ctx.globalAlpha=tema==="alberca"?.30:.80;
+  var pg=ctx.createLinearGradient(0,gy,0,H);
+  pg.addColorStop(0,temaDef.piso||"#fbcfe8"); pg.addColorStop(1,temaDef.piso2||"#f472b6");
+  ctx.fillStyle=pg; ctx.fillRect(0,gy,W,H-gy); ctx.restore();
+  ctx.fillStyle="rgba(70,25,70,.35)"; ctx.fillRect(0,gy-3,W,3);
+  ctx.fillStyle="rgba(255,255,255,.75)"; ctx.fillRect(0,gy,W,3);
+  ctx.save(); ctx.globalAlpha=.13; ctx.fillStyle="#fff";
+  var po=-(camara%150);
+  for(var fx=po-150;fx<W+150;fx+=150){ ctx.beginPath(); ctx.ellipse(fx+70,gy+(H-gy)*.58,52,10,0,0,7); ctx.fill(); }
+  ctx.restore();
+};
+
+/* ---- AMBIENTE VIVO + primer plano + viñeta/bloom (después del mundo) ---- */
+var dibujarBase=dibujar;
+dibujar=function(t){
+  dibujarBase(t);
+  if(!nivel||estado==="menu") return;
+  var tema=nivel.def.tema, gy=sueloY(), s=escala();
+  var dt=Math.min(.05,Math.max(0,t-ultimoT)); ultimoT=t;
+  var exterior=(tema==="parque"||tema==="fiesta"||tema==="alberca"||tema==="cumpleanos");
+  var cantidad=CALIDAD>=2?54:(CALIDAD===1?34:16);
+  /* hojas/pétalos afuera · motas de polvo en rayos de sol adentro */
+  for(var i=0;i<cantidad;i++){
+    var p=amb[i];
+    p.x+=dt*.014*p.v; p.y+=dt*(exterior?.030:.010)*p.v;
+    if(p.x>1.05)p.x=-.05; if(p.y>1.02){p.y=-.03;p.x=Math.random();}
+    var px=((p.x-camara*.00035)%1.1)*W, py=p.y*H*.92+Math.sin(t*1.6+p.f)*9;
+    if(exterior){
+      ctx.save(); ctx.globalAlpha=.75;
+      emoji(i%3===0?"🌸":(i%3===1?"🍃":"🌼"),px,py,p.tam*s,Math.sin(t*2.2+p.f)*.7);
+      ctx.restore();
+    }else{
+      ctx.save(); ctx.globalAlpha=.20+.16*Math.sin(t*2+p.f);
+      ctx.fillStyle="#ffe9b8"; ctx.beginPath(); ctx.arc(px,py,2.4*s,0,7); ctx.fill();
+      ctx.restore();
+    }
+  }
+  /* pájaros cruzando el cielo */
+  if(exterior&&CALIDAD>=1){
+    for(var b=0;b<3;b++){
+      var bx=((t*.022+b*.37)%1.25-.12)*W;
+      var by=H*(.10+b*.055)+Math.sin(t*2.4+b*2)*10;
+      emoji("🕊️",bx,by,30*s,Math.sin(t*9+b)*.12);
+    }
+  }
+  /* destellos en el agua de la alberca */
+  if(tema==="alberca"){
+    ctx.save(); ctx.globalCompositeOperation="lighter";
+    for(var w2=0;w2<16;w2++){
+      var wx=((w2*.618+t*.05)%1)*W, wy=gy+14+((w2*37)%Math.max(20,(H-gy-24)));
+      ctx.globalAlpha=.25+.35*Math.abs(Math.sin(t*3+w2*1.7));
+      ctx.fillStyle="#dff6ff"; ctx.beginPath(); ctx.ellipse(wx,wy,16*s,3.2*s,0,0,7); ctx.fill();
+    }
+    ctx.restore();
+  }
+  /* polvo de pasos/caídas */
+  for(var d=0;d<polvo.length;d++){
+    var q=polvo[d]; if(q.vida<=0) continue;
+    q.vida-=dt; q.x+=q.vx*dt; q.y+=q.vy*dt; q.vy-=34*dt;
+    ctx.save(); ctx.globalAlpha=Math.max(0,q.vida)*.5;
+    ctx.fillStyle="#fff3e0"; ctx.beginPath(); ctx.arc(q.x-camara,q.y,q.tam*s*(1.4-q.vida),0,7); ctx.fill();
+    ctx.restore();
+  }
+  /* primer plano suave: pasa rápido y da profundidad (sin tapar el juego) */
+  if(CALIDAD>=1){
+    ctx.save(); ctx.globalAlpha=.30;
+    var paso=340, off=-((camara*1.35)%paso);
+    for(var fx2=off-paso;fx2<W+paso;fx2+=paso){
+      if(exterior){ emoji("🌿",fx2,H-16*s,86*s,Math.sin(t*1.8+fx2)*.05);
+                    emoji("🌱",fx2+150,H-8*s,58*s); }
+      else{ emoji("🪴",fx2,H-14*s,72*s); }
+    }
+    ctx.restore();
+  }
+  /* bloom cálido + viñeta de cine (gradientes cacheados en dibujarFondo) */
+  if(dibujarFondo._bloom){ ctx.save(); ctx.globalCompositeOperation="lighter";
+    ctx.fillStyle=dibujarFondo._bloom; ctx.fillRect(0,0,W,H); ctx.restore(); }
+  if(dibujarFondo._vineta){ ctx.fillStyle=dibujarFondo._vineta; ctx.fillRect(0,0,W,H); }
+};
+
+/* ---- FAMILIA que reacciona a Aaron ---- */
+var familiaBase=dibujarFamilia;
+dibujarFamilia=function(f,gy,s,t){
+  familiaBase(f,gy,s,t);
+  var cerca=Math.abs(f.x-jugador.x)<300&&estado==="jugando";
+  if(!cerca) return;
+  var x=f.x-camara, alto=205*s;
+  /* saltito de alegría + corazones cuando Aaron se acerca */
+  var salto=Math.abs(Math.sin(t*6+f.fase))*12*s;
+  emoji("👋",x+64*s,gy-alto-34*s-salto,40*s,Math.sin(t*10+f.fase)*.45);
+  for(var i=0;i<3;i++){
+    var hy=gy-alto-52*s-((t*36+i*26+f.fase*20)%78)*s;
+    ctx.save(); ctx.globalAlpha=.95-(((t*36+i*26+f.fase*20)%78)/78)*.8;
+    emoji(i%2?"💖":"✨",x-44*s+i*40*s+Math.sin(t*3+i)*7,hy,30*s);
+    ctx.restore();
+  }
+  if(Math.abs(f.x-jugador.x)<170) emoji("💬",x-62*s,gy-alto-66*s+Math.sin(t*5)*5,36*s);
+};
+
+/* ---- PERROS con más vida ---- */
+var perroBase=dibujarPerro;
+dibujarPerro=function(p,gy,s,t){
+  perroBase(p,gy,s,t);
+  if(p.estadoPerro==="dormir") return;
+  var vel=Math.abs(p.x-(p.xAnt2===undefined?p.x:p.xAnt2))*60; p.xAnt2=p.x;
+  if(vel>150&&Math.random()<.35) soltarPolvo(p.x,gy,1,.7);
+  if(Math.abs(p.x-jugador.x)<240&&estado==="jugando"){
+    emoji("💭",p.x-camara+52*s,gy-142*s+Math.sin(t*4+p.fase)*5,34*s);
+    if(Math.floor(t*1.3+p.fase)%4===0) emoji("🐾",p.x-camara-48*s,gy-126*s,30*s,Math.sin(t*8)*.3);
+  }
+};
+
+/* ---- AARON: estela, polvo al caer y correr, corazones al celebrar ---- */
+var aaronBase=dibujarAaron;
+var estabaEnSuelo=true, cicloAnterior=0;
+dibujarAaron=function(gy,s,t){
+  var x=jugador.x-camara;
+  if(jugador.corriendo&&jugador.enSuelo){
+    var c=Math.floor(jugador.cicloCamina*2);
+    if(c!==cicloAnterior){ cicloAnterior=c; soltarPolvo(jugador.x-jugador.dir*26,gy,2,.8); }
+    var e=estela[estelaIdx++%estela.length];
+    e.x=jugador.x-jugador.dir*44; e.y=gy-jugador.y-92*s; e.vida=.5;
+  }
+  if(!estabaEnSuelo&&jugador.enSuelo) soltarPolvo(jugador.x,gy,7,1.25); /* aterrizaje con polvo */
+  estabaEnSuelo=jugador.enSuelo;
+  for(var i=0;i<estela.length;i++){
+    var q=estela[i]; if(q.vida<=0) continue; q.vida-=.016;
+    ctx.save(); ctx.globalAlpha=Math.max(0,q.vida)*1.1;
+    emoji("✨",q.x-camara,q.y+Math.sin(t*8+i)*5,26*s);
+    ctx.restore();
+  }
+  aaronBase(gy,s,t);
+  if(jugador.celebrando>0){
+    for(var h=0;h<4;h++)
+      emoji(h%2?"💖":"⭐",x-56*s+h*38*s,gy-jugador.y-238*s-Math.abs(Math.sin(t*7+h))*26*s,34*s,Math.sin(t*6+h)*.3);
+  }
+};
+
+/* ---- menú v4.0 ---- */
+try{
+  var sub=document.querySelector("#menu .subtitulo");
+  if(sub) sub.innerHTML="🎬 <b>¡v4.0 ÉPICA!</b> Personajes con vida · Lugares realistas 🌇<br>🐶 Aventura familiar para todas las edades 🎪";
+}catch(e){}
+window.__V4_EPICA__={capas:3,fondosNuevos:["parque","casa"],ambiente:true,reacciones:true};
+})();
+</script>
+<style id="V4_EPICA">
+/* v4.0: familia del menú respirando, cada quien a su ritmo */
+.familia-cine img{animation:saltitoCine .85s ease-in-out infinite,respiraCine 2.6s ease-in-out infinite}
+@keyframes respiraCine{0%,100%{filter:drop-shadow(0 10px 12px rgba(80,10,60,.4)) brightness(1)}50%{filter:drop-shadow(0 12px 16px rgba(80,10,60,.45)) brightness(1.07)}}
+#menu{background:radial-gradient(130% 95% at 50% 0%,#fff3d6 0%,#ffd6ec 34%,#f472b6 64%,#5b21b6 100%)}
+@media (prefers-reduced-motion:reduce){.familia-cine img{animation:none}}
+</style>
 </body>
 </html>

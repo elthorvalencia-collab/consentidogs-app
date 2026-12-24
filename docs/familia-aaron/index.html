@@ -773,6 +773,7 @@ body[data-calidad="0"] #lienzo{filter:none}
 <script src="img-22.js"></script>
 <script src="img-23.js"></script>
 <script src="img-24.js"></script>
+<script src="img-25.js"></script>
 <script>
 "use strict";
 /* ============================================================
@@ -6158,6 +6159,17 @@ requestAnimationFrame(bucle);
   var fk=document.getElementById("final-kimberly"); if(fk) fk.src=K;
   document.querySelectorAll('.familia-cine img[alt="Kimberly"]').forEach(function(i){i.src=K;});
   window.__V32_KIMBERLY__=true;
+})();
+</script>
+
+<script>
+/* v3.2: abuelo Yayo con su parecido real de foto */
+(function(){
+  var Y=window.__AARON_IMG[60];
+  FAMILIA_IMG.yayo=Y; imgFamilia.yayo=new Image(); imgFamilia.yayo.src=Y;
+  var fy=document.getElementById("final-yayo"); if(fy) fy.src=Y;
+  document.querySelectorAll('.familia-cine img[alt="Abuelo Yayo"]').forEach(function(i){i.src=Y;});
+  window.__V32_YAYO__=true;
 })();
 </script>
 </body>

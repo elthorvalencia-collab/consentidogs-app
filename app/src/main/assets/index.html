@@ -157,6 +157,11 @@
   .promo-temporada{background:linear-gradient(135deg,#fff3d6,#ffe3ef);border:2px dashed var(--dorado-claro);}
   .promo-temporada p{font-size:17px;font-weight:700;color:var(--tinta);}
   .aviso-actualizacion button{background:none;border:none;color:#fff;font-size:18px;cursor:pointer;padding:4px;}
+
+.cuenta-chip{display:inline-block;background:#fff;border:2px solid var(--rosa);color:var(--rosa-fuerte);border-radius:999px;padding:7px 13px;font-weight:800;margin:8px 0}
+.perfil-item{display:flex;align-items:center;gap:10px;background:#fff7fa;border:1px solid #ffd3e2;border-radius:14px;padding:11px;margin:9px 0}
+.perfil-item .datos{flex:1;min-width:0}.perfil-item small{display:block;color:#7a5a68}
+.btn.social-pronto{background:#f3f4f6;color:#6b7280;border:2px dashed #d1d5db}
 </style>
 </head>
 <body>
@@ -177,6 +182,8 @@
       <p class="frase">“Tu peludito merece consentirse”</p>
       <span class="horario">🕙 Lunes a Sábado · 10:00 am – 5:00 pm</span>
     </div>
+
+    <div class="tarjeta"><h2>👤 Mi cuenta</h2><div id="inicio-cuenta"></div><button class="btn secundario" onclick="irA('cuenta')">Entrar / cambiar de perfil</button></div>
 
     <div class="tarjeta promo-temporada" id="promo-temporada">
       <h2>🎉 Promoción de temporada</h2>
@@ -378,6 +385,7 @@
       <button class="menu-item" onclick="irA('ubicacion')"><span class="icono">📍</span>Ubicación<span class="flecha">›</span></button>
       <button class="menu-item" onclick="irA('contacto')"><span class="icono">💬</span>Contacto<span class="flecha">›</span></button>
       <a class="menu-item" href="https://elthorvalencia-collab.github.io/consentidogs-app/" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;"><span class="icono">🌐</span>Página web<span class="flecha">›</span></a>
+      <button class="menu-item" onclick="irA('cuenta')"><span class="icono">👤</span>Mi cuenta / perfiles<span class="flecha">›</span></button>
       <button class="menu-item" onclick="irA('admin')"><span class="icono">🔐</span>Administrador<span class="flecha">›</span></button>
     </div>
     <p class="discreto" style="text-align:center;">ConsentiDogs Tampico · Estética Canina by Sandra Valencia</p>
@@ -460,6 +468,40 @@
       <a class="btn secundario" href="https://www.tiktok.com/@consentidogs_tampico" target="_blank" rel="noopener">🎵 TikTok · @consentidogs_tampico</a>
       <a class="btn" href="https://elthorvalencia-collab.github.io/consentidogs-app/" target="_blank" rel="noopener">🌐 Visita nuestra página web</a>
     </div>
+  </section>
+
+
+  <!-- ============ MI CUENTA / PERFILES ============ -->
+  <section class="pantalla" id="pantalla-cuenta">
+    <button class="volver" onclick="irA('inicio')">‹ Inicio</button>
+    <div class="encabezado"><h2>Mi cuenta 🐾</h2><p>Cada persona guarda su perrito, citas, puntos e historial por separado en este teléfono.</p></div>
+    <div class="tarjeta"><h2>Perfil activo</h2><div id="cuenta-activa"></div>
+      <button class="btn secundario" onclick="salirPerfilCliente()">Usar sin cuenta</button></div>
+    <div class="tarjeta"><h2>👋 Entrar como invitado</h2>
+      <label class="campo" for="cuenta-invitado-nombre">Tu nombre</label><input id="cuenta-invitado-nombre" type="text" autocomplete="name" placeholder="Ej. María González">
+      <label class="campo" for="cuenta-invitado-telefono">Teléfono</label><input id="cuenta-invitado-telefono" type="tel" autocomplete="tel" placeholder="Ej. 833 000 0000">
+      <button class="btn" onclick="entrarInvitado()">Entrar como invitado</button></div>
+    <div class="tarjeta"><h2>👤 Usuario personal + PIN</h2>
+      <label class="campo" for="cuenta-usuario-nombre">Tu nombre</label><input id="cuenta-usuario-nombre" type="text" autocomplete="name" placeholder="Ej. María González">
+      <label class="campo" for="cuenta-usuario">Usuario</label><input id="cuenta-usuario" type="text" autocomplete="username" placeholder="Ej. maria.toby">
+      <label class="campo" for="cuenta-usuario-telefono">Teléfono / WhatsApp (opcional)</label><input id="cuenta-usuario-telefono" type="tel" autocomplete="tel" placeholder="Ej. 833 000 0000">
+      <label class="campo" for="cuenta-pin">PIN de 4 números</label><input id="cuenta-pin" type="password" inputmode="numeric" maxlength="4" autocomplete="current-password" placeholder="••••">
+      <p class="discreto">El PIN no se guarda escrito: se guarda protegido en este teléfono.</p>
+      <button class="btn" onclick="crearUsuarioPIN()">Crear mi usuario</button>
+      <button class="btn secundario" onclick="entrarUsuarioPIN()">Ya tengo usuario · Entrar</button></div>
+    <div class="tarjeta"><h2>💬 Teléfono / WhatsApp</h2>
+      <label class="campo" for="cuenta-tel-nombre">Tu nombre</label><input id="cuenta-tel-nombre" type="text" autocomplete="name" placeholder="Ej. María González">
+      <label class="campo" for="cuenta-tel-numero">Número de teléfono / WhatsApp</label><input id="cuenta-tel-numero" type="tel" autocomplete="tel" placeholder="Ej. 833 000 0000">
+      <p class="discreto">Tu número solo se usa para tus citas y puntos. No se muestra a otros clientes.</p>
+      <button class="btn whatsapp" onclick="entrarTelefono()">Entrar con mi número</button></div>
+    <div class="tarjeta"><h2>Redes sociales</h2>
+      <button class="btn social-pronto" onclick="redSocialPronto('Google')">G&nbsp; Google · se enciende pronto</button>
+      <button class="btn social-pronto" onclick="redSocialPronto('Facebook')">f&nbsp; Facebook · se enciende pronto</button>
+      <p class="discreto">Estamos en registro de Google y Facebook. Por ahora entra como invitado, con tu usuario + PIN o con tu número.</p></div>
+    <div class="tarjeta"><h2>Perfiles en este teléfono</h2><div id="cuenta-lista"></div>
+      <label class="campo" for="cuenta-pin-cambio">PIN para cambiar a un perfil con PIN</label>
+      <input id="cuenta-pin-cambio" type="password" inputmode="numeric" maxlength="4" placeholder="••••">
+      <p class="error" id="cuenta-error"></p></div>
   </section>
 
   <!-- ============ ADMINISTRADOR ============ -->
@@ -576,7 +618,7 @@
 
 <script>
 "use strict";
-/* ================= ConsentiDogs Tampico v1.6 =================
+/* ================= ConsentiDogs Tampico v1.7 =================
    Precios, citas, puntos y reseñas se sincronizan con el
    servidor (Supabase) cuando hay conexión; todo sigue
    funcionando local sin red. La cita también llega al
@@ -610,16 +652,57 @@ var CANJES = {
   descuento: {nombre:"20% de descuento",   costo:100}
 };
 
-/* ---------- almacenamiento local ---------- */
+/* ---------- almacenamiento local ----------
+   Datos personales (perrito, citas, puntos, canjes y teléfono)
+   se guardan separados por perfil activo. Sin cuenta se usan
+   las claves de siempre, para no perder datos anteriores.
+   Precios, banco, promo, reseñas, galería y admin son del
+   negocio y no cambian al cambiar de cliente. */
+var CLAVES_PERSONALES = {perfil:1, citas:1, puntos:1, canjes:1, telefono:1};
+function perfilesCliente(){
+  try{ return JSON.parse(localStorage.getItem("cd_perfiles_cliente") || "[]"); }
+  catch(e){ return []; }
+}
+function guardarPerfilesCliente(lista){
+  try{ localStorage.setItem("cd_perfiles_cliente", JSON.stringify(lista)); }catch(e){}
+}
+function perfilActivoId(){
+  try{ return localStorage.getItem("cd_perfil_activo") || ""; }catch(e){ return ""; }
+}
+function perfilActivo(){
+  var id = perfilActivoId(), lista = perfilesCliente();
+  for(var i=0;i<lista.length;i++) if(lista[i].id === id) return lista[i];
+  return null;
+}
+function claveLocal(clave){
+  var id = perfilActivoId();
+  return (id && CLAVES_PERSONALES[clave]) ? "cd_u_" + id + "_" + clave : "cd_" + clave;
+}
 function leer(clave, defecto){
   try{
-    var v = localStorage.getItem("cd_" + clave);
+    var v = localStorage.getItem(claveLocal(clave));
     return v === null ? defecto : JSON.parse(v);
   }catch(e){ return defecto; }
 }
 function guardar(clave, valor){
-  try{ localStorage.setItem("cd_" + clave, JSON.stringify(valor)); return true; }
+  try{ localStorage.setItem(claveLocal(clave), JSON.stringify(valor)); return true; }
   catch(e){ return false; }
+}
+function leerTodasCitasLocales(){
+  var todas = [], vistas = {};
+  function agregar(lista){
+    (lista || []).forEach(function(c){
+      if(c && c.id && !vistas[c.id]){ vistas[c.id]=1; todas.push(c); }
+    });
+  }
+  try{
+    agregar(JSON.parse(localStorage.getItem("cd_citas") || "[]"));
+    for(var i=0;i<localStorage.length;i++){
+      var k = localStorage.key(i);
+      if(/^cd_u_.+_citas$/.test(k)) agregar(JSON.parse(localStorage.getItem(k) || "[]"));
+    }
+  }catch(e){}
+  return todas;
 }
 
 /* ---------- sincronización con el servidor ----------
@@ -673,8 +756,9 @@ function refrescarSesion(){
     }).catch(function(){ return false; });
 }
 function telefonoCliente(){
+  var activo = perfilActivo();
   var perfil = leer("perfil", {});
-  return (perfil.telefono || leer("telefono", "") || "").replace(/\D/g, "");
+  return ((activo && activo.telefono) || perfil.telefono || leer("telefono", "") || "").replace(/\D/g, "");
 }
 function cargarDelServidor(){
   if(!servidorActivo()) return;
@@ -797,7 +881,7 @@ function toast(msg){
 
 /* ---------- navegación ---------- */
 var NAV_PADRE = {galeria:"mas", resenas:"mas", ubicacion:"mas", contacto:"mas",
-                 admin:"mas", pago:"agendar", confirmacion:"perrito"};
+                 admin:"mas", cuenta:"inicio", pago:"agendar", confirmacion:"perrito"};
 function irA(pantalla){
   var secciones = document.querySelectorAll(".pantalla");
   for(var i=0;i<secciones.length;i++) secciones[i].classList.remove("activa");
@@ -814,6 +898,7 @@ function irA(pantalla){
   if(pantalla === "galeria") pintarGaleria();
   if(pantalla === "resenas") pintarResenas();
   if(pantalla === "admin") prepararAdmin();
+  if(pantalla === "cuenta") pintarCuenta();
   if(pantalla === "agendar" && citaDia) cargarHorasOcupadas();
 }
 
@@ -913,7 +998,7 @@ var horasOcupadas = [];
 function cargarHorasOcupadas(){
   horasOcupadas = [];
   if(!citaDia){ pintarHoras(); return; }
-  leer("citas", []).forEach(function(c){
+  leerTodasCitasLocales().forEach(function(c){
     if(c.fecha === citaDia && c.estado !== "cancelada") horasOcupadas.push(c.hora);
   });
   pintarHoras();
@@ -1055,17 +1140,29 @@ function confirmarCita(){
   toast("Cita guardada · +5 puntos ⭐");
 }
 function citaPorId(id){
-  var citas = leer("citas", []);
+  var citas = leerTodasCitasLocales();
   for(var i=0;i<citas.length;i++) if(citas[i].id === id) return citas[i];
   return null;
 }
 function actualizarCita(id, cambios){
-  var citas = leer("citas", []);
-  for(var i=0;i<citas.length;i++){
-    if(citas[i].id === id){
-      for(var k in cambios) citas[i][k] = cambios[k];
-      guardar("citas", citas);
-      return citas[i];
+  var claves = [];
+  try{
+    claves.push(claveLocal("citas"));
+    if(claves.indexOf("cd_citas") === -1) claves.push("cd_citas");
+    for(var n=0;n<localStorage.length;n++){
+      var kk = localStorage.key(n);
+      if(/^cd_u_.+_citas$/.test(kk) && claves.indexOf(kk) === -1) claves.push(kk);
+    }
+  }catch(e){}
+  for(var j=0;j<claves.length;j++){
+    var citas = [];
+    try{ citas = JSON.parse(localStorage.getItem(claves[j]) || "[]"); }catch(e){}
+    for(var i=0;i<citas.length;i++){
+      if(citas[i].id === id){
+        for(var k in cambios) citas[i][k] = cambios[k];
+        try{ localStorage.setItem(claves[j], JSON.stringify(citas)); }catch(e){}
+        return citas[i];
+      }
     }
   }
   return null;
@@ -1353,6 +1450,150 @@ function pintarPerrito(){
     : "<p>Aún no tienes citas. ¡Agenda la primera! 🐾</p>";
 }
 
+
+/* ---------- cuentas de cliente (perfiles locales) ---------- */
+function soloDigitos(t){ return String(t || "").replace(/\D/g, ""); }
+function telefonoValido(t){ var d=soloDigitos(t); return d.length===10 || (d.length===12 && d.indexOf("52")===0); }
+function telefonoCorto(t){ var d=soloDigitos(t); return d.length>4 ? "•••• " + d.slice(-4) : ""; }
+function hashPINCliente(pin, sal){
+  var h1=2166136261, h2=5381, texto="consentidogs-cliente::"+sal+"::"+pin;
+  for(var r=0;r<6000;r++){
+    for(var i=0;i<texto.length;i++){
+      h1 ^= texto.charCodeAt(i); h1 = Math.imul(h1,16777619);
+      h2 = ((h2<<5)+h2+texto.charCodeAt(i))|0;
+    }
+    texto = (h1>>>0).toString(36)+":"+(h2>>>0).toString(36)+":"+sal;
+  }
+  return (h1>>>0).toString(36)+"-"+(h2>>>0).toString(36);
+}
+function errorCuenta(msg){ var e=$("cuenta-error"); if(e){e.textContent=msg||"";e.style.display=msg?"block":"none";} if(msg) toast(msg); }
+function tipoPerfilTexto(p){
+  return p.tipo==="usuario" ? "Usuario + PIN" : p.tipo==="telefono" ? "Teléfono / WhatsApp" : "Invitado";
+}
+function pintarCuenta(){
+  var activo=perfilActivo(), lista=perfilesCliente();
+  var textoActivo = activo
+    ? '<span class="cuenta-chip">👤 '+esc(activo.nombre)+'</span><p>'+esc(tipoPerfilTexto(activo))
+      +(activo.usuario?' · @'+esc(activo.usuario):'')
+      +(activo.telefono?' · Tel. '+esc(telefonoCorto(activo.telefono)):'')
+      +'</p><p class="discreto">Su perrito, citas, puntos e historial están separados de los demás perfiles.</p>'
+    : '<span class="cuenta-chip">🐾 Sin cuenta</span><p>Estás usando los datos guardados en este teléfono sin perfil. Entra con una opción de abajo para separar tus datos.</p>';
+  if($("cuenta-activa")) $("cuenta-activa").innerHTML=textoActivo;
+  if($("inicio-cuenta")) $("inicio-cuenta").innerHTML=activo
+    ? '<span class="cuenta-chip">Hola, '+esc(activo.nombre)+' 👋</span><p class="discreto">'+esc(tipoPerfilTexto(activo))+' · tu perrito, citas y puntos van en tu perfil.</p>'
+    : '<p>Entra como invitado, con usuario + PIN o con tu número para guardar tu perrito, citas y puntos.</p>';
+  if($("cuenta-lista")) $("cuenta-lista").innerHTML=lista.length ? lista.map(function(p){
+    var esActivo=activo&&activo.id===p.id;
+    return '<div class="perfil-item"><div class="datos"><b>'+esc(p.nombre)+'</b><small>'+esc(tipoPerfilTexto(p))
+      +(p.usuario?' · @'+esc(p.usuario):'')+(p.telefono?' · Tel. '+esc(telefonoCorto(p.telefono)):'')+'</small></div>'
+      +(esActivo?'<b>Activo ✅</b>':'<button class="btn mini" onclick="cambiarPerfilCliente(\''+p.id+'\')">Entrar</button>')+'</div>';
+  }).join("") : '<p>Aún no hay perfiles en este teléfono.</p>';
+}
+function prellenarDatosCliente(){
+  var activo=perfilActivo(), perfil=leer("perfil",{});
+  if(activo){
+    if($("cita-dueno")) $("cita-dueno").value=activo.nombre||"";
+    if($("cita-telefono")) $("cita-telefono").value=activo.telefono||perfil.telefono||leer("telefono","");
+    if($("resena-nombre") && !$("resena-nombre").value) $("resena-nombre").value=activo.nombre||"";
+  }
+  if(perfil.nombre && $("cita-perro")) $("cita-perro").value=perfil.nombre;
+  if(perfil.raza && $("cita-raza")) $("cita-raza").value=perfil.raza;
+  if(perfil.edad && $("cita-edad")) $("cita-edad").value=perfil.edad;
+  if(perfil.alergias && $("cita-alergias")) $("cita-alergias").value=perfil.alergias;
+}
+function activarPerfilCliente(p, heredar){
+  var primeraVez = perfilesCliente().length===0;
+  var lista=perfilesCliente(), existe=false;
+  lista.forEach(function(x){ if(x.id===p.id) existe=true; });
+  if(!existe){ lista.push(p); guardarPerfilesCliente(lista); }
+  try{ localStorage.setItem("cd_perfil_activo",p.id); }catch(e){}
+  if(heredar && primeraVez){
+    ["perfil","citas","puntos","canjes","telefono"].forEach(function(clave){
+      try{
+        var viejo=localStorage.getItem("cd_"+clave);
+        if(viejo!==null && localStorage.getItem(claveLocal(clave))===null)
+          localStorage.setItem(claveLocal(clave),viejo);
+      }catch(e){}
+    });
+  }
+  if(p.telefono){ guardar("telefono",p.telefono); var perfil=leer("perfil",{}); perfil.telefono=p.telefono; guardar("perfil",perfil); }
+  errorCuenta(""); pintarCuenta(); pintarPerrito(); prellenarDatosCliente(); traerPuntosServidor();
+  toast("Hola, "+p.nombre+" 👋 Tu perfil está activo 🐾");
+  irA("perrito");
+}
+function buscarPerfil(pred){
+  var lista=perfilesCliente();
+  for(var i=0;i<lista.length;i++) if(pred(lista[i])) return lista[i];
+  return null;
+}
+function nuevoIdPerfil(){ return "p"+Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+function entrarInvitado(){
+  var nombre=$("cuenta-invitado-nombre").value.trim(), tel=$("cuenta-invitado-telefono").value.trim();
+  if(!nombre) return errorCuenta("Escribe tu nombre.");
+  if(!telefonoValido(tel)) return errorCuenta("Escribe un teléfono válido de 10 dígitos.");
+  var d=soloDigitos(tel);
+  var p=buscarPerfil(function(x){return x.tipo==="invitado"&&soloDigitos(x.telefono)===d;})
+    || {id:nuevoIdPerfil(),tipo:"invitado",nombre:nombre,telefono:tel,creado:new Date().toISOString()};
+  p.nombre=nombre; p.telefono=tel;
+  var lista=perfilesCliente().map(function(x){return x.id===p.id?p:x;});
+  if(!buscarPerfil(function(x){return x.id===p.id;})) lista.push(p);
+  guardarPerfilesCliente(lista); activarPerfilCliente(p,true);
+}
+function entrarTelefono(){
+  var nombre=$("cuenta-tel-nombre").value.trim(), tel=$("cuenta-tel-numero").value.trim();
+  if(!nombre) return errorCuenta("Escribe tu nombre.");
+  if(!telefonoValido(tel)) return errorCuenta("Escribe tu número de WhatsApp de 10 dígitos.");
+  var d=soloDigitos(tel);
+  var p=buscarPerfil(function(x){return x.tipo==="telefono"&&soloDigitos(x.telefono)===d;})
+    || {id:nuevoIdPerfil(),tipo:"telefono",nombre:nombre,telefono:tel,creado:new Date().toISOString()};
+  p.nombre=nombre; p.telefono=tel;
+  var lista=perfilesCliente().map(function(x){return x.id===p.id?p:x;});
+  if(!buscarPerfil(function(x){return x.id===p.id;})) lista.push(p);
+  guardarPerfilesCliente(lista); activarPerfilCliente(p,true);
+}
+function crearUsuarioPIN(){
+  var nombre=$("cuenta-usuario-nombre").value.trim();
+  var usuario=$("cuenta-usuario").value.trim().toLowerCase();
+  var tel=$("cuenta-usuario-telefono").value.trim(), pin=$("cuenta-pin").value.trim();
+  if(!nombre) return errorCuenta("Escribe tu nombre.");
+  if(!/^[a-z0-9._-]{3,24}$/.test(usuario)) return errorCuenta("Tu usuario debe tener de 3 a 24 letras, números, punto, guión o guión bajo.");
+  if(tel && !telefonoValido(tel)) return errorCuenta("Revisa tu teléfono: debe tener 10 dígitos.");
+  if(!/^\d{4}$/.test(pin)) return errorCuenta("Crea un PIN de 4 números.");
+  if(buscarPerfil(function(x){return x.tipo==="usuario"&&x.usuario===usuario;}))
+    return errorCuenta("Ese usuario ya existe en este teléfono. Entra con tu PIN.");
+  var sal=Math.random().toString(36).slice(2,12);
+  var p={id:nuevoIdPerfil(),tipo:"usuario",nombre:nombre,usuario:usuario,telefono:tel,
+         sal:undefined,pinSal:sal,pinHash:hashPINCliente(pin,sal),creado:new Date().toISOString()};
+  delete p.sal;
+  activarPerfilCliente(p,true);
+}
+function entrarUsuarioPIN(){
+  var usuario=$("cuenta-usuario").value.trim().toLowerCase(), pin=$("cuenta-pin").value.trim();
+  var p=buscarPerfil(function(x){return x.tipo==="usuario"&&x.usuario===usuario;});
+  if(!p) return errorCuenta("No encontramos ese usuario en este teléfono. Créalo primero.");
+  if(!/^\d{4}$/.test(pin) || hashPINCliente(pin,p.pinSal)!==p.pinHash)
+    return errorCuenta("PIN incorrecto. Revísalo e inténtalo otra vez.");
+  activarPerfilCliente(p,false);
+}
+function cambiarPerfilCliente(id){
+  var p=buscarPerfil(function(x){return x.id===id;});
+  if(!p) return;
+  if(p.tipo==="usuario"){
+    var pin=($("cuenta-pin-cambio")||{}).value||"";
+    if(hashPINCliente(pin.trim(),p.pinSal)!==p.pinHash)
+      return errorCuenta("Escribe el PIN de 4 números de "+p.nombre+" para entrar a su perfil.");
+  }
+  activarPerfilCliente(p,false);
+}
+function salirPerfilCliente(){
+  try{ localStorage.removeItem("cd_perfil_activo"); }catch(e){}
+  pintarCuenta(); pintarPerrito(); toast("Estás usando la app sin cuenta 🐾"); irA("inicio");
+}
+function redSocialPronto(red){
+  toast(red+" se enciende pronto: estamos en registro. Por ahora usa invitado, usuario + PIN o tu número 🐾");
+  errorCuenta(red+" todavía está en registro y no está encendido. No te pedimos tu contraseña de "+red+".");
+}
+
 /* ---------- galería ---------- */
 var fotosSesion = [];   // fotos que no cupieron en localStorage (solo esta sesión)
 function pintarGaleria(){
@@ -1622,7 +1863,7 @@ function pintarPanelAdmin(){
     : sesionAdmin()
       ? "Cargando citas del servidor…"
       : "Citas guardadas en este teléfono. Inicia sesión en el servidor para ver las de todos los clientes.";
-  var citas = (delServidor ? citasServidor : leer("citas", [])).slice()
+  var citas = (delServidor ? citasServidor : leerTodasCitasLocales()).slice()
     .sort(function(a,b2){
       return (a.fecha + a.hora) < (b2.fecha + b2.hora) ? -1 : 1;
     });
@@ -1846,15 +2087,17 @@ document.addEventListener("DOMContentLoaded", function(){
   });
 
   pintarPromo();
+  pintarCuenta();
   pintarPerrito();
+  prellenarDatosCliente();
   irA("inicio");
   cargarDelServidor();
   revisarActualizacion();
 });
 
 /* ---------- aviso de actualización (solo app Android instalada) ---------- */
-var VERSION_APP = 7; /* versionCode de esta versión; subir junto con build.gradle y docs/version.json */
-var VERSION_NOMBRE = "1.6";
+var VERSION_APP = 8; /* versionCode de esta versión; subir junto con build.gradle y docs/version.json */
+var VERSION_NOMBRE = "1.7";
 var avisoVersionNueva = 0;
 function cerrarAvisoActualizacion(){
   guardar("avisoActualizacionCerrado", avisoVersionNueva);

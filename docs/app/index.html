@@ -152,6 +152,10 @@
   .aviso-actualizacion{display:none;position:sticky;top:0;z-index:50;background:#be185d;color:#fff;padding:12px 14px;font-size:15px;align-items:center;gap:10px;box-shadow:0 2px 10px rgba(190,24,93,.35);}
   .aviso-actualizacion a{background:#fff;color:#be185d;font-weight:700;padding:8px 14px;border-radius:999px;text-decoration:none;white-space:nowrap;}
   .aviso-navidad{display:none;background:#166534;color:#fff;padding:14px 16px;font-size:16px;line-height:1.45;text-align:center;font-weight:700;box-shadow:0 2px 10px rgba(22,101,52,.35);}
+  .barra-puntos{height:14px;background:#ffe3ef;border-radius:999px;overflow:hidden;margin:12px 0 6px;}
+  .barra-puntos>div{height:100%;background:linear-gradient(90deg,var(--rosa),var(--dorado-claro));border-radius:999px;transition:width .4s;}
+  .promo-temporada{background:linear-gradient(135deg,#fff3d6,#ffe3ef);border:2px dashed var(--dorado-claro);}
+  .promo-temporada p{font-size:17px;font-weight:700;color:var(--tinta);}
   .aviso-actualizacion button{background:none;border:none;color:#fff;font-size:18px;cursor:pointer;padding:4px;}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
@@ -181,6 +185,12 @@
       <span class="horario">🕙 Lunes a Sábado · 10:00 am – 5:00 pm</span>
     </div>
 
+    <div class="tarjeta promo-temporada" id="promo-temporada">
+      <h2>🎉 Promoción de temporada</h2>
+      <p id="promo-texto">Promoción por confirmar. Pregúntanos por WhatsApp al 833 109 3572. 🐾</p>
+      <button class="btn secundario" onclick="irA('agendar')">📅 Agendar mi cita</button>
+    </div>
+
     <button class="btn" onclick="irA('agendar')">📅 Agendar cita</button>
     <a class="btn secundario" href="https://elthorvalencia-collab.github.io/consentidogs-app/" target="_blank" rel="noopener">🌐 Visita nuestra página web</a>
 
@@ -199,7 +209,7 @@
 
     <div class="tarjeta">
       <h2>⭐ Gana puntos en cada visita</h2>
-      <p>Agenda desde la app y suma puntos para canjear por baños gratis y descuentos.</p>
+      <p id="inicio-puntos-texto">Agenda desde la app y suma puntos para canjear por baños gratis y descuentos.</p>
       <button class="btn secundario" onclick="irA('perrito')">Ver mis puntos</button>
     </div>
 
@@ -237,6 +247,7 @@
 
       <label class="campo">Hora de llegada</label>
       <div class="chips" id="cita-horas"></div>
+      <p class="discreto" id="horas-nota">Elige primero el día: las horas ya apartadas se marcan como “ocupado”.</p>
 
       <label class="campo" for="cita-dueno">Tu nombre</label>
       <input type="text" id="cita-dueno" placeholder="Ej. María González" autocomplete="name">
@@ -273,6 +284,8 @@
     </div>
     <div class="tarjeta">
       <div class="resumen" id="pago-resumen">Sin cita seleccionada.</div>
+      <div class="aviso" id="pago-estado" style="display:none;"></div>
+      <button class="btn secundario" id="pago-copiar-clabe" style="display:none;" onclick="copiarClabe()">📋 Copiar CLABE / cuenta</button>
 
       <div class="opcion-pago" id="pago-op-transferencia" onclick="elegirPago('transferencia')">
         <span class="icono">🏦</span>
@@ -305,6 +318,8 @@
       <h2 style="font-size:28px;">¡Cita apartada!</h2>
       <div class="resumen" id="confirmacion-resumen" style="text-align:left;"></div>
       <p>Te esperamos con tu peludito. Si necesitas cambiar algo, escríbenos por WhatsApp al <b>833 109 3572</b>.</p>
+      <p class="discreto">🔔 La app te avisará en “Mi perrito” un día antes y el mismo día de tu cita.</p>
+      <div id="confirmacion-acciones"></div>
       <button class="btn" onclick="irA('perrito')">Ver mi perrito y mis puntos</button>
       <button class="btn secundario" onclick="irA('inicio')">Volver al inicio</button>
     </div>
@@ -322,6 +337,8 @@
       <h2>⭐ Puntos de fidelidad</h2>
       <div class="puntos-num" id="puntos-saldo">0</div>
       <p>Ganas <b>+5 puntos</b> al agendar y <b>+10</b> cuando tu cita se completa.</p>
+      <div class="barra-puntos"><div id="puntos-barra" style="width:0%"></div></div>
+      <p id="puntos-progreso"><b>Te faltan 100 puntos</b> para tu 20% de descuento. ⭐</p>
       <div class="canje">
         <p><b>🛁 Baño gratis</b><br>200 puntos</p>
         <button class="btn mini" id="canje-bano" onclick="canjear('bano')">Canjear</button>
@@ -511,6 +528,24 @@
       </div>
 
       <div class="tarjeta">
+        <h2>🎉 Promoción de temporada (portada)</h2>
+        <p>Escribe la promoción que verán los clientes en la portada. Déjalo vacío para mostrar “por confirmar”.</p>
+        <label class="campo" for="admin-promo">Texto de la promoción</label>
+        <textarea id="admin-promo" placeholder="Ej. Pregunta por la promoción de temporada en la estética 🐾"></textarea>
+        <button class="btn" onclick="guardarPromo()">Guardar promoción</button>
+      </div>
+
+      <div class="tarjeta">
+        <h2>📋 Agenda de hoy</h2>
+        <div id="admin-agenda-hoy"><p>Sin citas para hoy.</p></div>
+      </div>
+
+      <div class="tarjeta">
+        <h2>📊 Resumen</h2>
+        <div id="admin-resumen"><p>Sin datos todavía.</p></div>
+      </div>
+
+      <div class="tarjeta">
         <h2>📅 Citas</h2>
         <p class="discreto" id="admin-citas-origen">Citas guardadas en este teléfono. Inicia sesión en el servidor para ver las de todos los clientes.</p>
         <div id="admin-citas"><p>No hay citas guardadas en este teléfono.</p></div>
@@ -548,7 +583,7 @@
 
 <script>
 "use strict";
-/* ================= ConsentiDogs Tampico v1.2 =================
+/* ================= ConsentiDogs Tampico v1.6 =================
    Precios, citas, puntos y reseñas se sincronizan con el
    servidor (Supabase) cuando hay conexión; todo sigue
    funcionando local sin red. La cita también llega al
@@ -668,14 +703,13 @@ function cargarDelServidor(){
     if(!filas || !filas.length) return;
     var banco = leer("banco", {}), hubo = false;
     filas.forEach(function(f){
-      if(f.valor){ banco[f.clave] = f.valor; hubo = true; }
+      if(f.clave === "promo_temporada"){
+        guardar("promo", f.valor || "");
+      }else if(f.valor){ banco[f.clave] = f.valor; hubo = true; }
     });
-    if(hubo){
-      guardar("banco", banco);
-      var datos = $("pago-datos-banco");
-      if(datos) datos.textContent = datosBancoTexto();
-      if(adminDentro) pintarPanelAdmin();
-    }
+    guardar("banco", banco);
+    pintarPromo(); pintarDatosPago();
+    if(adminDentro) pintarPanelAdmin();
   });
   // Reseñas de todos los clientes
   sbFetch("/rest/v1/resenas?select=nombre,estrellas,comentario,creada&order=creada.asc&limit=200")
@@ -787,6 +821,7 @@ function irA(pantalla){
   if(pantalla === "galeria") pintarGaleria();
   if(pantalla === "resenas") pintarResenas();
   if(pantalla === "admin") prepararAdmin();
+  if(pantalla === "agendar" && citaDia) cargarHorasOcupadas();
 }
 
 /* ---------- precios ---------- */
@@ -874,19 +909,47 @@ function pintarDias(){
           var chips = cont.querySelectorAll(".chip");
           for(var k=0;k<chips.length;k++) chips[k].classList.remove("elegido");
           boton.classList.add("elegido");
+          cargarHorasOcupadas();
         };
       })(iso, b);
     }
     cont.appendChild(b);
   }
 }
+var horasOcupadas = [];
+function cargarHorasOcupadas(){
+  horasOcupadas = [];
+  if(!citaDia){ pintarHoras(); return; }
+  leer("citas", []).forEach(function(c){
+    if(c.fecha === citaDia && c.estado !== "cancelada") horasOcupadas.push(c.hora);
+  });
+  pintarHoras();
+  if(!servidorActivo()) return;
+  var diaPedido = citaDia;
+  sbFetch("/rest/v1/rpc/horas_ocupadas", {method:"POST", body:{p_fecha: diaPedido}})
+  .then(function(filas){
+    if(!filas || diaPedido !== citaDia) return; /* sin conexión o función aún no creada: no se bloquea de más */
+    filas.forEach(function(f){
+      var h = (typeof f === "string") ? f : f.hora;
+      if(h && horasOcupadas.indexOf(h) === -1) horasOcupadas.push(h);
+    });
+    pintarHoras();
+  });
+}
 function pintarHoras(){
   var cont = $("cita-horas"); cont.innerHTML = "";
+  var hoyISO = fechaISO(new Date());
+  var horaActual = new Date().getHours();
+  if(citaHora && horasOcupadas.indexOf(citaHora) !== -1) citaHora = null;
   for(var h=10; h<=16; h++){           // última llegada 4:00 pm, cierre 5:00 pm
     var hora = (h < 10 ? "0" : "") + h + ":00";
+    var ocupada = horasOcupadas.indexOf(hora) !== -1;
+    var pasada = (citaDia === hoyISO && h <= horaActual);
     var b = document.createElement("button");
-    b.type = "button"; b.className = "chip"; b.textContent = horaBonita(hora);
-    (function(horaSel, boton){
+    b.type = "button"; b.className = "chip" + (citaHora === hora ? " elegido" : "");
+    b.innerHTML = horaBonita(hora) + (ocupada ? "<small>ocupado</small>" : pasada ? "<small>ya pasó</small>" : "");
+    if(ocupada || pasada){ b.disabled = true; b.title = ocupada ? "Hora ya apartada" : "Esa hora ya pasó"; }
+    else (function(horaSel, boton){
       boton.onclick = function(){
         citaHora = horaSel;
         var chips = cont.querySelectorAll(".chip");
@@ -896,6 +959,12 @@ function pintarHoras(){
     })(hora, b);
     cont.appendChild(b);
   }
+  var nota = $("horas-nota");
+  if(nota) nota.textContent = !citaDia
+    ? "Elige primero el día: las horas ya apartadas se marcan como “ocupado”."
+    : horasOcupadas.length
+      ? "Las horas marcadas “ocupado” ya están apartadas ese día. Elige una hora libre. 🐾"
+      : "Todas las horas de ese día están libres por ahora. 🐾";
 }
 function llenarServiciosSelect(){
   var sel = $("cita-servicio"); sel.innerHTML = "";
@@ -952,6 +1021,7 @@ function confirmarCita(){
   if(!citaDia) return falla("Elige el día de la cita (lunes a sábado). 📅");
   if(esDiaCerradoNavidad(citaDia)) return falla("🎄 Ese día permaneceremos cerrados por Navidad. Elige otro día, por favor.");
   if(!citaHora) return falla("Elige la hora de llegada. 🕙");
+  if(horasOcupadas.indexOf(citaHora) !== -1) return falla("Esa hora ya está ocupada. Elige otra hora libre, por favor. 🕙");
   if(!dueno) return falla("Escribe tu nombre.");
   if(telefono.replace(/\D/g,"").length < 10) return falla("Escribe un teléfono válido de 10 dígitos.");
   if(!perro) return falla("Escribe el nombre de tu perrito. 🐶");
@@ -1012,9 +1082,38 @@ function datosBancoTexto(){
   if(!b.clabe) return "Datos por confirmar. Pregúntanos por WhatsApp al 833 109 3572.";
   return (b.banco ? b.banco + " · " : "") + (b.titular ? b.titular + " · " : "") + "CLABE " + b.clabe;
 }
+function pintarDatosPago(){
+  var datos = $("pago-datos-banco");
+  if(datos) datos.textContent = datosBancoTexto();
+  var b = leer("banco", {});
+  var btn = $("pago-copiar-clabe");
+  if(btn) btn.style.display = b.clabe ? "block" : "none";
+}
+function copiarClabe(){
+  var b = leer("banco", {});
+  if(!b.clabe){ toast("Datos por confirmar 🏦"); return; }
+  function listo(){ toast("CLABE copiada 📋 Pégala en tu banco."); }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(b.clabe).then(listo).catch(function(){ copiarTexto(b.clabe); listo(); });
+  }else{ copiarTexto(b.clabe); listo(); }
+}
+function copiarTexto(t){
+  var ta = document.createElement("textarea");
+  ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand("copy"); }catch(e){}
+  document.body.removeChild(ta);
+}
+function textoEstadoPago(c){
+  if(c.pagoEstado === "aprobado") return "✅ Pago aprobado. ¡Gracias!";
+  if(c.pagoEstado === "rechazado") return "❌ Pago rechazado: escríbenos por WhatsApp para revisarlo.";
+  return "⏳ Pago pendiente de confirmar" + (c.pago ? " (" + c.pago + ")" : "") + ". La administradora lo confirma al recibirlo.";
+}
 function prepararPago(cita){
   $("pago-resumen").innerHTML = resumenCitaHTML(cita);
-  $("pago-datos-banco").textContent = datosBancoTexto();
+  pintarDatosPago();
+  var est = $("pago-estado");
+  est.textContent = textoEstadoPago(cita); est.style.display = "block";
   ["transferencia","whatsapp","estetica"].forEach(function(m){
     $("pago-op-" + m).classList.remove("elegida");
   });
@@ -1044,9 +1143,70 @@ function finalizarPago(){
   var cita = citaActualId ? citaPorId(citaActualId) : null;
   if(cita){
     $("confirmacion-resumen").innerHTML = resumenCitaHTML(cita)
-      + (cita.pago ? "<br>💳 Pago: <b>" + esc(cita.pago) + "</b>" : "");
+      + (cita.pago ? "<br>💳 Pago: <b>" + esc(cita.pago) + "</b>" : "")
+      + "<br>" + esc(textoEstadoPago(cita));
+    $("confirmacion-acciones").innerHTML =
+      '<a class="btn whatsapp" target="_blank" rel="noopener" href="'
+      + enlaceWhats("Hola ConsentiDogs 🐶 Les recuerdo mi cita de " + cita.perro
+          + " el " + fechaBonita(cita.fecha) + " a las " + horaBonita(cita.hora)
+          + ". ¿Me confirman por favor? ¡Gracias! 🐾")
+      + '">💬 Confirmar / pedir recordatorio por WhatsApp</a>'
+      + '<button class="btn secundario" onclick="descargarRecordatorio(\'' + cita.id + '\')">📆 Guardar recordatorio en mi calendario</button>';
   }
   irA("confirmacion");
+}
+
+/* ---------- recordatorios, reagendar y cancelar ---------- */
+function telefonoWhatsCliente(tel){
+  var d = String(tel || "").replace(/\D/g, "");
+  if(d.length === 10) d = "52" + d;
+  return d;
+}
+function enlaceWhatsCliente(c, texto){
+  return "https://wa.me/" + telefonoWhatsCliente(c.telefono) + "?text=" + encodeURIComponent(texto);
+}
+function textoRecordatorioCliente(c){
+  var hoyISO = fechaISO(new Date());
+  var mananaISO = fechaISO(new Date(Date.now() + 86400000));
+  var cuando = c.fecha === hoyISO ? "hoy" : c.fecha === mananaISO ? "mañana" : "el " + fechaBonita(c.fecha);
+  return "Hola " + c.dueno + " 🐶 Te recordamos la cita de " + c.perro
+    + " en ConsentiDogs " + cuando + " a las " + horaBonita(c.hora)
+    + " (" + servicioPorId(c.servicio).nombre + "). Te esperamos en Av. Lázaro Cárdenas 607, colonia Tampico Altamira. ¡Gracias! 🐾";
+}
+function descargarRecordatorio(id){
+  var c = citaPorId(id);
+  if(!c) return;
+  var p = c.fecha.split("-"), h = c.hora.split(":");
+  function dos(n){ n = String(n); return n.length < 2 ? "0" + n : n; }
+  var inicio = p[0] + p[1] + p[2] + "T" + dos(h[0]) + dos(h[1] || 0) + "00";
+  var fin = p[0] + p[1] + p[2] + "T" + dos(Number(h[0]) + 1) + dos(h[1] || 0) + "00";
+  var ics = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//ConsentiDogs//ES","BEGIN:VEVENT",
+    "UID:" + c.id + "@consentidogs","DTSTART:" + inicio,"DTEND:" + fin,
+    "SUMMARY:Cita de " + c.perro + " en ConsentiDogs 🐶",
+    "LOCATION:Av. Lázaro Cárdenas 607\, colonia Tampico Altamira",
+    "DESCRIPTION:" + servicioPorId(c.servicio).nombre + " · WhatsApp 833 109 3572",
+    "BEGIN:VALARM","TRIGGER:-PT1H","ACTION:DISPLAY","DESCRIPTION:En 1 hora es la cita de " + c.perro,"END:VALARM",
+    "END:VEVENT","END:VCALENDAR"].join("\r\n");
+  try{
+    var blob = new Blob([ics], {type:"text/calendar"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "cita-consentidogs.ics";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    toast("Recordatorio guardado 📆");
+  }catch(e){ toast("Pide tu recordatorio por WhatsApp 💬"); }
+}
+function cancelarCita(id){
+  var c = citaPorId(id);
+  if(!c || c.estado === "cancelada" || c.estado === "completada") return;
+  if(!confirm("¿Cancelar la cita de " + c.perro + " del " + fechaBonita(c.fecha) + " a las " + horaBonita(c.hora) + "?")) return;
+  actualizarCita(id, {estado:"cancelada"});
+  if(servidorActivo() && c.servidorId){
+    sbFetch("/rest/v1/rpc/cancelar_cita", {method:"POST",
+      body:{p_id: c.servidorId, p_telefono: c.telefono}});
+  }
+  pintarPerrito();
+  toast("Cita cancelada. Avísanos por WhatsApp si quieres reagendar 💬");
 }
 
 /* ---------- mi perrito: perfil, puntos, historial ---------- */
@@ -1062,6 +1222,7 @@ function guardarPerfil(){
     corte: $("perfil-corte").value.trim()
   });
   toast("Perfil guardado 🐶");
+  pintarPerrito();
 }
 function canjear(tipo){
   var c = CANJES[tipo];
@@ -1087,6 +1248,7 @@ function canjear(tipo){
 }
 function estadoEtiqueta(c){
   if(c.estado === "completada") return '<span class="estado verde">COMPLETADA</span>';
+  if(c.estado === "cancelada") return '<span class="estado rojo">CANCELADA</span>';
   return '<span class="estado">APARTADA</span>';
 }
 function pintarPerrito(){
@@ -1103,6 +1265,18 @@ function pintarPerrito(){
   $("puntos-saldo").textContent = saldo;
   $("canje-bano").disabled = saldo < CANJES.bano.costo;
   $("canje-descuento").disabled = saldo < CANJES.descuento.costo;
+  $("puntos-barra").style.width = Math.min(100, saldo / CANJES.bano.costo * 100) + "%";
+  var progreso = saldo >= CANJES.bano.costo
+    ? "🎉 <b>¡Ya puedes canjear tu baño gratis!</b> Toca Canjear y muestra tu código en la estética."
+    : saldo >= CANJES.descuento.costo
+      ? "🎉 <b>¡Ya puedes canjear tu 20% de descuento!</b> Te faltan <b>" + (CANJES.bano.costo - saldo) + " puntos</b> para el baño gratis."
+      : "<b>Te faltan " + (CANJES.descuento.costo - saldo) + " puntos</b> para tu 20% de descuento y "
+        + (CANJES.bano.costo - saldo) + " para el baño gratis. ⭐";
+  $("puntos-progreso").innerHTML = progreso;
+  var inicioPuntos = $("inicio-puntos-texto");
+  if(inicioPuntos) inicioPuntos.innerHTML = saldo > 0
+    ? "Tienes <b>" + saldo + " puntos</b>. " + progreso
+    : "Agenda desde la app y suma puntos para canjear por baños gratis y descuentos.";
 
   var canjes = leer("canjes", []);
   $("canjes-lista").innerHTML = canjes.length
@@ -1121,25 +1295,67 @@ function pintarPerrito(){
   var hoyISO = fechaISO(hoy);
   var aviso = "";
   citas.forEach(function(c){
-    if(c.estado !== "completada" && c.fecha === manana){
+    if(c.estado !== "apartada") return;
+    if(c.fecha === manana){
       aviso += '<div class="aviso">⏰ <b>¡Mañana es la cita de ' + esc(c.perro) + '!</b> '
         + esc(servicioPorId(c.servicio).nombre) + ' a las ' + horaBonita(c.hora)
         + '. Te esperamos en Av. Lázaro Cárdenas 607. 🐾</div>';
-    }else if(c.estado !== "completada" && c.fecha === hoyISO){
+    }else if(c.fecha === hoyISO){
       aviso += '<div class="ok">🎉 <b>¡Hoy es la cita de ' + esc(c.perro) + '!</b> '
         + esc(servicioPorId(c.servicio).nombre) + ' a las ' + horaBonita(c.hora) + '. ¡Los esperamos!</div>';
     }
   });
+  // Cumpleaños del perrito
+  if(perfil.cumple){
+    var cp = perfil.cumple.split("-");
+    if(cp.length === 3){
+      var cumpleEsteAno = new Date(hoy.getFullYear(), Number(cp[1]) - 1, Number(cp[2]));
+      var diasCumple = Math.round((cumpleEsteAno - hoy) / 86400000);
+      var nombrePerro = esc(perfil.nombre || "tu perrito");
+      if(diasCumple === 0){
+        aviso += '<div class="ok">🎂 <b>¡Feliz cumpleaños, ' + nombrePerro + '!</b> 🎉 '
+          + 'Tráelo a consentirse y pregunta en la estética por su sorpresa de cumpleaños. 🐾</div>';
+      }else if(diasCumple > 0 && diasCumple <= 7){
+        aviso += '<div class="aviso">🎂 <b>¡Se acerca el cumpleaños de ' + nombrePerro + '!</b> '
+          + 'Es en ' + diasCumple + (diasCumple === 1 ? " día" : " días")
+          + '. Agenda su consentido con tiempo. 🐾</div>';
+      }
+    }
+  }
+  // Ya le toca baño: última cita hace 4+ semanas y sin cita futura
+  var futuras = citas.filter(function(c){ return c.estado === "apartada" && c.fecha >= hoyISO; });
+  var pasadas = citas.filter(function(c){ return c.estado !== "cancelada" && c.fecha < hoyISO; });
+  if(!futuras.length && pasadas.length){
+    var ultima = pasadas[pasadas.length - 1];
+    var up = ultima.fecha.split("-");
+    var diasDesde = Math.round((hoy - new Date(Number(up[0]), Number(up[1]) - 1, Number(up[2]))) / 86400000);
+    if(diasDesde >= 28){
+      var semanas = Math.floor(diasDesde / 7);
+      aviso += '<div class="aviso">🛁 <b>Ya le toca baño a ' + esc(ultima.perro) + '</b>: su última cita fue hace '
+        + semanas + ' semanas. Agenda su próximo consentido. '
+        + '<button class="btn mini" onclick="irA(\'agendar\')">Agendar cita</button></div>';
+    }
+  }
   $("perrito-recordatorio").innerHTML = aviso;
 
   $("historial-citas").innerHTML = citas.length
     ? citas.slice().reverse().map(function(c){
+        var botones = "";
+        if(c.estado === "apartada" && c.fecha >= hoyISO){
+          botones = '<div class="fila-botones">'
+            + '<a class="btn mini whatsapp" target="_blank" rel="noopener" href="'
+            + enlaceWhats("Hola ConsentiDogs 🐶 Quiero reagendar la cita de " + c.perro
+                + " del " + fechaBonita(c.fecha) + " a las " + horaBonita(c.hora) + ". ¿Qué horarios tienen libres? ¡Gracias!")
+            + '">📅 Reagendar por WhatsApp</a>'
+            + '<button class="btn mini secundario" onclick="descargarRecordatorio(\'' + c.id + '\')">📆 Recordatorio</button>'
+            + '<button class="btn mini secundario" onclick="cancelarCita(\'' + c.id + '\')">❌ Cancelar cita</button>'
+            + '</div>';
+        }
         return '<div class="cita-item"><b>' + esc(servicioPorId(c.servicio).nombre) + '</b>'
           + estadoEtiqueta(c) + '<br>📅 ' + esc(fechaBonita(c.fecha)) + ' · ' + horaBonita(c.hora)
           + '<br>🐶 ' + esc(c.perro) + (c.pago ? ' · 💳 ' + esc(c.pago) : '')
-          + (c.pagoEstado === "aprobado" ? ' · Pago aprobado ✅' : '')
-          + (c.pagoEstado === "rechazado" ? ' · Pago rechazado, contáctanos 💬' : '')
-          + '</div>';
+          + '<br>' + esc(textoEstadoPago(c))
+          + botones + '</div>';
       }).join("")
     : "<p>Aún no tienes citas. ¡Agenda la primera! 🐾</p>";
 }
@@ -1417,14 +1633,64 @@ function pintarPanelAdmin(){
     .sort(function(a,b2){
       return (a.fecha + a.hora) < (b2.fecha + b2.hora) ? -1 : 1;
     });
+  pintarPromo();
+  // Agenda de hoy
+  var hoyISO2 = fechaISO(new Date());
+  var deHoy = citas.filter(function(c){ return c.fecha === hoyISO2 && c.estado !== "cancelada"; });
+  $("admin-agenda-hoy").innerHTML = deHoy.length
+    ? deHoy.map(function(c){
+        return '<div class="cita-item"><b>' + horaBonita(c.hora) + '</b> · 🐶 ' + esc(c.perro)
+          + ' · ' + esc(servicioPorId(c.servicio).nombre) + estadoEtiqueta(c)
+          + '<br>👤 ' + esc(c.dueno) + ' · 📞 ' + esc(c.telefono)
+          + (c.alergias ? '<br>⚠️ ' + esc(c.alergias) : '')
+          + '<br>💳 ' + esc(c.pago || "sin elegir") + ' · ' + esc(c.pagoEstado)
+          + '<div class="fila-botones"><a class="btn mini whatsapp" target="_blank" rel="noopener" href="'
+          + enlaceWhatsCliente(c, textoRecordatorioCliente(c)) + '">💬 Recordatorio WhatsApp</a></div></div>';
+      }).join("")
+    : "<p>Sin citas para hoy. 🐾</p>";
+  // Resumen semana / mes
+  function resumenPeriodo(desdeISO, hastaISO){
+    var enPeriodo = citas.filter(function(c){ return c.fecha >= desdeISO && c.fecha <= hastaISO; });
+    var completadas = enPeriodo.filter(function(c){ return c.estado === "completada"; }).length;
+    var canceladas = enPeriodo.filter(function(c){ return c.estado === "cancelada"; }).length;
+    var apartadas = enPeriodo.filter(function(c){ return c.estado === "apartada"; }).length;
+    var pagosOk = enPeriodo.filter(function(c){ return c.pagoEstado === "aprobado"; });
+    var pagosPend = enPeriodo.filter(function(c){ return c.pagoEstado === "pendiente" && c.estado !== "cancelada"; }).length;
+    var monto = 0, conPrecio = 0;
+    pagosOk.forEach(function(c){
+      var p = precioDe(c.servicio);
+      if(p !== null){ monto += p; conPrecio++; }
+    });
+    return {total: enPeriodo.length, completadas: completadas, apartadas: apartadas,
+            canceladas: canceladas, pagosOk: pagosOk.length, pagosPend: pagosPend,
+            monto: monto, conPrecio: conPrecio};
+  }
+  var hoyD = new Date(); hoyD.setHours(0,0,0,0);
+  var diaSemana = (hoyD.getDay() + 6) % 7; /* lunes = 0 */
+  var lunes = new Date(hoyD.getTime() - diaSemana * 86400000);
+  var domingo = new Date(lunes.getTime() + 6 * 86400000);
+  var primeroMes = new Date(hoyD.getFullYear(), hoyD.getMonth(), 1);
+  var ultimoMes = new Date(hoyD.getFullYear(), hoyD.getMonth() + 1, 0);
+  function textoResumen(titulo, r){
+    return "<p><b>" + titulo + ":</b> " + r.total + " citas (" + r.completadas + " completadas, "
+      + r.apartadas + " apartadas, " + r.canceladas + " canceladas)<br>"
+      + "💳 Pagos aprobados: " + r.pagosOk + " · pendientes: " + r.pagosPend + "<br>"
+      + "💲 Ingreso estimado de pagos aprobados: "
+      + (r.conPrecio ? "$" + r.monto.toLocaleString("es-MX") + " MXN" : "por confirmar (faltan precios capturados)")
+      + "</p>";
+  }
+  $("admin-resumen").innerHTML =
+    textoResumen("Esta semana", resumenPeriodo(fechaISO(lunes), fechaISO(domingo)))
+    + textoResumen("Este mes", resumenPeriodo(fechaISO(primeroMes), fechaISO(ultimoMes)));
   $("admin-citas").innerHTML = citas.length
     ? citas.map(function(c){
-        var botones = "";
-        if(c.pagoEstado !== "aprobado")
+        var botones = '<a class="btn mini whatsapp" target="_blank" rel="noopener" href="'
+          + enlaceWhatsCliente(c, textoRecordatorioCliente(c)) + '">💬 WhatsApp cliente</a> ';
+        if(c.estado !== "cancelada" && c.pagoEstado !== "aprobado")
           botones += '<button class="btn mini" onclick="adminPago(\'' + c.id + '\',\'aprobado\')">✅ Aprobar pago</button> ';
-        if(c.pagoEstado !== "rechazado")
+        if(c.estado !== "cancelada" && c.pagoEstado !== "rechazado")
           botones += '<button class="btn mini secundario" onclick="adminPago(\'' + c.id + '\',\'rechazado\')">❌ Rechazar pago</button> ';
-        if(c.estado !== "completada")
+        if(c.estado === "apartada")
           botones += '<button class="btn mini dorado" onclick="adminCompletar(\'' + c.id + '\')">🎉 Cita completada (+10 pts)</button>';
         return '<div class="cita-item"><b>' + esc(servicioPorId(c.servicio).nombre) + '</b>'
           + estadoEtiqueta(c) + '<br>📅 ' + esc(fechaBonita(c.fecha)) + ' · ' + horaBonita(c.hora)
@@ -1469,6 +1735,32 @@ function guardarPrecios(){
     });
   }else{
     toast("Precios guardados en este teléfono. Inicia sesión para sincronizarlos 💲");
+  }
+}
+function pintarPromo(){
+  var texto = leer("promo", "");
+  var el = $("promo-texto");
+  if(el) el.textContent = texto
+    ? texto
+    : "Promoción por confirmar. Pregúntanos por WhatsApp al 833 109 3572. 🐾";
+  var campo = $("admin-promo");
+  if(campo && document.activeElement !== campo) campo.value = texto || "";
+}
+function guardarPromo(){
+  var texto = $("admin-promo").value.trim();
+  guardar("promo", texto);
+  pintarPromo();
+  if(servidorActivo() && sesionAdmin()){
+    sbFetch("/rest/v1/configuracion", {method:"POST",
+      prefer:"resolution=merge-duplicates",
+      body:[{clave:"promo_temporada", valor: texto || null}]})
+    .then(function(r){
+      toast(r !== null
+        ? "Promoción publicada en la portada 🎉☁️"
+        : "Promoción guardada en este teléfono (sin conexión) 🎉");
+    });
+  }else{
+    toast("Promoción guardada en este teléfono. Inicia sesión para publicarla 🎉");
   }
 }
 function guardarBanco(){
@@ -1560,6 +1852,8 @@ document.addEventListener("DOMContentLoaded", function(){
     ev.target.value = "";
   });
 
+  pintarPromo();
+  pintarPerrito();
   irA("inicio");
   cargarDelServidor();
   revisarActualizacion();
@@ -1580,8 +1874,8 @@ document.addEventListener("DOMContentLoaded", function(){
 })();
 
 /* ---------- aviso de actualización (solo app Android instalada) ---------- */
-var VERSION_APP = 6; /* versionCode de esta versión; subir junto con build.gradle y docs/version.json */
-var VERSION_NOMBRE = "1.5";
+var VERSION_APP = 7; /* versionCode de esta versión; subir junto con build.gradle y docs/version.json */
+var VERSION_NOMBRE = "1.6";
 var avisoVersionNueva = 0;
 function cerrarAvisoActualizacion(){
   guardar("avisoActualizacionCerrado", avisoVersionNueva);

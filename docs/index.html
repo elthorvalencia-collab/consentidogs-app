@@ -104,6 +104,8 @@
   .flotante{position:fixed;right:18px;bottom:18px;z-index:60;background:linear-gradient(135deg,#2ee06f,var(--verde));
     color:#fff;text-decoration:none;font-weight:900;padding:15px 22px;border-radius:999px;
     box-shadow:0 12px 28px rgba(30,184,86,.42);font-size:16px;}
+  .promo-temporada{background:linear-gradient(135deg,#fff3d6,#ffe3ef);border:2px dashed var(--dorado-claro);text-align:center;}
+  .promo-temporada p{font-size:19px;font-weight:700;color:var(--tinta);}
   .aviso-navidad{display:none;background:#166534;color:#fff;padding:14px 16px;font-size:16px;line-height:1.45;text-align:center;font-weight:700;}
 </style>
 </head>
@@ -150,6 +152,17 @@
     </div>
   </div>
 
+  <!-- ============ PROMOCIÓN DE TEMPORADA ============ -->
+  <section id="promo">
+    <div class="tarjeta promo-temporada">
+      <h2 class="titulo">🎉 Promoción de temporada</h2>
+      <p id="promo-texto">Promoción por confirmar. Pregúntanos por WhatsApp al 833 109 3572. 🐾</p>
+      <div class="botones">
+        <a class="btn whatsapp" href="https://wa.me/528331093572?text=Hola%20ConsentiDogs%2C%20quiero%20preguntar%20por%20la%20promoci%C3%B3n%20de%20temporada%20%F0%9F%90%B6" target="_blank" rel="noopener">💬 Preguntar por WhatsApp</a>
+      </div>
+    </div>
+  </section>
+
   <!-- ============ ¿POR QUÉ ELEGIRNOS? ============ -->
   <section id="elegirnos">
     <div class="tarjeta elegirnos">
@@ -184,6 +197,7 @@
           <div>
             <label class="campo" for="cita-hora">Hora de llegada</label>
             <select id="cita-hora"></select>
+            <p class="error" id="horas-nota" style="color:var(--tinta-suave);font-weight:600;"></p>
           </div>
           <div>
             <label class="campo" for="cita-dueno">Tu nombre</label>
@@ -360,7 +374,7 @@ function pintarServicios(){
       (s.destacado ? '<span class="etiqueta">⭐ El favorito</span>' : "") +
       '<div class="icono">' + s.icono + "</div><h3>" + escapar(s.nombre) + "</h3>" +
       "<p>" + escapar(s.desc) + "</p>" +
-      '<div class="precio">Precio: por confirmar</div>' +
+      '<div class="precio" data-precio="' + s.id + '">Precio: por confirmar</div>' +
       '<button class="btn secundario" onclick="elegirServicio(\'' + s.id + '\')">Agendar este</button>' +
       "</article>";
   }).join("");
@@ -441,9 +455,75 @@ function moverDeslizador(){
   $("galeria-despues").style.clipPath = "inset(0 0 0 " + v + "%)";
 }
 
+/* Servidor (Supabase): promoción, precios y horas ocupadas.
+   La llave es pública por diseño; la seguridad la ponen las
+   políticas del servidor. Si no hay conexión, la página sigue
+   igual y no se bloquea ninguna hora de más. */
+var SUPABASE_URL = "https://vweddychhwlahzvaeziw.supabase.co";
+var SUPABASE_ANON_KEY = "sb_publishable_C83NrGFHtGO40ve5fly8Iw_7I37UXb1";
+function sbFetch(ruta, opciones){
+  opciones = opciones || {};
+  return fetch(SUPABASE_URL + ruta, {
+    method: opciones.method || "GET",
+    headers: {"apikey": SUPABASE_ANON_KEY, "Authorization": "Bearer " + SUPABASE_ANON_KEY,
+              "Content-Type": "application/json"},
+    body: opciones.body ? JSON.stringify(opciones.body) : undefined
+  }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
+}
+function cargarPromoYPrecios(){
+  sbFetch("/rest/v1/configuracion?select=clave,valor&clave=eq.promo_temporada").then(function(filas){
+    if(filas && filas[0] && filas[0].valor) $("promo-texto").textContent = filas[0].valor;
+  });
+  sbFetch("/rest/v1/precios?select=id,precio").then(function(filas){
+    if(!filas) return;
+    filas.forEach(function(f){
+      var idPagina = (f.id === "tratamiento") ? "especial" : f.id;
+      var el = document.querySelector('[data-precio="' + idPagina + '"]');
+      if(el && f.precio !== null && f.precio !== undefined && Number(f.precio) > 0)
+        el.textContent = "Precio: $" + Number(f.precio).toLocaleString("es-MX") + " MXN";
+    });
+  });
+}
+function isoDeValorDia(valor){
+  var p = valor.split("-");
+  function dos(n){ n = String(n); return n.length < 2 ? "0" + n : n; }
+  return p[0] + "-" + dos(p[1]) + "-" + dos(p[2]);
+}
+function cargarHorasOcupadas(){
+  var sel = $("cita-hora");
+  Array.prototype.forEach.call(sel.options, function(o){
+    o.disabled = false;
+    o.textContent = horaBonita(+o.value);
+  });
+  $("horas-nota").textContent = "";
+  var iso = isoDeValorDia($("cita-dia").value);
+  sbFetch("/rest/v1/rpc/horas_ocupadas", {method:"POST", body:{p_fecha: iso}}).then(function(filas){
+    if(!filas || isoDeValorDia($("cita-dia").value) !== iso) return;
+    var ocupadas = filas.map(function(f){ return (typeof f === "string") ? f : f.hora; });
+    var alguna = false;
+    Array.prototype.forEach.call(sel.options, function(o){
+      var hora = (+o.value < 10 ? "0" : "") + o.value + ":00";
+      if(ocupadas.indexOf(hora) !== -1){
+        o.disabled = true;
+        o.textContent = horaBonita(+o.value) + " — ocupado";
+        alguna = true;
+      }
+    });
+    if(alguna){
+      $("horas-nota").textContent = "Las horas marcadas “ocupado” ya están apartadas ese día. Elige una hora libre. 🐾";
+      if(sel.options[sel.selectedIndex] && sel.options[sel.selectedIndex].disabled){
+        for(var i=0;i<sel.options.length;i++) if(!sel.options[i].disabled){ sel.selectedIndex = i; break; }
+      }
+    }
+  });
+}
+
 pintarAvisoNavidad();
 pintarServicios();
 llenarFormulario();
+cargarPromoYPrecios();
+cargarHorasOcupadas();
+$("cita-dia").addEventListener("change", cargarHorasOcupadas);
 $("form-cita").addEventListener("submit", enviarCita);
 $("galeria-deslizador").addEventListener("input", moverDeslizador);
 moverDeslizador();

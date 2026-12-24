@@ -5022,7 +5022,7 @@ function reproducirVozReal(quien){
 var vozElegida={};
 function mejorVoz(pitch){
   try{
-    var voces=speechSynthesis.getVoices().filter(function(v){ return /^es/i.test(v.lang); });
+    var voces=speechSynthesis.getVoices().filter(function(v){ return /^es[-_]mx/i.test(v.lang) || /mexico|méxico|dalia|jorge/i.test(v.name); });
     if(!voces.length) return null;
     var femenina = pitch>=1.0;
     var clave=femenina?"f":"m";
@@ -5047,7 +5047,7 @@ hablar = function(txt, tonoVoz){
     var partes=limpio.split(/(?<=[.!?¡¿])\s+/).filter(Boolean);
     partes.forEach(function(parte,idx){
       var u=new SpeechSynthesisUtterance(parte); u.lang="es-MX";
-      var v=mejorVoz(tonoVoz||1.1); if(v) u.voice=v;
+      var v=mejorVoz(tonoVoz||1.1); if(!v) return; u.voice=v;
       u.pitch=Math.max(.5,Math.min(1.9,tonoVoz||1.1));
       u.rate=/¡|!/.test(parte)?1.02:.92;
       u.volume=.95;
@@ -5147,7 +5147,7 @@ function detenerVoz(){
 window.detenerVoz = detenerVoz;
 function vozEspanol(femenina){
   try{
-    var voces = speechSynthesis.getVoices().filter(function(v){ return /^es([-_]|$)/i.test(v.lang); });
+    var voces = speechSynthesis.getVoices().filter(function(v){ return /^es[-_]mx/i.test(v.lang) || /mexico|méxico|dalia|jorge/i.test(v.name); });
     if(!voces.length) return null;
     function puntos(v){
       var n=(v.name+" "+v.lang).toLowerCase(), s=0;
@@ -5186,7 +5186,7 @@ function hablarPersonaje(quien, textoVisible){
       u.lang = "es-MX"; u.pitch = perfil.pitch;
       u.rate = perfil.rate * (/¡|!/.test(parte) ? 1.04 : 1);
       u.volume = .98;
-      var v = vozEspanol(perfil.femenina); if(v) u.voice=v;
+      var v = vozEspanol(perfil.femenina); if(!v) return; u.voice=v;
       speechSynthesis.speak(u);
     });
     return true;
@@ -7555,6 +7555,9 @@ window.__V45_EPICA__={posesReales:["correr","saltar","caer","celebrar","nadar","
 
 <footer style="text-align:center;padding:14px 10px 22px;font-size:12px;opacity:.75">© 2026 Héctor Valencia. Todos los derechos reservados.</footer>
 <script src="img-36.js"></script>
+<script src="img-37.js"></script>
+<script src="img-38.js"></script>
+<script src="img-39.js"></script>
 <style id="V46_CONTRASTE">
 /* v4.6: mas contraste, fondo menos lavado, personajes y HUD destacan */
 #lienzo{filter:saturate(1.32) contrast(1.19) brightness(.965)}
@@ -7603,6 +7606,43 @@ try{
   if(sub) sub.innerHTML="🎬 <b>¡v4.6!</b> Sin palos · Más contraste 🎨<br>🎙️ Voces nuevas de toda la familia 🐶";
 }catch(e){}
 window.__V46__={sinPalos:true,contraste:true,vocesNuevas:Object.keys(AUDIOS46).length,personajes:Object.keys(FRASES46)};
+})();
+</script>
+<script>
+/* v4.7: voces con acento mexicano creadas por Muse (TTS es-MX Dalia/Jorge). */
+(function(){
+"use strict";
+var FRASES47={"aaron": ["👦 ¡Órale! ¡Hoy sí voy a ganar todas las estrellas, mamá! ⭐", "👦 ¡Ándale, perrito! ¡Corre conmigo, no te quedes atrás! 🐶", "👦 ¡Qué padre! ¡La fiesta ya empezó y yo soy el travieso! 🎉", "👦 ¡Mira, tío Héctor! ¡Ya casi te alcanzo, jefe! 👑"], "sandra": ["👩 Órale, mi amor, ponte derechito que hoy vas a brillar. ✨", "👩 Ándale, Aaron, ayúdame con los perritos y luego jugamos. 🐶", "👩 Qué bonito es verte reír, mi travieso hermoso. 💖", "👩 Con calma y cariño, todo sale bien, mi amor. 🌈"], "hector": ["👑 ¡Órale, sobrino! El Gran Jefe llegó con todo el estilo. 😄", "👑 Ándale, travieso, a ver si hoy me ganas la fiesta. 🎉", "👑 Sombrero, lentes y porras: así manda el tío Héctor. 👑", "👑 ¡Ese es mi sobrino! ¡Puro orgullo de Tampico Altamira! 🏆"], "kimberly": ["🎀 ¡Órale, Aaron! Hoy traigo moños padrísimos para todos. 🎀", "🎀 Ándale, campeón, ayúdame a peinar a este perrito. 🐶", "🎀 Qué padre quedó ese corte, ¿verdad, travieso? ✨", "🎀 En equipo, Sandra, tú y yo hacemos magia. 💖"], "pollis": ["🍬 ¡Órale, Aaron! Traje dulces para compartir con todos. 🍬", "🍬 Ándale, travieso, agarra un globo y a jugar. 🎈", "🍬 Qué padre es ser hermanos: Kimberly, Cris y yo te cuidamos. 💖", "🍬 Si me ayudas, te echo porras bien fuerte, campeón. 🎉"], "cris": ["🚩 ¡Órale, Aaron! Firmes y con sonrisa, como debe ser. 🏁", "🚩 Ándale, campeón, paso a paso llegamos a la meta. 🏆", "🚩 Qué padre es jugar en familia, travieso. 💖", "🚩 Yo marco el camino y tú corres con todo. 🚩"], "yaya": ["🌸 Órale, mi Aaron hermoso, ven a darme un abrazo. 💖", "🌸 Ándale, mi amor, cuéntame qué jugaste hoy. 🌼", "🌸 Qué padre es verte crecer, mi travieso. ✨", "🌸 La Yaya siempre te guarda un lugarcito en su corazón. 💖"], "sandraAlicia": ["🌹 Órale, mi nieto hermoso, qué guapo te ves hoy. 💖", "🌹 Ándale, Aaron, ven a contarme tus aventuras. 📖", "🌹 Qué padre es tener a toda la familia junta. 🎉", "🌹 Tu abuela Sandra Alicia está orgullosísima de ti. 🏆"], "pepe": ["🔌 ¡Órale, Aaron! Ya quedó la tele, a ver caricaturas. 📺", "🔌 Ándale, campeón, pásame esa herramienta con cuidado. 🛠️", "🔌 Qué padre es trabajar y luego jugar en familia. 💪", "🔌 Cable derechito y familia contenta, así mero. 🔌"], "cano": ["🧳 ¡Órale, Aaron! Ya llegué, y traje sorpresas. 🎁", "🧳 Ándale, campeón, cuéntame todo lo que ha pasado. 📖", "🧳 Qué padre es volver a casa con la familia. 🏠", "🧳 Aunque ande lejos, siempre pienso en ustedes. 💖"], "yayo": ["👴 Órale, nieto, siéntate que te cuento una historia. 📖", "👴 Ándale, Aaron, con paciencia se llega lejos. ⭐", "👴 Qué padre es verte jugar como en mis tiempos. 🌳", "👴 Cada día contigo es un tesoro, mi campeón. 💖"], "chela": ["👵 Órale, mi amor, ven a comer algo rico. 🥰", "👵 Ándale, Aaron, un abrazo de abuela y a jugar. 💖", "👵 Qué padre es tener a la familia cerquita. 🏠", "👵 Come bien, juega fuerte y ríe mucho, mi amor. ✨"]};
+var AUDIOS47=window.__AARON_AUDIOS47||{};
+try{ Object.keys(AUDIOS47).forEach(function(k){ AUDIOS_DIALOGO_EXACTO[k]=AUDIOS47[k]; }); }catch(e){}
+try{
+  PERFILES_VOZ.pollis={pitch:1.25,rate:1.02,femenina:false};
+  PERFILES_VOZ.cris={pitch:1.05,rate:.98,femenina:false};
+  PERFILES_VOZ.yaya={pitch:1.0,rate:.86,femenina:true};
+  PERFILES_VOZ.sandraAlicia={pitch:1.04,rate:.9,femenina:true};
+}catch(e){}
+var bolsas47={};
+function siguiente47(id){
+  if(!FRASES47[id]) return null;
+  if(!bolsas47[id]||!bolsas47[id].length){
+    bolsas47[id]=FRASES47[id].slice();
+    for(var i=bolsas47[id].length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=bolsas47[id][i];bolsas47[id][i]=bolsas47[id][j];bolsas47[id][j]=t;}
+  }
+  return bolsas47[id].pop();
+}
+var decirBase47=decirFamilia;
+decirFamilia=function(f,txt){
+  if(f&&FRASES47[f.id]&&Math.random()<.65){
+    var nueva=siguiente47(f.id);
+    if(nueva){ burbuja(f.x,300,nueva); hablarPersonaje(f.id,nueva); return; }
+  }
+  decirBase47(f,txt);
+};
+try{
+  var sub=document.querySelector("#menu .subtitulo");
+  if(sub) sub.innerHTML="🎬 <b>¡v4.7!</b> Voces con acento mexicano 🎙️🇲🇽<br>Toda la familia habla como en Tampico Altamira 🐶";
+}catch(e){}
+window.__V47__={vocesMexicanas:Object.keys(AUDIOS47).length,personajes:Object.keys(FRASES47),soloEsMX:true};
 })();
 </script>
 </body>

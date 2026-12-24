@@ -12,15 +12,6 @@
 <meta name="apple-mobile-web-app-title" content="Aaron Travieso">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon-192.png">
-
-<link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#db2777">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Aaron Travieso">
-<link rel="apple-touch-icon" href="icon-192.png">
-<link rel="icon" href="icon-192.png">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:none}
 html,body{width:100%;height:100%;overflow:hidden;background:#2b1055;font-family:"Baloo 2","Comic Sans MS","Chalkboard SE",system-ui,sans-serif}
@@ -766,8 +757,6 @@ body.letras-grandes .ctrl{min-width:84px;min-height:84px}
 <script src="img-33.js"></script>
 <script src="img-34.js"></script>
 <script src="img-35.js"></script>
-<script src="img-36.js"></script>
-<script src="img-37.js"></script>
 <script>
 "use strict";
 /* ============================================================
@@ -5495,6 +5484,438 @@ window.__V22__={dialogos:Object.keys(DIALOGOS22).reduce(function(a,k){return a+D
   textoParaVoz:textoParaVoz, fraseVariada:fraseVariada, detenerVoz:detenerVoz};
 })();
 
+
+/* ============================================================
+   RENOVACIÓN TOTAL v3.0 — menú cine, Aaron cobra vida, mundo
+   conectado, cumpleaños, carreras de perritos y pase familiar.
+   Capa encima de v2.2: no se pierde nada de lo existente.
+   ============================================================ */
+(function(){
+"use strict";
+guardado.pase = guardado.pase || {semana:"",puntos:0,reclamados:[]};
+guardado.carreraRecord = guardado.carreraRecord || null;
+function codigoSemanaV3(){ var s=semanaISO(new Date()); return s.ano+"-"+s.semana; }
+function paseActual(){
+  var cod=codigoSemanaV3();
+  if(guardado.pase.semana!==cod) guardado.pase={semana:cod,puntos:0,reclamados:[]};
+  return guardado.pase;
+}
+function sumarPase(n,motivo){
+  var p=paseActual(); p.puntos+=n; guardar();
+  aviso("🎟️ Pase familiar +"+n+" ("+p.puntos+"/300)"+(motivo?" · "+motivo:""),1400);
+}
+
+/* ---------- 4) NIVEL CUMPLEAÑOS 🎂 ---------- */
+TEMAS.cumpleanos={cielo:["#fff1f7","#ffd6ec","#f9a8d4"],piso:"#fbcfe8",piso2:"#db2777",pared:"#fff7fb"};
+FONDOS.cumpleanos=window.__AARON_IMG[58];
+(function(){ var im=new Image(); im.src=FONDOS.cumpleanos; imgFondos.cumpleanos=im; })();
+NIVELES.push({nombre:"¡Cumpleaños de Aaron!", icono:"🎂", tema:"cumpleanos",
+  mision:"🎂 Rompe la piñata 🪅, junta 10 dulces 🍬 y explota 5 globos 🎈",
+  voz:"¡Feliz cumpleaños, Aaron! Rompe la piñata y junta los dulces",
+  metaTexto:function(){ return nivel&&nivel.cumple ? "🪅 "+(nivel.cumple.pinataHp<=0?"✔️":nivel.cumple.pinataHp+" golpes")+" 🍬 "+nivel.cumple.dulces+"/10 🎈 "+nivel.cumple.globos+"/5" : "🎂"; },
+  objetos:[
+    {e:"🎈",x:520,y:170,tipo:"globo"},{e:"🎈",x:980,y:210,tipo:"globo"},
+    {e:"🎈",x:1850,y:190,tipo:"globo"},{e:"🎈",x:2180,y:150,tipo:"globo"},
+    {e:"🎈",x:2400,y:220,tipo:"globo"},{e:"🎈",x:760,y:120,tipo:"globo"},
+    {e:"🍬",x:420,y:0,tipo:"dulce"},{e:"🍭",x:700,y:0,tipo:"dulce"},
+    {e:"🍬",x:1150,y:0,tipo:"dulce"},{e:"🧁",x:2050,y:0,tipo:"dulce"},
+    {e:"⭐",x:1350,y:180,tipo:"estrella"}],
+  perros:[{x:900,e:"🐩"},{x:2050,e:"🐶"}],
+  peligros:[], metaX:0,
+  plataformas:[{x:440,w:220,y:120},{x:900,w:220,y:160},{x:1760,w:220,y:130},{x:2100,w:220,y:170}],
+  decor:[["planta",200],["planta",2450]]});
+INTERACTIVOS.push([{tipo:"pinata",e:"🪅",x:1500,nombre:"piñata"},{tipo:"pastel",e:"🎂",x:2250,nombre:"pastel"}]);
+SECRETOS.push({x:980,y:300,e:"👑",nombre:"Corona de cumpleaños",coleccion:"👑 Corona de cumpleaños"});
+FAMILIA_ZONA.push([
+  {id:"sandra",nombre:"💖 Mamá Sandra",x:620,extra:"🎤",pitch:1.0,sinPaseo:true},
+  {id:"kimberly",nombre:"💖 Kimberly",x:820,extra:"🎤🎀",pitch:1.35},
+  {id:"yayo",nombre:"👴 Abuelo Yayo",x:1900,extra:"🎤",pitch:.8,sinPaseo:true},
+  {id:"chela",nombre:"👵 Abuela Chela",x:2080,extra:"🎤💖",pitch:1.1,sinPaseo:true},
+  {id:"hector",nombre:"👑 Tío Héctor",x:2380,extra:"🎉",pitch:.7,sinPaseo:true}]);
+CINE.push([
+  {q:"sandra",t:"👩 ¡Feliz cumpleaños, mi travieso! 🎂 Toda la familia vino a celebrar 💖"},
+  {q:"hector",t:"👑 ¡Hoy no soy el jefe, hoy soy el tío de la fiesta! ¡A romper la piñata! 🪅"},
+  {q:"aaron",t:"👦 ¡Mi cumpleaños! ¡Dulces, globos y pastel! 🎈🍬"}]);
+LOGROS.push(
+  {id:"pinata",e:"🪅",nombre:"Rompiste la piñata"},
+  {id:"cumpleanos",e:"🎂",nombre:"Campeón del cumpleaños"},
+  {id:"carreraPerritos",e:"🏁",nombre:"Ganaste la carrera de perritos"},
+  {id:"paseFamiliar",e:"🎟️",nombre:"Pase familiar completo"});
+
+/* estado cumpleaños al crear el nivel */
+var nuevoNivelV3=nuevoNivel;
+nuevoNivel=function(i){
+  nuevoNivelV3(i);
+  if(i===6) nivel.cumple={pinataHp:8,pinataGolpes:0,pinataBalanceo:0,dulces:0,globos:0,dulcesCaidos:[],cantando:0};
+  if(nivel) nivel._puertasV3=true;
+};
+function revisarCumple(){
+  var c=nivel&&nivel.cumple; if(!c||nivel.terminado) return;
+  if(c.pinataHp<=0 && c.dulces>=10 && c.globos>=5){
+    desbloquear("cumpleanos"); agregarColeccion("🎂 Pastel de cumpleaños");
+    aviso("🎂 ¡Feliz cumpleaños, Aaron! 🎉",2200); completarNivel();
+  }
+}
+/* golpes a la piñata y pastel con el botón de acción */
+var accionV3=accion;
+accion=function(){
+  if(estado==="jugando" && nivelIdx===6 && nivel.cumple){
+    var c=nivel.cumple;
+    if(Math.abs(jugador.x-1500)<190 && c.pinataHp>0){
+      c.pinataHp--; c.pinataGolpes++; c.pinataBalanceo=1;
+      sPelota(); vibrar(35); expresar("🤩",1.4); sacudida=Math.max(sacudida,.22);
+      var nDulces=c.pinataHp<=0?8:2;
+      for(var i=0;i<nDulces;i++)
+        c.dulcesCaidos.push({x:1500+(Math.random()*260-130),y:300+Math.random()*60,vy:-(40+Math.random()*80),e:["🍬","🍭","🧁","🍫"][i%4],tomado:false,fase:Math.random()*6});
+      if(c.pinataHp<=0){
+        puntos+=100; desbloquear("pinata"); lanzarConfeti(); pulsoPantalla(); sVictoria();
+        aviso("🪅 ¡PIÑATA ROTA! +100 ⭐ ¡A juntar dulces! 🍬",2400);
+        hablar("¡La piñata se rompió! ¡A juntar los dulces!");
+      }else aviso("🪅 ¡Golpe! Faltan "+c.pinataHp+" golpes",1000);
+      actualizarHUD(); revisarCumple(); return;
+    }
+    if(Math.abs(jugador.x-2250)<170){
+      c.cantando=4; sVictoria(); expresar("🤩",3); lanzarConfeti();
+      burbuja(2250,300,"🎂🎶 ¡Las mañanitas para Aaron! 🎶");
+      hablar("Feliz cumpleaños, Aaron. Toda la familia te ama");
+      corazones=3; actualizarHUD(); return;
+    }
+  }
+  /* puertas del mundo conectado */
+  if(estado==="jugando" && nivel){
+    var p=puertaCercana();
+    if(p){
+      var ahora=Date.now();
+      if(accion._puerta===p.destino && ahora-(accion._puertaT||0)<3500){ accion._puerta=null; viajarA(p.destino); }
+      else{ accion._puerta=p.destino; accion._puertaT=ahora;
+        aviso("🚪 Puerta a "+NIVELES[p.destino].icono+" "+NIVELES[p.destino].nombre+" · toca 💖 otra vez para ir",2200); }
+      return;
+    }
+  }
+  accionV3();
+};
+/* dulces que caen y conteo de globos/dulces recogidos */
+var actualizarV3=actualizar;
+actualizar=function(dt){
+  actualizarV3(dt);
+  if(estado!=="jugando"||!nivel) return;
+  if(nivelIdx===6 && nivel.cumple){
+    var c=nivel.cumple;
+    if(c.pinataBalanceo>0) c.pinataBalanceo=Math.max(0,c.pinataBalanceo-dt*1.6);
+    if(c.cantando>0) c.cantando-=dt;
+    nivel.objetos.forEach(function(o){
+      if(o.tomado && !o._contadoV3 && (o.tipo==="globo"||o.tipo==="dulce")){
+        o._contadoV3=true;
+        if(o.tipo==="globo"){ c.globos++; puntos+=15; sPelota(); aviso("🎈 ¡Globo explotado! "+c.globos+"/5 +15 ⭐",1000); }
+        else { c.dulces++; aviso("🍬 Dulce "+c.dulces+"/10",900); }
+        actualizarHUD(); revisarCumple();
+      }
+    });
+    c.dulcesCaidos.forEach(function(d){
+      if(d.tomado) return;
+      d.vy-=620*dt; d.y+=d.vy*dt;
+      if(d.y<26){ d.y=26; d.vy*=-.35; if(Math.abs(d.vy)<40) d.vy=0; }
+      if(Math.abs(d.x-jugador.x)<74 && Math.abs((d.y+30)-(jugador.y+70))<105){
+        d.tomado=true; c.dulces++; puntos+=10; sRecoger();
+        aviso("🍬 Dulce "+c.dulces+"/10 +10 ⭐",900); actualizarHUD(); revisarCumple();
+      }
+    });
+  }
+  /* estela de Aaron cuando corre (cobra vida) */
+  if(jugador.corriendo && jugador.enSuelo && Math.random()<dt*22)
+    particulas.push({x:jugador.x-jugador.dir*46,y:jugador.y+40+Math.random()*80,tipo:"destello",vida:.45,vx:-jugador.vx*.25,vy:26});
+  if(jugador.celebrando>0 && Math.random()<dt*7)
+    particulas.push({x:jugador.x+(Math.random()*130-65),y:jugador.y+170,tipo:"corazon",vida:1.1,vy:80});
+};
+
+/* ---------- 3) MUNDO CONECTADO: puertas caminando ---------- */
+var RUTA_V3=[0,1,2,3,6,5,4]; /* orden del barrio; boss al final */
+function puertasZona(){
+  var pos=RUTA_V3.indexOf(nivelIdx), lista=[];
+  if(pos>0) lista.push({x:150,destino:RUTA_V3[pos-1],lado:"◀"});
+  if(pos>=0 && pos<RUTA_V3.length-1){
+    var dest=RUTA_V3[pos+1];
+    if(!(dest===4 && !guardado.bossDesbloqueado))
+      lista.push({x:MUNDO-150,destino:dest,lado:"▶"});
+  }
+  return lista;
+}
+function puertaCercana(){
+  var cerca=null;
+  puertasZona().forEach(function(p){ if(Math.abs(p.x-jugador.x)<130) cerca=p; });
+  return cerca;
+}
+
+/* ---------- dibujo v3: puertas, piñata, pastel, aura ---------- */
+var dibujarV3=dibujar;
+dibujar=function(t){
+  dibujarV3(t);
+  if(!nivel||(estado!=="jugando"&&estado!=="pausa"&&estado!=="cinematica")) return;
+  var gy=sueloY(), s=escala()*zoomSuave;
+  ctx.save(); ctx.translate(-camara,0);
+  /* puertas del barrio conectado */
+  puertasZona().forEach(function(p){
+    if(p.x<camara-220||p.x>camara+W+220) return;
+    var destino=NIVELES[p.destino];
+    sombra(p.x,gy+9,86*s);
+    ctx.fillStyle="#7c2d5e"; rr(p.x-58*s,gy-215*s,116*s,215*s,16*s); ctx.fill();
+    ctx.fillStyle="#fdf2f8"; rr(p.x-46*s,gy-203*s,92*s,203*s,12*s); ctx.fill();
+    ctx.strokeStyle="#fbbf24"; ctx.lineWidth=5*s; rr(p.x-58*s,gy-215*s,116*s,215*s,16*s); ctx.stroke();
+    emoji(destino.icono,p.x,gy-140*s+Math.sin(t*3+p.x)*4*s,64*s);
+    emoji("🚪",p.x+38*s,gy-70*s,40*s);
+    var cerca=Math.abs(p.x-jugador.x)<130;
+    ctx.font="900 "+Math.round(18*s)+"px system-ui";
+    var txt=p.lado+" "+destino.nombre, w=ctx.measureText(txt).width+30*s;
+    ctx.fillStyle=cerca?"#fef3c7":"rgba(255,255,255,.94)";
+    rr(p.x-w/2,gy-268*s,w,40*s,20*s); ctx.fill();
+    ctx.strokeStyle="#f59e0b"; ctx.lineWidth=3; rr(p.x-w/2,gy-268*s,w,40*s,20*s); ctx.stroke();
+    ctx.fillStyle="#78350f"; ctx.textAlign="center"; ctx.fillText(txt,p.x,gy-240*s);
+    if(cerca) emoji("💖",p.x,gy-300*s+Math.sin(t*6)*5*s,36*s);
+  });
+  /* cumpleaños: piñata colgando, pastel y dulces caídos */
+  if(nivelIdx===6 && nivel.cumple){
+    var c=nivel.cumple, px=1500;
+    if(px>camara-260&&px<camara+W+260){
+      var balanceo=Math.sin(t*2.1)*.14 + c.pinataBalanceo*Math.sin(t*16)*.5;
+      ctx.strokeStyle="rgba(120,60,90,.75)"; ctx.lineWidth=4;
+      ctx.beginPath(); ctx.moveTo(px,0);
+      ctx.lineTo(px+Math.sin(balanceo)*180*s,gy-330*s); ctx.stroke();
+      var pinX=px+Math.sin(balanceo)*180*s, pinY=gy-285*s;
+      if(c.pinataHp>0){
+        var halo=ctx.createRadialGradient(pinX,pinY,6,pinX,pinY,105*s);
+        halo.addColorStop(0,"rgba(253,224,71,.55)"); halo.addColorStop(1,"rgba(253,224,71,0)");
+        ctx.fillStyle=halo; ctx.beginPath(); ctx.arc(pinX,pinY,105*s,0,7); ctx.fill();
+        emoji("🪅",pinX,pinY,150*s,balanceo);
+        /* barra de golpes */
+        ctx.fillStyle="rgba(0,0,0,.45)"; rr(pinX-70*s,pinY-112*s,140*s,20*s,10*s); ctx.fill();
+        ctx.fillStyle="#f472b6"; rr(pinX-67*s,pinY-109*s,134*s*(c.pinataHp/8),14*s,7*s); ctx.fill();
+        if(Math.abs(jugador.x-px)<190){
+          ctx.fillStyle="rgba(255,255,255,.95)"; rr(pinX-105*s,pinY+78*s,210*s,38*s,19*s); ctx.fill();
+          ctx.fillStyle="#9d174d"; ctx.font="900 "+Math.round(19*s)+"px system-ui"; ctx.textAlign="center";
+          ctx.fillText("💖 ¡Golpea la piñata!",pinX,pinY+103*s);
+        }
+      }else emoji("🎉",pinX,pinY,80*s,Math.sin(t*4)*.15);
+    }
+    var pastelX=2250;
+    if(pastelX>camara-240&&pastelX<camara+W+240){
+      sombra(pastelX,gy+9,105*s);
+      emoji("🎂",pastelX,gy-105*s+Math.sin(t*2.6)*4*s,175*s);
+      emoji("🕯️",pastelX-60*s,gy-205*s+Math.sin(t*7)*3*s,44*s);
+      emoji("🕯️",pastelX+60*s,gy-205*s+Math.cos(t*7)*3*s,44*s);
+      if(c.cantando>0) emoji("🎶",pastelX,gy-275*s+Math.sin(t*5)*7*s,58*s);
+    }
+    c.dulcesCaidos.forEach(function(d){
+      if(d.tomado||d.x<camara-90||d.x>camara+W+90) return;
+      sombra(d.x,gy+7,30*s);
+      emoji(d.e,d.x,gy-(d.y+34*s)+Math.sin(t*3+d.fase)*4*s,52*s,Math.sin(t*2.6+d.fase)*.16);
+    });
+  }
+  ctx.restore();
+  /* aura cálida bajo Aaron + destello de celebración */
+  if(estado==="jugando"){
+    var ax=jugador.x-camara;
+    var aura=ctx.createRadialGradient(ax,gy-8,4,ax,gy-8,120*s);
+    aura.addColorStop(0,"rgba(253,224,71,.34)"); aura.addColorStop(1,"rgba(253,224,71,0)");
+    ctx.fillStyle=aura; ctx.beginPath(); ctx.ellipse(ax,gy-8,120*s,34*s,0,0,7); ctx.fill();
+  }
+};
+
+/* completar nivel suma al pase; cumpleaños tiene su victoria */
+var completarV3=completarNivel;
+completarNivel=function(){
+  var eraCumple=nivelIdx===6;
+  completarV3();
+  sumarPase(30,"misión cumplida");
+  if(eraCumple) setTimeout(function(){
+    document.getElementById("victoria-titulo").textContent="🎂 ¡Feliz cumpleaños, Aaron!";
+    document.getElementById("btn-siguiente").style.display="none";
+  },950);
+};
+
+/* niveles y viaje incluyen cumpleaños abierto */
+var pintarNivelesV3=pintarNiveles;
+pintarNiveles=function(){
+  pintarNivelesV3();
+  var btns=document.querySelectorAll("#lista-niveles .nivel-btn");
+  if(btns[6]){ btns[6].disabled=false;
+    btns[6].innerHTML="<b>🎂</b>¡Cumpleaños de Aaron!<br>🎂 ¡NUEVO v3.0! Abierto"; }
+};
+
+/* ---------- 5) CARRERAS DE PERRITOS 🏁 ---------- */
+PANTALLAS.push("carrera","pase");
+function crearPantallaV3(id,html){ var sec=document.createElement("section"); sec.className="pantalla"; sec.id=id;
+  sec.innerHTML='<div class="tarjeta" style="max-width:min(96vw,640px)">'+html+'</div>'; document.body.appendChild(sec); return sec; }
+crearPantallaV3("carrera",
+ '<h2>🏁 Carrera de perritos</h2>'+
+ '<p>Elige tu perrito y toca <b>¡CORRE!</b> rapidísimo (o la tecla E).<br>Compites contra la familia y tu fantasma 👻</p>'+
+ '<div class="fila" id="carrera-elegir"></div>'+
+ '<div id="carrera-pista" style="text-align:left;margin:10px 0"></div>'+
+ '<p id="carrera-estado" style="font-weight:900"></p>'+
+ '<div class="fila"><button class="btn btn-jugar" id="btn-corre" onclick="correrPerrito()">🐾 ¡CORRE!</button></div>'+
+ '<div class="lista-scroll" id="carrera-tabla" style="max-height:22dvh"></div>'+
+ '<button class="btn rosa" onclick="regresar()">◀ VOLVER</button>');
+var CARRERA={perrito:"🐩",activa:false,pos:{},rivales:[],t0:0,timer:null,meta:100};
+var PERRITOS_CARRERA=[{e:"🐩",nombre:"Estrella"},{e:"🐶",nombre:"Travieso"},{e:"🐕",nombre:"Campeón"}];
+window.abrirCarrera=function(){ pintarCarrera(); mostrar("carrera"); cargarTablaCarrera(); };
+function pintarCarrera(){
+  document.getElementById("carrera-elegir").innerHTML=PERRITOS_CARRERA.map(function(p){
+    return '<button class="btn '+(CARRERA.perrito===p.e?"dorado":"azul")+'" onclick="elegirPerrito(\''+p.e+'\')">'+p.e+" "+p.nombre+"</button>";
+  }).join("");
+  pintarPista();
+  document.getElementById("carrera-estado").textContent=CARRERA.activa?"🏁 ¡Corre, corre!":
+    (guardado.carreraRecord?"🏆 Tu récord: "+guardado.carreraRecord.toFixed(1)+" s · ¿Lo mejoras?":"🏁 Toca ¡CORRE! para empezar");
+}
+window.elegirPerrito=function(e){ CARRERA.perrito=e; sLadrido(); pintarCarrera(); };
+function pintarPista(){
+  var filas=[{e:CARRERA.perrito,nombre:"Tú ("+apodoActual()+")",pos:CARRERA.pos.yo||0},
+    {e:"🐶",nombre:"Sandra",pos:CARRERA.pos.sandra||0},
+    {e:"🐕",nombre:"Tío Héctor",pos:CARRERA.pos.hector||0},
+    {e:"👻",nombre:"Tu fantasma",pos:CARRERA.pos.fantasma||0}];
+  document.getElementById("carrera-pista").innerHTML=filas.map(function(f){
+    var pct=Math.min(100,f.pos);
+    return '<div style="display:flex;align-items:center;gap:8px;margin:7px 0">'+
+      '<span style="width:118px;font-weight:900;font-size:15px">'+f.e+" "+f.nombre+'</span>'+
+      '<span style="flex:1;background:rgba(0,0,0,.14);border-radius:999px;height:26px;position:relative;overflow:hidden">'+
+      '<span style="position:absolute;left:0;top:0;bottom:0;width:'+pct+'%;background:linear-gradient(90deg,#f9a8d4,#fbbf24);border-radius:999px"></span>'+
+      '<span style="position:absolute;left:calc('+pct+'% - 14px);top:-2px;font-size:24px">'+f.e+'</span></span>'+
+      '<span>🏁</span></div>';
+  }).join("");
+}
+window.correrPerrito=function(){
+  audio();
+  if(!CARRERA.activa){
+    CARRERA.activa=true; CARRERA.pos={yo:0,sandra:0,hector:0,fantasma:0};
+    CARRERA.t0=Date.now();
+    document.getElementById("carrera-estado").textContent="🏁 ¡Corre, corre, corre!";
+    clearInterval(CARRERA.timer);
+    CARRERA.timer=setInterval(function(){
+      if(!CARRERA.activa) return;
+      var ritmo=guardado.carreraRecord?100/(guardado.carreraRecord*10):2.1;
+      CARRERA.pos.sandra+=1.55+Math.random()*1.15;
+      CARRERA.pos.hector+=1.35+Math.random()*1.45;
+      CARRERA.pos.fantasma+=ritmo*(0.92+Math.random()*.16);
+      pintarPista();
+      var rivales=[["Sandra 🐶",CARRERA.pos.sandra],["el tío Héctor 🐕",CARRERA.pos.hector],["tu fantasma 👻",CARRERA.pos.fantasma]];
+      for(var i=0;i<rivales.length;i++) if(rivales[i][1]>=100){ terminarCarrera(false,rivales[i][0]); return; }
+    },100);
+    pintarPista(); return;
+  }
+  CARRERA.pos.yo+=3.1+Math.random()*1.7; sPaso(); vibrar(10);
+  pintarPista();
+  if(CARRERA.pos.yo>=100) terminarCarrera(true);
+};
+function terminarCarrera(gane,quien){
+  CARRERA.activa=false; clearInterval(CARRERA.timer);
+  var seg=(Date.now()-CARRERA.t0)/1000;
+  if(gane){
+    var nuevoRecord=!guardado.carreraRecord||seg<guardado.carreraRecord;
+    if(nuevoRecord) guardado.carreraRecord=seg;
+    guardar(); desbloquear("carreraPerritos"); lanzarConfeti(); sVictoria(); pulsoPantalla();
+    sumarPase(25,"carrera ganada");
+    document.getElementById("carrera-estado").textContent="🏆 ¡GANASTE en "+seg.toFixed(1)+" s!"+(nuevoRecord?" 🌟 ¡Nuevo récord!":"");
+    hablar("¡Ganaste la carrera de perritos, Aaron!");
+    if(servidorListo())
+      servidorFetch("retos",{method:"POST",body:JSON.stringify({codigo:"CARRERA-PERRITOS",
+        sala:guardado.salaFamiliar||"global",apodo:apodoActual(),tipo:"carrera",resultado:Math.round(1000-seg*10)})})
+        .then(function(){ cargarTablaCarrera(); }).catch(function(){});
+  }else{
+    document.getElementById("carrera-estado").textContent="🏁 Ganó "+quien+" en "+seg.toFixed(1)+" s. ¡Otra vez, tú puedes! 💪";
+    sumarPase(8,"carrera jugada");
+  }
+  pintarCarrera();
+  document.getElementById("carrera-estado").textContent=
+    gane?document.getElementById("carrera-estado").textContent:document.getElementById("carrera-estado").textContent;
+}
+function cargarTablaCarrera(){
+  var el=document.getElementById("carrera-tabla"); if(!el) return;
+  if(!servidorListo()){ el.innerHTML="<p>📱 Sin conexión: tu récord queda en tu celular.</p>"; return; }
+  servidorFetch("retos?select=apodo,resultado&codigo=eq.CARRERA-PERRITOS&order=resultado.desc&limit=30",
+    {method:"GET",headers:{"Prefer":""}})
+    .then(function(r){ return r.json(); })
+    .then(function(filas){
+      var mejores={};
+      (filas||[]).forEach(function(f){ if(!mejores[f.apodo]||f.resultado>mejores[f.apodo]) mejores[f.apodo]=f.resultado; });
+      var lista=Object.keys(mejores).map(function(a){ return {apodo:a,resultado:mejores[a]}; })
+        .sort(function(a,b){ return b.resultado-a.resultado; }).slice(0,8);
+      el.innerHTML="<h3>🏆 Tabla familiar de carreras</h3>"+(lista.length?lista.map(function(f,i){
+        return "<p>"+(["🥇","🥈","🥉"][i]||"⭐")+" <b>"+f.apodo+"</b> · "+((1000-f.resultado)/10).toFixed(1)+" s</p>";
+      }).join(""):"<p>Aún no hay carreras. ¡Sé el primero!</p>");
+    }).catch(function(){ el.innerHTML="<p>📱 No se pudo leer el servidor ahora.</p>"; });
+}
+document.addEventListener("keydown",function(e){
+  if(pantallaVisible==="carrera" && (e.key==="e"||e.key==="E"||e.key===" ")) correrPerrito();
+});
+
+/* ---------- 6) PASE FAMILIAR de temporada 🎟️ ---------- */
+crearPantallaV3("pase",
+ '<h2>🎟️ Pase familiar de la semana</h2>'+
+ '<p>Juega misiones, torneo y carreras para llenar tu pase.<br>Reclama premios cada semana. ¡Premio final al llenarlo! 👑</p>'+
+ '<div class="barra-prog"><i id="pase-barra" style="width:0%"></i></div>'+
+ '<p id="pase-texto" style="font-weight:900"></p>'+
+ '<div class="lista-scroll" id="pase-lista"></div>'+
+ '<button class="btn rosa" onclick="regresar()">◀ VOLVER</button>');
+var PREMIOS_PASE=[
+  {meta:40,e:"⭐",nombre:"+80 estrellas al banco",fn:function(){ guardado.bancoEstrellas=(guardado.bancoEstrellas||0)+80; }},
+  {meta:100,e:"🌟",nombre:"+80 XP para Aaron",fn:function(){ ganarXP(80); }},
+  {meta:170,e:"🎀",nombre:"Moño del pase familiar",fn:function(){ agregarColeccion("🎀 Moño del pase familiar"); }},
+  {meta:240,e:"💖",nombre:"+150 estrellas al banco",fn:function(){ guardado.bancoEstrellas=(guardado.bancoEstrellas||0)+150; }},
+  {meta:300,e:"👑",nombre:"Corona del pase + trofeo",fn:function(){ agregarColeccion("👑 Corona del pase familiar"); desbloquear("paseFamiliar"); }}];
+window.abrirPase=function(){ pintarPase(); mostrar("pase"); };
+function pintarPase(){
+  var p=paseActual();
+  document.getElementById("pase-barra").style.width=Math.min(100,p.puntos/3)+"%";
+  document.getElementById("pase-texto").textContent="🎟️ "+p.puntos+" / 300 puntos · Semana "+p.semana+
+    " · Misión +30 · Torneo +25 · Carrera +25";
+  document.getElementById("pase-lista").innerHTML=PREMIOS_PASE.map(function(pr,i){
+    var reclamado=p.reclamados.indexOf(i)>=0, listo=p.puntos>=pr.meta&&!reclamado;
+    return '<div class="opcion-fila"><span>'+pr.e+" <b>"+pr.nombre+"</b><br><small>"+pr.meta+" puntos</small></span>"+
+      (reclamado?'<button class="btn interruptor" disabled>✔️ LISTO</button>'
+        :'<button class="btn '+(listo?"dorado":"azul")+' interruptor" '+(listo?"":"disabled")+
+          ' onclick="reclamarPase('+i+')">'+(listo?"🎁 RECLAMAR":"🔒 "+p.puntos+"/"+pr.meta)+"</button>")+"</div>";
+  }).join("");
+}
+window.reclamarPase=function(i){
+  var p=paseActual(), pr=PREMIOS_PASE[i];
+  if(!pr||p.puntos<pr.meta||p.reclamados.indexOf(i)>=0) return;
+  p.reclamados.push(i); pr.fn(); guardar(); sVictoria(); lanzarConfeti(); pulsoPantalla();
+  aviso("🎁 ¡Premio del pase! "+pr.e+" "+pr.nombre,2400);
+  hablar("¡Premio del pase familiar!");
+  pintarPase();
+};
+
+/* torneo también suma al pase */
+var jugarTorneoV3=jugarTorneo;
+jugarTorneo=function(){ sumarPase(25,"torneo semanal"); jugarTorneoV3(); };
+
+/* ---------- 1) MENÚ TIPO CINE + botones v3 ---------- */
+var menuIzq=document.querySelector(".menu-izq"), menuDer=document.querySelector(".menu-der");
+if(menuIzq){
+  var strip=document.createElement("div"); strip.className="familia-cine";
+  strip.innerHTML=
+    '<img src="'+SPRITES.sandra+'" alt="Sandra" style="animation-delay:0s">'+
+    '<img src="'+FAMILIA_IMG.kimberly+'" alt="Kimberly" style="animation-delay:.15s">'+
+    '<img class="cine-aaron" src="'+SPRITES.reir+'" alt="Aaron" style="animation-delay:.3s">'+
+    '<img src="'+FAMILIA_IMG.hector+'" alt="Tío Héctor" style="animation-delay:.45s">'+
+    '<img src="'+FAMILIA_IMG.yayo+'" alt="Abuelo Yayo" style="animation-delay:.6s">'+
+    '<img src="'+FAMILIA_IMG.chela+'" alt="Abuela Chela" style="animation-delay:.75s">';
+  menuIzq.appendChild(strip);
+  var luces=document.createElement("div"); luces.className="luces-cine";
+  luces.textContent="✨ 🎬 ✨ 🎪 ✨ 🎬 ✨";
+  menuIzq.insertBefore(luces,menuIzq.firstChild);
+  var sub=menuIzq.querySelector(".subtitulo");
+  if(sub) sub.innerHTML="🎬 <b>¡RENOVACIÓN v3.0!</b> Cumpleaños 🎂 · Carreras 🏁 · Pase familiar 🎟️<br>🐶 Aventura familiar para todas las edades 🎪";
+}
+if(menuDer){
+  var filaV3=document.createElement("div"); filaV3.className="fila";
+  filaV3.innerHTML=
+    '<button class="btn rosa" onclick="jugarDesde(6)">🎂 CUMPLEAÑOS</button>'+
+    '<button class="btn azul" onclick="abrirCarrera()">🏁 CARRERAS</button>'+
+    '<button class="btn dorado" onclick="abrirPase()">🎟️ PASE FAMILIAR</button>';
+  menuDer.appendChild(filaV3);
+}
+window.__V3__={zonas:NIVELES.length,cumple:6,puertas:puertasZona,pase:paseActual};
+})();
+
 nuevoNivel(0); estado = "menu";
 refrescarOpciones(); pintarRecord(); mostrar("menu");
 setTimeout(function(){ revisarCampeonAnterior(false); }, 2500);
@@ -5518,5 +5939,18 @@ requestAnimationFrame(bucle);
 @media (prefers-reduced-motion:reduce){.logo,.titulo-juego,h1,.pantalla{animation:none}}
 </style>
 <div id="luz-calida"></div>
+<style id="V3_CINE">
+/* v3.0 menú tipo cine: familia animada recibiendo, todo visible y deslizable */
+#menu{background:radial-gradient(130% 95% at 50% 0%,#fff7e0 0%,#ffd6ec 32%,#f472b6 62%,#6d28d9 100%)}
+.luces-cine{font-size:clamp(18px,4.5vh,28px);letter-spacing:10px;animation:lucesCine 1.1s ease-in-out infinite;position:relative;z-index:2}
+@keyframes lucesCine{0%,100%{opacity:.55;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}}
+.familia-cine{display:flex;justify-content:center;align-items:flex-end;gap:2px;position:relative;z-index:2;margin-top:2px}
+.familia-cine img{height:clamp(58px,15vh,118px);object-fit:contain;filter:drop-shadow(0 10px 12px rgba(80,10,60,.4));animation:saltitoCine .85s ease-in-out infinite}
+.familia-cine img.cine-aaron{height:clamp(76px,19vh,148px)}
+@keyframes saltitoCine{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-11px) rotate(1.5deg)}}
+#menu .btn{font-size:clamp(16px,4.6vh,24px)}
+@media (max-height:540px){.familia-cine img{height:56px}.familia-cine img.cine-aaron{height:72px}.luces-cine{font-size:16px}}
+@media (prefers-reduced-motion:reduce){.familia-cine img,.luces-cine{animation:none}}
+</style>
 </body>
 </html>
